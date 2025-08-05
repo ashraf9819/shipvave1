@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/admin/dashboard", icon: BarChart, label: "User Dashboard" },
-  { href: "#", icon: Shield, label: "User Authentication" },
+  { href: "/admin/authentication", icon: Shield, label: "User Authentication" },
   { href: "#", icon: User, label: "User Withdrawal" },
 ];
 
