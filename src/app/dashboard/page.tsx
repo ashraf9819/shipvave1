@@ -1,8 +1,23 @@
+
+"use client";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserLayout } from "@/components/user-layout";
 import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Lightbulb, Briefcase, Target, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+
+interface UserData {
+    investWallet?: string;
+    monthlyIncome?: string;
+    totalIncome?: string;
+    subscription?: string;
+    investWalletPremium?: string;
+    oneYearIncome?: string;
+    bonusSubscription?: string;
+    name?: string;
+}
 
 const StatCard = ({ title, value, subtext, icon: Icon, cardClassName, iconContainerClassName, iconClassName }: { title: string; value: string; subtext: string; icon: React.ElementType; cardClassName?: string; iconContainerClassName?: string; iconClassName?: string; }) => (
     <Card className={`shadow-lg rounded-2xl ${cardClassName}`}>
@@ -35,13 +50,29 @@ const BonusPlanCard = ({ title, subtext, value, icon: Icon, containerClassName, 
 )
 
 export default function DashboardPage() {
+    const [userData, setUserData] = useState<UserData>({});
+
+    useEffect(() => {
+        // NOTE: This assumes a single logged-in user. 
+        // In a real app, you'd have a proper auth system to get the current user's data.
+        const storedUsers = localStorage.getItem('next-trade-users');
+        if (storedUsers) {
+            const users = JSON.parse(storedUsers);
+            // For demonstration, we'll use the last registered user.
+            if (users.length > 0) {
+                 setUserData(users[users.length - 1]);
+            }
+        }
+    }, []);
+
+
   return (
     <UserLayout>
       <div className="space-y-8">
         <Card className="bg-card/80 backdrop-blur-sm shadow-xl rounded-2xl border-none">
             <CardContent className="pt-6">
                 <h1 className="text-3xl font-bold">Dashboard</h1>
-                <p className="text-muted-foreground">Welcome back, adad! Here's your financial overview.</p>
+                <p className="text-muted-foreground">Welcome back, {userData.name || 'user'}! Here's your financial overview.</p>
             </CardContent>
         </Card>
 
@@ -59,7 +90,7 @@ export default function DashboardPage() {
                     <StatCard 
                         title="MONTHLY INCOME" 
                         subtext="Month income" 
-                        value="$00.00" 
+                        value={userData.monthlyIncome || "$00.00"} 
                         icon={TrendingUp} 
                         cardClassName="bg-green-100/50 border-green-200"
                         iconContainerClassName="bg-green-200"
@@ -68,7 +99,7 @@ export default function DashboardPage() {
                     <StatCard 
                         title="INVEST WALLET" 
                         subtext="Deposit" 
-                        value="$00.00" 
+                        value={userData.investWallet || "$00.00"} 
                         icon={Landmark} 
                         cardClassName="bg-blue-100/50 border-blue-200"
                         iconContainerClassName="bg-blue-200"
@@ -77,7 +108,7 @@ export default function DashboardPage() {
                     <StatCard 
                         title="TOTAL INCOME" 
                         subtext="Total month income" 
-                        value="$00.00" 
+                        value={userData.totalIncome || "$00.00"} 
                         icon={Gem} 
                         cardClassName="bg-yellow-100/50 border-yellow-200"
                         iconContainerClassName="bg-yellow-200"
@@ -86,7 +117,7 @@ export default function DashboardPage() {
                     <StatCard 
                         title="SUBSCRIPTION" 
                         subtext="Only: $99" 
-                        value="$00.00" 
+                        value={userData.subscription || "$00.00"} 
                         icon={Star} 
                         cardClassName="bg-red-100/50 border-red-200"
                         iconContainerClassName="bg-red-200"
@@ -110,7 +141,7 @@ export default function DashboardPage() {
                 <BonusPlanCard 
                     title="ONE YEAR INCOME"
                     subtext="Year Income"
-                    value="$00.00"
+                    value={userData.oneYearIncome || "$00.00"}
                     icon={TrendingUp}
                     containerClassName="bg-purple-100/50 border-purple-200"
                     titleClassName="text-purple-800"
@@ -120,7 +151,7 @@ export default function DashboardPage() {
                 <BonusPlanCard 
                     title="Invest Wallet Premium"
                     subtext="Deposit Premium"
-                    value="$00.00"
+                    value={userData.investWalletPremium || "$00.00"}
                     icon={Briefcase}
                     containerClassName="bg-blue-100/50 border-blue-200"
                     titleClassName="text-blue-800"
@@ -131,7 +162,7 @@ export default function DashboardPage() {
              <BonusPlanCard 
                 title="SUBSCRIPTION"
                 subtext="Only $200"
-                value="$00.00"
+                value={userData.bonusSubscription || "$00.00"}
                 icon={Target}
                 containerClassName="bg-green-100/50 border-green-200"
                 titleClassName="text-green-800"

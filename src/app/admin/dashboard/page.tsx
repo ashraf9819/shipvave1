@@ -7,14 +7,79 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Mic } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
-const initialUsers = [
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  country?: string;
+  mobile: string;
+  password?: string;
+  investWallet?: string;
+  monthlyIncome?: string;
+  totalIncome?: string;
+  subscription?: string;
+  investWalletPremium?: string;
+  oneYearIncome?: string;
+  bonusSubscription?: string;
+}
+
+const initialUsers: User[] = [
   { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "••••••••" },
   { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "••••••••" },
   { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "••••••••" },
 ];
 
-function UserCard({ user }: { user: typeof initialUsers[0] }) {
+function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUser: User) => void; }) {
+  const [expenseData, setExpenseData] = useState({
+    investWallet: '',
+    monthlyIncome: '',
+    totalIncome: '',
+    subscription: '',
+  });
+
+  const [bonusData, setBonusData] = useState({
+    investWalletPremium: '',
+    oneYearIncome: '',
+    subscription: '',
+  });
+
+  const { toast } = useToast();
+
+  const handleExpenseChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setExpenseData(prev => ({ ...prev, [name]: value }));
+  }
+
+  const handleBonusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setBonusData(prev => ({ ...prev, [name]: value }));
+  }
+
+  const handleAddExpense = () => {
+    const updatedUser: User = { 
+        ...user, 
+        investWallet: expenseData.investWallet || user.investWallet,
+        monthlyIncome: expenseData.monthlyIncome || user.monthlyIncome,
+        totalIncome: expenseData.totalIncome || user.totalIncome,
+        subscription: expenseData.subscription || user.subscription
+    };
+    onUpdateUser(updatedUser);
+    toast({ title: "Success", description: `Expense data for ${user.name} updated.` });
+  }
+
+  const handleAddBonus = () => {
+    const updatedUser: User = { 
+        ...user, 
+        investWalletPremium: bonusData.investWalletPremium || user.investWalletPremium,
+        oneYearIncome: bonusData.oneYearIncome || user.oneYearIncome,
+        bonusSubscription: bonusData.subscription || user.bonusSubscription
+    };
+    onUpdateUser(updatedUser);
+     toast({ title: "Success", description: `Bonus plan for ${user.name} updated.` });
+  }
+
   return (
     <Card className="rounded-2xl shadow-md">
       <CardContent className="p-6">
@@ -38,21 +103,21 @@ function UserCard({ user }: { user: typeof initialUsers[0] }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">INVEST WALLET</label>
-                <Input className="h-12 rounded-xl" />
+                <Input name="investWallet" value={expenseData.investWallet} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.investWallet || "$0.00"} />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">MONTHLY INCOME</label>
-                <Input className="h-12 rounded-xl" />
+                <Input name="monthlyIncome" value={expenseData.monthlyIncome} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.monthlyIncome || "$0.00"} />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">TOTAL INCOME</label>
-                <Input className="h-12 rounded-xl" />
+                <Input name="totalIncome" value={expenseData.totalIncome} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.totalIncome || "$0.00"}/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">SUBSCRIPTION</label>
-                <Input className="h-12 rounded-xl" />
+                <Input name="subscription" value={expenseData.subscription} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.subscription || "$0.00"}/>
               </div>
-              <Button className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
+              <Button onClick={handleAddExpense} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
           </div>
           
@@ -61,17 +126,17 @@ function UserCard({ user }: { user: typeof initialUsers[0] }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Invest Wallet Premium</label>
-                <Input className="h-12 rounded-xl" />
+                <Input name="investWalletPremium" value={bonusData.investWalletPremium} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.investWalletPremium || "$0.00"}/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">ONE YEAR INCOME</label>
-                <Input className="h-12 rounded-xl" />
+                <Input name="oneYearIncome" value={bonusData.oneYearIncome} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.oneYearIncome || "$0.00"} />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">SUBSCRIPTION</label>
-                <Input className="h-12 rounded-xl" />
+                <Input name="subscription" value={bonusData.subscription} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.bonusSubscription || "$0.00"}/>
               </div>
-              <Button className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
+              <Button onClick={handleAddBonus} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
           </div>
         </div>
@@ -82,7 +147,7 @@ function UserCard({ user }: { user: typeof initialUsers[0] }) {
 
 
 export default function AdminDashboardPage() {
-  const [users, setUsers] = useState(initialUsers);
+  const [users, setUsers] = useState<User[]>(initialUsers);
 
   useEffect(() => {
     const storedUsers = localStorage.getItem('next-trade-users');
@@ -92,6 +157,12 @@ export default function AdminDashboardPage() {
       localStorage.setItem('next-trade-users', JSON.stringify(initialUsers));
     }
   }, []);
+
+  const handleUpdateUser = (updatedUser: User) => {
+    const updatedUsers = users.map(u => u.id === updatedUser.id ? updatedUser : u);
+    setUsers(updatedUsers);
+    localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
+  }
 
   return (
     <div className="space-y-6">
@@ -105,7 +176,7 @@ export default function AdminDashboardPage() {
       </div>
       <div className="space-y-6">
         {users.map((user) => (
-          <UserCard key={user.id} user={user} />
+          <UserCard key={user.id} user={user} onUpdateUser={handleUpdateUser} />
         ))}
       </div>
     </div>
