@@ -54,6 +54,11 @@ export default function AdminLoginPage() {
         <Card className="rounded-2xl shadow-2xl bg-white/90 backdrop-blur-sm">
           <CardContent className="p-8">
             <form onSubmit={handleLogin} className="space-y-6">
+              <div className="text-center mb-6">
+                  <h1 className="text-2xl font-bold">NexTrade Portal</h1>
+                  <p className="text-muted-foreground mt-2">Welcome Back!</p>
+                  <p className="text-muted-foreground text-sm">To keep connected with us please login with your personal information.</p>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="email">User Name</Label>
                 <Input id="email" name="email" type="email" required className="rounded-full h-12" />
