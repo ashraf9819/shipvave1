@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -5,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/logo";
 import { useToast } from "@/hooks/use-toast";
 import React from "react";
+import { Infinity } from "lucide-react";
+import { Captcha } from "@/components/captcha";
+import Link from "next/link";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -32,28 +35,34 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4 bg-muted/40">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4 bg-gradient-to-br from-cyan-100 via-white to-red-200">
       <div className="w-full max-w-sm">
-        <Logo className="justify-center mb-6" />
-        <Card>
+        <div className="flex justify-center mb-6">
+            <Infinity className="h-12 w-12 text-black" />
+        </div>
+        <Card className="rounded-2xl shadow-2xl">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-headline">Admin Panel</CardTitle>
-            <CardDescription>Please login to continue.</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" placeholder="admin@example.com" required />
+                <Label htmlFor="email">User Name</Label>
+                <Input id="email" name="email" type="email" placeholder="" required className="rounded-full h-12" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" name="password" type="password" required />
+                <Input id="password" name="password" type="password" required className="rounded-full h-12" />
               </div>
-              <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-white font-bold">
-                Login
+              <Captcha />
+              <Button type="submit" className="w-full bg-gradient-to-r from-red-500 to-orange-400 hover:from-red-600 hover:to-orange-500 text-white font-bold rounded-full h-12 text-lg">
+                LOGIN
               </Button>
             </form>
+            <div className="text-center mt-4 text-sm">
+                <Link href="#" className="text-muted-foreground hover:text-primary">
+                    Forgot password? or Sign Up
+                </Link>
+            </div>
           </CardContent>
         </Card>
       </div>
