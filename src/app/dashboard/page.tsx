@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserLayout } from "@/components/user-layout";
 import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Lightbulb, Briefcase, Target, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const StatCard = ({ title, value, subtext, icon: Icon, cardClassName, iconContainerClassName, iconClassName }: { title: string; value: string; subtext: string; icon: React.ElementType; cardClassName?: string; iconContainerClassName?: string; iconClassName?: string; }) => (
     <Card className={`shadow-lg rounded-2xl ${cardClassName}`}>
@@ -92,9 +93,11 @@ export default function DashboardPage() {
                         iconClassName="text-red-700"
                     />
                 </div>
-                 <Button className="w-full bg-gradient-to-r from-red-500 via-pink-500 to-purple-500 text-white font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                    <Landmark className="mr-2" /> DEPOSIT NOW
-                </Button>
+                <Link href="/deposit">
+                    <Button className="w-full bg-gradient-to-r from-red-500 via-pink-500 to-purple-500 text-white font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                        <Landmark className="mr-2" /> DEPOSIT NOW
+                    </Button>
+                </Link>
             </CardContent>
         </Card>
 
