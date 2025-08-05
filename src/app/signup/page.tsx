@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -11,12 +12,35 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
 import { countries } from "@/lib/countries";
+import React from "react";
 
 export default function SignupPage() {
   const router = useRouter();
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const fullname = formData.get('fullname') as string;
+    const email = formData.get('email') as string;
+    const contact = formData.get('contact') as string;
+    const password = formData.get('password') as string;
+    
+    const newUser = {
+      id: new Date().getTime().toString(),
+      name: fullname,
+      email: email,
+      mobile: contact,
+      password: "••••••••", // For security, don't store plain password
+      investAmount: "$0.00"
+    };
+
+    const storedUsers = localStorage.getItem('next-trade-users');
+    const users = storedUsers ? JSON.parse(storedUsers) : [];
+    
+    users.push(newUser);
+    
+    localStorage.setItem('next-trade-users', JSON.stringify(users));
+
     router.push('/dashboard');
   };
 
@@ -33,7 +57,7 @@ export default function SignupPage() {
             <form onSubmit={handleSignup} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="fullname">Full Name</Label>
-                <Input id="fullname" placeholder="John Doe" required />
+                <Input id="fullname" name="fullname" placeholder="John Doe" required />
               </div>
 
               <div className="space-y-2">
@@ -54,18 +78,18 @@ export default function SignupPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="contact">Contact Number</Label>
-                <Input id="contact" type="tel" placeholder="+1 234 567 890" required />
+                <Input id="contact" name="contact" type="tel" placeholder="+1 234 567 890" required />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" type="email" placeholder="you@example.com" required />
+                <Input id="email" name="email" type="email" placeholder="you@example.com" required />
                 <p className="text-xs text-muted-foreground">Please enter the correct email address. This cannot be changed later.</p>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" required />
+                <Input id="password" name="password" type="password" required />
               </div>
 
               <div className="space-y-2">

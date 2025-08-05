@@ -1,11 +1,12 @@
 
 "use client";
 
+import { useEffect, useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHeader, TableHead, TableRow } from "@/components/ui/table";
 import { Search, Mic } from "lucide-react";
 
-const authUsers = [
+const initialAuthUsers = [
     { id: "1", name: "John Doe", email: "john.doe@example.com", mobile: "+1234567890", password: "••••••••", investAmount: "$5,000" },
     { id: "2", name: "Jane Smith", email: "jane.smith@example.com", mobile: "+1987654321", password: "••••••••", investAmount: "$12,300" },
     { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", mobile: "+44123456789", password: "••••••••", investAmount: "$8,750" },
@@ -14,6 +15,17 @@ const authUsers = [
 ];
 
 export default function UserAuthenticationPage() {
+    const [authUsers, setAuthUsers] = useState(initialAuthUsers);
+
+    useEffect(() => {
+        const storedUsers = localStorage.getItem('next-trade-users');
+        if (storedUsers) {
+            setAuthUsers(JSON.parse(storedUsers));
+        } else {
+            localStorage.setItem('next-trade-users', JSON.stringify(initialAuthUsers));
+        }
+    }, []);
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -44,10 +56,10 @@ export default function UserAuthenticationPage() {
                                 <TableCell>{user.email}</TableCell>
                                 <TableCell>{user.mobile}</TableCell>
                                 <TableCell>{user.password}</TableCell>
-                                <TableCell>{user.investAmount}</TableCell>
+                                <TableCell>{user.investAmount || "$0.00"}</TableCell>
                             </TableRow>
                         ))}
-                         {[...Array(10 - authUsers.length)].map((_, index) => (
+                         {authUsers.length < 10 && [...Array(10 - authUsers.length)].map((_, index) => (
                             <TableRow key={`empty-${index}`}>
                                 <TableCell>{authUsers.length + index + 1}</TableCell>
                                 <TableCell>&nbsp;</TableCell>
