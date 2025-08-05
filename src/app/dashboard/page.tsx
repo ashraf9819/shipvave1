@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserLayout } from "@/components/user-layout";
-import { DollarSign, Star, TrendingUp, Landmark, Gem } from "lucide-react";
+import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Lightbulb, Briefcase, Target, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const StatCard = ({ title, value, subtext, icon: Icon, cardClassName, iconContainerClassName, iconClassName }: { title: string; value: string; subtext: string; icon: React.ElementType; cardClassName?: string; iconContainerClassName?: string; iconClassName?: string; }) => (
@@ -19,6 +19,19 @@ const StatCard = ({ title, value, subtext, icon: Icon, cardClassName, iconContai
       </CardContent>
     </Card>
 );
+
+const BonusPlanCard = ({ title, subtext, value, icon: Icon, containerClassName, titleClassName, valueClassName, subtextClassName }: { title: string; subtext: string; value: string; icon: React.ElementType; containerClassName?: string; titleClassName?: string; subtextClassName?: string; valueClassName?: string; }) => (
+    <Card className={`rounded-2xl shadow-lg border-none ${containerClassName}`}>
+        <CardContent className="pt-6 space-y-2">
+            <div className="flex items-center gap-2">
+                <Icon className="h-5 w-5" />
+                <h3 className={`font-semibold ${titleClassName}`}>{title}</h3>
+            </div>
+            <p className={`text-sm ${subtextClassName}`}>{subtext}</p>
+            <p className={`text-3xl font-bold ${valueClassName}`}>{value}</p>
+        </CardContent>
+    </Card>
+)
 
 export default function DashboardPage() {
   return (
@@ -84,6 +97,62 @@ export default function DashboardPage() {
                 </Button>
             </CardContent>
         </Card>
+
+        <div className="space-y-6">
+            <div className="flex items-center justify-center gap-2 text-primary">
+                <Rocket className="h-8 w-8" />
+                <h2 className="text-2xl font-bold">BONUS PLAN</h2>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+                <BonusPlanCard 
+                    title="ONE YEAR INCOME"
+                    subtext="Year Income"
+                    value="$00.00"
+                    icon={TrendingUp}
+                    containerClassName="bg-purple-100/50 border-purple-200"
+                    titleClassName="text-purple-800"
+                    subtextClassName="text-purple-600"
+                    valueClassName="text-purple-800"
+                />
+                <BonusPlanCard 
+                    title="Invest Wallet Premium"
+                    subtext="Deposit Premium"
+                    value="$00.00"
+                    icon={Briefcase}
+                    containerClassName="bg-blue-100/50 border-blue-200"
+                    titleClassName="text-blue-800"
+                    subtextClassName="text-blue-600"
+                    valueClassName="text-blue-800"
+                />
+            </div>
+             <BonusPlanCard 
+                title="SUBSCRIPTION"
+                subtext="Only $200"
+                value="$00.00"
+                icon={Target}
+                containerClassName="bg-green-100/50 border-green-200"
+                titleClassName="text-green-800"
+                subtextClassName="text-green-600"
+                valueClassName="text-green-800"
+            />
+            <Button className="w-full bg-gradient-to-r from-blue-500 to-pink-500 text-white font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                <Sparkles className="mr-2" /> PREMIUM DEPOSIT
+            </Button>
+
+            <Card className="bg-card/80 backdrop-blur-sm shadow-xl rounded-2xl border-none">
+                <CardContent className="pt-6 text-center space-y-4">
+                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                        <Lightbulb className="h-6 w-6 text-yellow-500" />
+                        <h3 className="text-lg font-semibold">Investment Options</h3>
+                    </div>
+                    <p className="text-muted-foreground text-sm">DEPOSIT ANY AMOUNT 10,000 TO 10,000,000</p>
+                    <div className="space-y-2 text-muted-foreground">
+                        <p><DollarSign className="inline h-4 w-4 mr-1 text-green-500" />100,000 x 12 MONTH = 500,000</p>
+                        <p><Gem className="inline h-4 w-4 mr-1 text-red-500" />100,000 x 24 MONTH = 1,200,000</p>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
       </div>
     </UserLayout>
   );
