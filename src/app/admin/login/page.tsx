@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -8,19 +9,18 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import React from "react";
 import Link from "next/link";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Mail, Lock } from "lucide-react";
 
-// Simplified Captcha for styling purposes
 const Captcha = () => {
     return (
         <div className="space-y-2">
             <div className="flex justify-between items-center">
-                <Label htmlFor="captcha-input">Captcha</Label>
-                <Button variant="ghost" size="icon" type="button" aria-label="Refresh captcha" className="h-6 w-6">
+                <Label htmlFor="captcha-input" className="text-gray-400">Captcha</Label>
+                <Button variant="ghost" size="icon" type="button" aria-label="Refresh captcha" className="h-6 w-6 text-gray-400 hover:text-white">
                   <RefreshCw className="h-4 w-4" />
                 </Button>
             </div>
-            <Input id="captcha-input" name="captcha" required className="rounded-full h-12" />
+            <Input id="captcha-input" name="captcha" required className="bg-gray-700 border-gray-600 rounded-full h-12 text-white placeholder-gray-400" placeholder="Enter captcha"/>
         </div>
     )
 }
@@ -49,32 +49,31 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4 bg-gradient-to-br from-green-200 via-blue-200 to-red-400">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4 bg-gradient-to-br from-gray-900 via-gray-800 to-black">
       <div className="w-full max-w-sm">
-        <Card className="rounded-2xl shadow-2xl bg-white/90 backdrop-blur-sm">
-          <CardContent className="p-8">
+        <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700">
+          <CardContent className="p-8 text-white">
             <form onSubmit={handleLogin} className="space-y-6">
-              <div className="text-center mb-6">
-                  <h1 className="text-2xl font-bold">NexTrade Portal</h1>
-                  <p className="text-muted-foreground mt-2">Welcome Back!</p>
-                  <p className="text-muted-foreground text-sm">To keep connected with us please login with your personal information.</p>
+              <div className="text-center mb-8">
+                  <h1 className="text-3xl font-bold">NexTrade</h1>
+                  <p className="text-gray-400 mt-2">Admin Portal</p>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">User Name</Label>
-                <Input id="email" name="email" type="email" required className="rounded-full h-12" />
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Input id="email" name="email" type="email" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" placeholder="Username"/>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" name="password" type="password" required className="rounded-full h-12" />
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Input id="password" name="password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" placeholder="Password"/>
               </div>
               <Captcha />
-              <Button type="submit" className="w-full bg-gradient-to-r from-red-500 to-orange-400 hover:from-red-600 hover:to-orange-500 text-white font-bold rounded-full h-12 text-lg">
+              <Button type="submit" className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
                 LOGIN
               </Button>
             </form>
-            <div className="text-center mt-4 text-sm">
-                <Link href="#" className="text-muted-foreground hover:text-primary">
-                    Forgot password? or Sign Up
+            <div className="text-center mt-6 text-sm">
+                <Link href="#" className="text-gray-400 hover:text-white hover:underline">
+                    Forgot password?
                 </Link>
             </div>
           </CardContent>
