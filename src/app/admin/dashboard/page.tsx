@@ -6,14 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search, Mic } from "lucide-react";
+import { useEffect, useState } from "react";
 
-const users = [
+const initialUsers = [
   { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "••••••••" },
   { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "••••••••" },
   { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "••••••••" },
 ];
 
-function UserCard({ user }: { user: typeof users[0] }) {
+function UserCard({ user }: { user: typeof initialUsers[0] }) {
   return (
     <Card className="rounded-2xl shadow-md">
       <CardContent className="p-6">
@@ -28,7 +29,7 @@ function UserCard({ user }: { user: typeof users[0] }) {
           <span>Email address: {user.email}</span>
           <span>mobile number: {user.mobile}</span>
           <span>password: {user.password}</span>
-          <span>country: {user.country}</span>
+          <span>country: {user.country || "N/A"}</span>
         </div>
 
         <div className="space-y-6">
@@ -81,6 +82,17 @@ function UserCard({ user }: { user: typeof users[0] }) {
 
 
 export default function AdminDashboardPage() {
+  const [users, setUsers] = useState(initialUsers);
+
+  useEffect(() => {
+    const storedUsers = localStorage.getItem('next-trade-users');
+    if (storedUsers) {
+      setUsers(JSON.parse(storedUsers));
+    } else {
+      localStorage.setItem('next-trade-users', JSON.stringify(initialUsers));
+    }
+  }, []);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
