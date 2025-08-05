@@ -1,28 +1,99 @@
+
 "use client";
 
-import { Logo } from "@/components/logo";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-    const router = useRouter();
+const navItems = [
+  { href: "/admin/dashboard", icon: BarChart, label: "User Dashboard" },
+  { href: "#", icon: Shield, label: "User Authentication" },
+  { href: "#", icon: User, label: "User Withdrawal" },
+];
+
+function NavLink({ href, icon: Icon, label, pathname }: { href: string; icon: React.ElementType; label: string; pathname: string; }) {
+  const isActive = pathname.startsWith(href);
   return (
-    <div className="min-h-screen bg-muted/40">
-      <header className="bg-background border-b">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <Logo />
-          <Button variant="ghost" size="sm" onClick={() => router.push('/admin/login')}>
-            <LogOut className="mr-2 h-4 w-4" />
-            Logout
-          </Button>
-        </div>
-      </header>
-      <main className="container mx-auto p-4">{children}</main>
+    <Link
+      href={href}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-4 py-3 text-lg transition-all",
+        isActive ? "bg-white/10 text-white" : "text-gray-300 hover:bg-white/5 hover:text-white"
+      )}
+    >
+      <Icon className="h-6 w-6" />
+      {label}
+    </Link>
+  );
+}
+
+
+function SidebarContent() {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  return (
+    <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
+      <div className="flex items-center justify-between p-4 mb-8">
+        <InfinityIcon className="h-10 w-10 text-white" />
+        <Button variant="ghost" size="icon" className="md:hidden">
+          <Menu className="h-6 w-6" />
+        </Button>
+      </div>
+      <nav className="flex flex-col gap-2">
+        {navItems.map((item) => (
+          <NavLink key={item.href} {...item} pathname={pathname} />
+        ))}
+      </nav>
+      <div className="mt-auto">
+        <Button
+          onClick={() => router.push('/admin/login')}
+          variant="ghost"
+          className="flex w-full items-center justify-start gap-3 rounded-lg px-4 py-3 text-lg text-gray-300 hover:bg-white/5 hover:text-white"
+        >
+          <LogOut className="h-6 w-6" />
+          Log Out
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const router = useRouter();
+
+  return (
+    <div className="flex min-h-screen bg-muted">
+      <div className="hidden md:flex md:w-72">
+        <SidebarContent />
+      </div>
+      <div className="flex flex-1 flex-col">
+        <header className="flex h-16 items-center justify-between border-b bg-white px-4 md:justify-end">
+          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 p-0">
+              <SidebarContent />
+            </SheetContent>
+          </Sheet>
+          <div className="flex items-center gap-4">
+             <Button variant="ghost" size="sm" onClick={() => router.push('/admin/login')}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+            </Button>
+          </div>
+        </header>
+        <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
+      </div>
     </div>
   );
 }
