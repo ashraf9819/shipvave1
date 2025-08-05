@@ -15,7 +15,7 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push('/admin/dashboard');
+    router.push('/dashboard');
   };
 
   return (
