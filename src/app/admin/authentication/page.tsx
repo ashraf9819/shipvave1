@@ -82,6 +82,7 @@ export default function UserAuthenticationPage() {
                     <TableHeader>
                         <TableRow>
                             <TableHead className="w-[50px]">#</TableHead>
+                            <TableHead>User ID</TableHead>
                             <TableHead>user : name</TableHead>
                             <TableHead>password:</TableHead>
                             <TableHead>Email address:</TableHead>
@@ -94,6 +95,7 @@ export default function UserAuthenticationPage() {
                         {authUsers.map((user, index) => (
                             <TableRow key={user.id}>
                                 <TableCell>{index + 1}</TableCell>
+                                <TableCell className="font-mono">{user.id}</TableCell>
                                 <TableCell className="font-medium">{user.name}</TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
@@ -137,6 +139,7 @@ export default function UserAuthenticationPage() {
                          {authUsers.length < 10 && [...Array(10 - authUsers.length)].map((_, index) => (
                             <TableRow key={`empty-${index}`}>
                                 <TableCell>{authUsers.length + index + 1}</TableCell>
+                                <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
