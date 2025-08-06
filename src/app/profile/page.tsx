@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, User, Lock, Mail, Phone, Globe, Calendar, KeyRound, Copy } from "lucide-react";
+import { LogOut, User, Lock, Mail, Phone, Globe, Calendar, KeyRound, Copy, Users } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -28,7 +28,6 @@ export default function ProfilePage() {
         const storedUsers = localStorage.getItem('next-trade-users');
         if (storedUsers) {
             const users = JSON.parse(storedUsers);
-            // Assuming the last registered user is the logged in one
             if (users.length > 0) {
                 setUser(users[users.length - 1]);
             }
@@ -113,6 +112,36 @@ export default function ProfilePage() {
               <Button type="submit" variant="secondary">Update Password</Button>
             </form>
           </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5" />
+                    <span>Referral</span>
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div>
+                    <Label htmlFor="referralId">Your Referral ID</Label>
+                    <div className="relative">
+                        <Input id="referralId" value="REF123456789" readOnly className="pr-10 bg-muted/50" />
+                        <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
+                            <Copy className="h-4 w-4" />
+                        </Button>
+                    </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="rounded-lg bg-muted/50 p-4 text-center">
+                        <p className="text-2xl font-bold">12</p>
+                        <p className="text-sm text-muted-foreground">Total Referrals</p>
+                    </div>
+                    <div className="rounded-lg bg-muted/50 p-4 text-center">
+                        <p className="text-2xl font-bold">$340</p>
+                        <p className="text-sm text-muted-foreground">Referral Earnings</p>
+                    </div>
+                </div>
+            </CardContent>
         </Card>
 
          <Card>
