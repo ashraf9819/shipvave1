@@ -43,6 +43,19 @@ export default function SignupPage() {
       });
       return;
     }
+
+    const storedUsers = localStorage.getItem('next-trade-users');
+    let users = storedUsers ? JSON.parse(storedUsers) : [];
+
+    const emailExists = users.some((user: any) => user.email === email);
+    if (emailExists) {
+        toast({
+            variant: "destructive",
+            title: "Signup Failed",
+            description: "This email address is already in use.",
+        });
+        return;
+    }
     
     const newUser = {
       id: `USR-${new Date().getTime()}`,
@@ -57,14 +70,10 @@ export default function SignupPage() {
       referralEarnings: "$0"
     };
 
-    const storedUsers = localStorage.getItem('next-trade-users');
-    let users = storedUsers ? JSON.parse(storedUsers) : [];
-    
     if (referralId) {
         const referringUserIndex = users.findIndex((user: any) => user.referralId === referralId);
         if (referringUserIndex !== -1) {
             users[referringUserIndex].totalReferrals = (users[referringUserIndex].totalReferrals || 0) + 1;
-            // You might want to update earnings here as well in a real scenario
         }
     }
 
