@@ -10,13 +10,34 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
 import { User, Lock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { toast } = useToast();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    router.push('/dashboard');
+    const formData = new FormData(e.currentTarget);
+    const userId = formData.get('userId') as string;
+    const password = formData.get('password') as string;
+
+    const storedUsers = localStorage.getItem('next-trade-users');
+    const users = storedUsers ? JSON.parse(storedUsers) : [];
+
+    const foundUser = users.find((user: any) => user.id === userId && user.password === password);
+
+    if (foundUser) {
+        localStorage.setItem('next-trade-logged-in-user', JSON.stringify(foundUser));
+        toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
+        router.push('/dashboard');
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Invalid User ID or password.",
+        });
+    }
   };
 
   return (
@@ -36,14 +57,14 @@ export default function LoginPage() {
                 <Label htmlFor="userId">User ID</Label>
                  <div className="relative">
                     <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="userId" type="text" placeholder="Enter your User ID" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400"/>
+                    <Input id="userId" name="userId" type="text" placeholder="Enter your User ID" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400"/>
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                  <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" placeholder="Password"/>
+                    <Input id="password" name="password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" placeholder="Password"/>
                 </div>
               </div>
               <Captcha />

@@ -26,12 +26,16 @@ export default function ProfilePage() {
     const [user, setUser] = useState<UserProfile>({});
 
     useEffect(() => {
-        const storedUsers = localStorage.getItem('next-trade-users');
-        if (storedUsers) {
-            const users = JSON.parse(storedUsers);
-            if (users.length > 0) {
-                // Get the most recently registered user
-                setUser(users[users.length - 1]);
+        const storedUser = localStorage.getItem('next-trade-logged-in-user');
+        if (storedUser) {
+            setUser(JSON.parse(storedUser));
+        } else {
+             const storedUsers = localStorage.getItem('next-trade-users');
+            if (storedUsers) {
+                const users = JSON.parse(storedUsers);
+                if (users.length > 0) {
+                    setUser(users[users.length - 1]);
+                }
             }
         }
     }, []);

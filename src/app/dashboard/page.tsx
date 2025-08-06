@@ -39,11 +39,17 @@ export default function DashboardPage() {
     const [userData, setUserData] = useState<UserData>({});
 
     useEffect(() => {
-        const storedUsers = localStorage.getItem('next-trade-users');
-        if (storedUsers) {
-            const users = JSON.parse(storedUsers);
-            if (users.length > 0) {
-                 setUserData(users[users.length - 1]);
+        const storedUser = localStorage.getItem('next-trade-logged-in-user');
+        if (storedUser) {
+            setUserData(JSON.parse(storedUser));
+        } else {
+            // Fallback for when no user is logged in, or direct access
+            const storedUsers = localStorage.getItem('next-trade-users');
+            if (storedUsers) {
+                const users = JSON.parse(storedUsers);
+                if (users.length > 0) {
+                    setUserData(users[users.length - 1]);
+                }
             }
         }
     }, []);
