@@ -13,6 +13,7 @@ import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
 import { countries } from "@/lib/countries";
 import React from "react";
+import { User, Mail, Lock, Phone, Globe, Gift } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -45,81 +46,102 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-gradient-to-br from-gray-900 via-gray-800 to-black">
       <div className="w-full max-w-md">
-        <Logo className="justify-center mb-8" />
-        <Card>
+        <Logo className="justify-center mb-8 text-white" />
+        <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700 text-white">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline">Create Account</CardTitle>
-            <CardDescription>Join NexTrade Portal today!</CardDescription>
+            <CardDescription className="text-gray-400">Join NexTrade Portal today!</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSignup} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="fullname">Full Name</Label>
-                <Input id="fullname" name="fullname" placeholder="John Doe" required />
+                <div className="relative">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input id="fullname" name="fullname" placeholder="John Doe" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                </div>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="country">Country</Label>
-                <Select name="country" required>
-                  <SelectTrigger id="country">
-                    <SelectValue placeholder="Select your country" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {countries.map((country) => (
-                      <SelectItem key={country.value} value={country.value}>
-                        {country.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                 <div className="relative">
+                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
+                    <Select name="country" required>
+                      <SelectTrigger id="country" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400">
+                        <SelectValue placeholder="Select your country" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 text-white border-gray-700">
+                        {countries.map((country) => (
+                          <SelectItem key={country.value} value={country.value} className="focus:bg-gray-700">
+                            {country.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="contact">Contact Number</Label>
-                <Input id="contact" name="contact" type="tel" placeholder="+1 234 567 890" required />
+                 <div className="relative">
+                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input id="contact" name="contact" type="tel" placeholder="+1 234 567 890" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                </div>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" name="email" type="email" placeholder="you@example.com" required />
-                <p className="text-xs text-muted-foreground">Please enter the correct email address. This cannot be changed later.</p>
+                 <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input id="email" name="email" type="email" placeholder="you@example.com" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                 </div>
+                <p className="text-xs text-gray-500 px-4">Please enter the correct email address. This cannot be changed later.</p>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
-                <Input id="password" name="password" type="password" required />
+                 <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input id="password" name="password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                </div>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="confirm-password">Confirm Password</Label>
-                <Input id="confirm-password" type="password" required />
+                 <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input id="confirm-password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                </div>
               </div>
               
               <div className="space-y-2">
                 <Label htmlFor="referral">Referral ID (Optional)</Label>
-                <Input id="referral" placeholder="Enter referral ID" />
+                 <div className="relative">
+                    <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input id="referral" placeholder="Enter referral ID" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                </div>
               </div>
 
               <Captcha />
 
-              <div className="flex items-center space-x-2">
-                <Checkbox id="terms" required />
-                <Label htmlFor="terms" className="text-sm font-normal">
-                  I agree with the website's <Link href="/terms" className="font-semibold text-primary hover:underline">Terms and Conditions</Link>
+              <div className="flex items-center space-x-2 px-2">
+                <Checkbox id="terms" required className="border-gray-500 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500" />
+                <Label htmlFor="terms" className="text-sm font-normal text-gray-400">
+                  I agree with the website's <Link href="#" className="font-semibold text-white hover:underline">Terms and Conditions</Link>
                 </Label>
               </div>
 
-              <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-white font-bold">
+              <Button type="submit" className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
                 REGISTER NOW
               </Button>
             </form>
           </CardContent>
           <div className="p-6 pt-0 flex justify-center">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-gray-400">
               Already a member?{" "}
-              <Link href="/login" className="font-semibold text-primary hover:underline">
+              <Link href="/login" className="font-semibold text-white hover:underline">
                 Sign in
               </Link>
             </p>
@@ -129,3 +151,5 @@ export default function SignupPage() {
     </main>
   );
 }
+
+    
