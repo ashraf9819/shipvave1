@@ -87,11 +87,13 @@ export default function DashboardPage() {
                         icon={Star} 
                     />
                 </div>
-                <Link href="/deposit">
-                    <Button size="lg" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300">
-                        <HandCoins className="mr-2" /> Deposit Now
-                    </Button>
-                </Link>
+                <div className="flex justify-center">
+                    <Link href="/deposit">
+                        <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300">
+                            <HandCoins className="mr-2" /> Deposit Now
+                        </Button>
+                    </Link>
+                </div>
             </CardContent>
         </Card>
 
@@ -120,9 +122,11 @@ export default function DashboardPage() {
                       icon={Target}
                   />
               </div>
-              <Button size="lg" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300">
-                  <Sparkles className="mr-2" /> Activate Premium
-              </Button>
+              <div className="flex justify-center">
+                <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300">
+                    <Sparkles className="mr-2" /> Activate Premium
+                </Button>
+              </div>
             </CardContent>
         </Card>
         
