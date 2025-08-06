@@ -34,17 +34,17 @@ const initialUsers: User[] = [
 
 function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUser: User) => void; }) {
   const [expenseData, setExpenseData] = useState({
-    investWallet: '',
-    monthlyIncome: '',
-    totalIncome: '',
-    subscription: '',
+    investWallet: user.investWallet || '',
+    monthlyIncome: user.monthlyIncome || '',
+    totalIncome: user.totalIncome || '',
+    subscription: user.subscription || '',
   });
 
   const [bonusData, setBonusData] = useState({
-    investWalletPremium: '',
-    oneYearIncome: '',
-    subscription: '',
-    referralEarnings: '',
+    investWalletPremium: user.investWalletPremium || '',
+    oneYearIncome: user.oneYearIncome || '',
+    subscription: user.bonusSubscription || '',
+    referralEarnings: user.referralEarnings || '',
   });
   
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
