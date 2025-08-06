@@ -24,12 +24,13 @@ interface User {
   oneYearIncome?: string;
   bonusSubscription?: string;
   referralEarnings?: string;
+  referralId?: string;
 }
 
 const initialUsers: User[] = [
-  { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "password123" },
-  { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "password456" },
-  { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "password789" },
+  { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "password123", referralId: "REF-ABC123" },
+  { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "password456", referralId: "REF-DEF456" },
+  { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "password789", referralId: "REF-GHI789" },
 ];
 
 function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUser: User) => void; }) {
@@ -44,6 +45,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
     investWalletPremium: user.investWalletPremium || '',
     oneYearIncome: user.oneYearIncome || '',
     subscription: user.bonusSubscription || '',
+    referralEarnings: user.referralEarnings || '',
   });
   
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -78,6 +80,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
         investWalletPremium: bonusData.investWalletPremium || user.investWalletPremium,
         oneYearIncome: bonusData.oneYearIncome || user.oneYearIncome,
         bonusSubscription: bonusData.subscription || user.bonusSubscription,
+        referralEarnings: bonusData.referralEarnings || user.referralEarnings,
     };
     onUpdateUser(updatedUser);
      toast({ title: "Success", description: `Bonus plan for ${user.name} updated.` });
@@ -103,6 +106,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             </Button>
           </div>
           <span>country: {user.country || "N/A"}</span>
+          <span>Referral: {user.referralId || "N/A"}</span>
         </div>
 
         <div className="space-y-6">
@@ -131,7 +135,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
           
           <div className="border-t pt-6">
             <h3 className="mb-2 text-center text-sm font-semibold uppercase tracking-wider text-muted-foreground">Bonus Plan</h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Invest Wallet Premium</label>
                 <Input name="investWalletPremium" value={bonusData.investWalletPremium} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.investWalletPremium || "$0.00"}/>
@@ -143,6 +147,10 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">SUBSCRIPTION</label>
                 <Input name="subscription" value={bonusData.subscription} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.bonusSubscription || "$0.00"}/>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">Referral Earnings</label>
+                <Input name="referralEarnings" value={bonusData.referralEarnings} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.referralEarnings || "$0.00"}/>
               </div>
               <Button onClick={handleAddBonus} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
