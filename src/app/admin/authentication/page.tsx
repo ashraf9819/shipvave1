@@ -4,7 +4,20 @@
 import { useEffect, useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHeader, TableHead, TableRow } from "@/components/ui/table";
-import { Search, Mic } from "lucide-react";
+import { Search, Mic, Trash2 } from "lucide-react";
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const initialAuthUsers = [
     { id: "1", name: "John Doe", email: "john.doe@example.com", mobile: "+1234567890", password: "••••••••", investAmount: "$5,000" },
@@ -16,6 +29,7 @@ const initialAuthUsers = [
 
 export default function UserAuthenticationPage() {
     const [authUsers, setAuthUsers] = useState(initialAuthUsers);
+    const { toast } = useToast();
 
     useEffect(() => {
         const storedUsers = localStorage.getItem('next-trade-users');
@@ -25,6 +39,17 @@ export default function UserAuthenticationPage() {
             localStorage.setItem('next-trade-users', JSON.stringify(initialAuthUsers));
         }
     }, []);
+
+    const handleDeleteUser = (userId: string) => {
+        const updatedUsers = authUsers.filter(user => user.id !== userId);
+        setAuthUsers(updatedUsers);
+        localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
+        toast({
+            variant: "destructive",
+            title: "User Deleted",
+            description: "The user has been permanently removed.",
+        });
+    };
 
     return (
         <div className="space-y-6">
@@ -46,6 +71,7 @@ export default function UserAuthenticationPage() {
                             <TableHead>mobile number</TableHead>
                             <TableHead>password:</TableHead>
                             <TableHead>Invest wallet amount</TableHead>
+                            <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -57,11 +83,36 @@ export default function UserAuthenticationPage() {
                                 <TableCell>{user.mobile}</TableCell>
                                 <TableCell>{user.password}</TableCell>
                                 <TableCell>{user.investAmount || "$0.00"}</TableCell>
+                                <TableCell className="text-right">
+                                     <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This action cannot be undone. This will permanently delete the user
+                                                    and remove their data from our servers.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleDeleteUser(user.id)}>
+                                                    Delete
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                </TableCell>
                             </TableRow>
                         ))}
                          {authUsers.length < 10 && [...Array(10 - authUsers.length)].map((_, index) => (
                             <TableRow key={`empty-${index}`}>
                                 <TableCell>{authUsers.length + index + 1}</TableCell>
+                                <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
