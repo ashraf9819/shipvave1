@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search, Mic } from "lucide-react";
+import { Search, Mic, Eye, EyeOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -26,9 +26,9 @@ interface User {
 }
 
 const initialUsers: User[] = [
-  { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "••••••••" },
-  { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "••••••••" },
-  { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "••••••••" },
+  { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "password123" },
+  { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "password456" },
+  { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "password789" },
 ];
 
 function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUser: User) => void; }) {
@@ -44,6 +44,8 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
     oneYearIncome: '',
     subscription: '',
   });
+  
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const { toast } = useToast();
 
@@ -93,7 +95,12 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
           </div>
           <span>Email address: {user.email}</span>
           <span>mobile number: {user.mobile}</span>
-          <span>password: {user.password}</span>
+          <div className="flex items-center gap-2">
+            <span>password: {isPasswordVisible ? user.password : "••••••••"}</span>
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setIsPasswordVisible(prev => !prev)}>
+                {isPasswordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </Button>
+          </div>
           <span>country: {user.country || "N/A"}</span>
         </div>
 
@@ -154,8 +161,9 @@ export default function AdminDashboardPage() {
     if (storedUsers) {
       setUsers(JSON.parse(storedUsers));
     } else {
-      setUsers(initialUsers);
-      localStorage.setItem('next-trade-users', JSON.stringify(initialUsers));
+      const defaultUsers = initialUsers;
+      setUsers(defaultUsers);
+      localStorage.setItem('next-trade-users', JSON.stringify(defaultUsers));
     }
   }, []);
 
