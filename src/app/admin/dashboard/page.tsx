@@ -147,13 +147,14 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
 
 
 export default function AdminDashboardPage() {
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<User[]>([]);
 
   useEffect(() => {
     const storedUsers = localStorage.getItem('next-trade-users');
     if (storedUsers) {
       setUsers(JSON.parse(storedUsers));
     } else {
+      setUsers(initialUsers);
       localStorage.setItem('next-trade-users', JSON.stringify(initialUsers));
     }
   }, []);
