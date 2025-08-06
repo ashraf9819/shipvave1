@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
-import { Mail, Lock } from "lucide-react";
+import { User, Lock } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,10 +33,10 @@ export default function LoginPage() {
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="email">User ID / Email</Label>
+                <Label htmlFor="userId">User ID</Label>
                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="email" type="email" placeholder="you@example.com" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400"/>
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input id="userId" type="text" placeholder="Enter your User ID" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400"/>
                 </div>
               </div>
               <div className="space-y-2">
