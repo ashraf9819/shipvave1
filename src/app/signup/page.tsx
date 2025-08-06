@@ -24,14 +24,14 @@ export default function SignupPage() {
     const fullname = formData.get('fullname') as string;
     const email = formData.get('email') as string;
     const contact = formData.get('contact') as string;
-    const country = formData.get('country') as string;
+    const countryValue = formData.get('country') as string;
     
     const newUser = {
       id: `USR-${new Date().getTime()}`,
       name: fullname,
       email: email,
       mobile: contact,
-      country: countries.find(c => c.value === country)?.label || country,
+      country: countries.find(c => c.value === countryValue)?.label || countryValue,
       password: "••••••••",
       investAmount: "$0.00",
       referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`
@@ -122,7 +122,7 @@ export default function SignupPage() {
                 <Label htmlFor="referral">Referral ID (Optional)</Label>
                  <div className="relative">
                     <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="referral" placeholder="Enter referral ID" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Input id="referral" name="referral" placeholder="Enter referral ID" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
                 </div>
               </div>
 

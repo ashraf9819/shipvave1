@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, User, Lock, Mail, Phone, Globe, Calendar, KeyRound, Copy, Users } from "lucide-react";
+import { LogOut, Copy, Users } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -30,10 +30,17 @@ export default function ProfilePage() {
         if (storedUsers) {
             const users = JSON.parse(storedUsers);
             if (users.length > 0) {
+                // Get the most recently registered user
                 setUser(users[users.length - 1]);
             }
         }
     }, []);
+
+    const handleSaveChanges = (e: React.FormEvent) => {
+        e.preventDefault();
+        // Here you would typically handle saving the updated user data
+        console.log("Saving changes for:", user);
+    }
 
   return (
     <UserLayout>
@@ -48,7 +55,7 @@ export default function ProfilePage() {
                  <div className="flex items-center gap-4">
                     <Avatar className="h-16 w-16">
                         <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
-                        <AvatarFallback>{user.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
+                        <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
                     </Avatar>
                     <div>
                         <h2 className="text-xl font-semibold">{user.name || "User"}</h2>
@@ -58,28 +65,28 @@ export default function ProfilePage() {
             </div>
             <Separator />
             <CardContent className="p-6">
-                <form className="grid md:grid-cols-2 gap-6">
+                <form onSubmit={handleSaveChanges} className="grid md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                         <Label htmlFor="fullname">Full Name</Label>
-                        <Input id="fullname" defaultValue={user.name} />
+                        <Input id="fullname" value={user.name || ''} onChange={(e) => setUser({...user, name: e.target.value})} />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="email">Email Address</Label>
-                        <Input id="email" type="email" defaultValue={user.email} disabled />
+                        <Input id="email" type="email" value={user.email || ''} disabled />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="contact">Contact Number</Label>
-                        <Input id="contact" type="tel" defaultValue={user.mobile} />
+                        <Input id="contact" type="tel" value={user.mobile || ''} onChange={(e) => setUser({...user, mobile: e.target.value})} />
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="country">Country</Label>
-                        <Input id="country" defaultValue={user.country || 'United States'} disabled />
+                        <Input id="country" value={user.country || ''} disabled />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="userId">User ID</Label>
                         <div className="relative">
-                            <Input id="userId" defaultValue={user.id} disabled className="pr-10" />
-                            <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
+                            <Input id="userId" value={user.id || ''} disabled className="pr-10" />
+                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={() => navigator.clipboard.writeText(user.id || '')}>
                                 <Copy className="h-4 w-4" />
                             </Button>
                         </div>
@@ -127,7 +134,7 @@ export default function ProfilePage() {
                     <Label htmlFor="referralId">Your Referral ID</Label>
                     <div className="relative">
                         <Input id="referralId" value={user.referralId || ""} readOnly className="pr-10 bg-muted/50" />
-                        <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
+                        <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={() => navigator.clipboard.writeText(user.referralId || '')}>
                             <Copy className="h-4 w-4" />
                         </Button>
                     </div>
