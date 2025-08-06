@@ -138,7 +138,7 @@ export default function ProfilePage() {
                     <Label htmlFor="referralId">Your Referral ID</Label>
                     <div className="relative">
                         <Input id="referralId" value={user.referralId || ""} readOnly className="pr-10 bg-muted/50" />
-                        <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={() => navigator.clipboard.writeText(user.referralId || '')}>
+                        <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8" onClick={() => user.referralId && navigator.clipboard.writeText(user.referralId)}>
                             <Copy className="h-4 w-4" />
                         </Button>
                     </div>

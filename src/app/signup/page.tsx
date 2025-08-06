@@ -66,7 +66,6 @@ export default function SignupPage() {
       description: "successful send to email",
     });
     form.reset();
-    // router.push('/dashboard');
   };
 
   return (
