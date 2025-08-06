@@ -175,10 +175,22 @@ export default function AdminDashboardPage() {
   }, []);
 
   const handleUpdateUser = (updatedUser: User) => {
-    const updatedUsers = users.map(u => u.id === updatedUser.id ? updatedUser : u);
-    setUsers(updatedUsers);
-    localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
-  }
+    setUsers(currentUsers => {
+        const updatedUsers = currentUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
+        localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
+        
+        // Also update the logged-in user's data if they are the one being edited
+        const loggedInUserStr = localStorage.getItem('next-trade-logged-in-user');
+        if (loggedInUserStr) {
+            const loggedInUser = JSON.parse(loggedInUserStr);
+            if (loggedInUser.id === updatedUser.id) {
+                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
+            }
+        }
+        
+        return updatedUsers;
+    });
+  };
 
   return (
     <div className="space-y-6">

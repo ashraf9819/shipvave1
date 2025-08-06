@@ -156,7 +156,7 @@ export default function ProfilePage() {
                                 <p className="text-sm text-muted-foreground">Total Referrals</p>
                             </div>
                             <div className="rounded-lg bg-muted/50 p-4 text-center">
-                                <p className="text-2xl font-bold">{user.referralEarnings || "$0"}</p>
+                                <p className="text-2xl font-bold">{user.referralEarnings || "$0.00"}</p>
                                 <p className="text-sm text-muted-foreground">Referral Earnings</p>
                             </div>
                         </div>
@@ -167,7 +167,7 @@ export default function ProfilePage() {
                     <CardHeader>
                         <CardTitle>Log Out</CardTitle>
                         <CardDescription>End your current session.</CardDescription>
-                    </Header>
+                    </CardHeader>
                     <CardContent>
                         <Button variant="destructive" className="w-full md:w-auto" onClick={() => {
                             localStorage.removeItem('next-trade-logged-in-user');
