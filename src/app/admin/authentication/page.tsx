@@ -19,7 +19,17 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 
-const initialAuthUsers = [
+interface AuthUser {
+    id: string;
+    name: string;
+    email: string;
+    mobile: string;
+    password?: string;
+    investWallet?: string;
+    investAmount?: string;
+}
+
+const initialAuthUsers: AuthUser[] = [
     { id: "1", name: "John Doe", email: "john.doe@example.com", mobile: "+1234567890", password: "password123", investAmount: "$5,000" },
     { id: "2", name: "Jane Smith", email: "jane.smith@example.com", mobile: "+1987654321", password: "password456", investAmount: "$12,300" },
     { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", mobile: "+44123456789", password: "password789", investAmount: "$8,750" },
@@ -28,7 +38,7 @@ const initialAuthUsers = [
 ];
 
 export default function UserAuthenticationPage() {
-    const [authUsers, setAuthUsers] = useState(initialAuthUsers);
+    const [authUsers, setAuthUsers] = useState<AuthUser[]>(initialAuthUsers);
     const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
     const { toast } = useToast();
 
@@ -96,7 +106,7 @@ export default function UserAuthenticationPage() {
                                         </Button>
                                     </div>
                                 </TableCell>
-                                <TableCell>{user.investAmount || "$0.00"}</TableCell>
+                                <TableCell>{user.investAmount || user.investWallet || "$0.00"}</TableCell>
                                 <TableCell className="text-right">
                                      <AlertDialog>
                                         <AlertDialogTrigger asChild>
