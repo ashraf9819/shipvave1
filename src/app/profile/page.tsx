@@ -111,30 +111,6 @@ export default function ProfilePage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Change Password</CardTitle>
-                        <CardDescription>For your security, we recommend using a strong password.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form className="space-y-4 max-w-md">
-                            <div className="space-y-2">
-                                <Label htmlFor="current-password">Current Password</Label>
-                                <Input id="current-password" type="password" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="new-password">New Password</Label>
-                                <Input id="new-password" type="password" />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="confirm-new-password">Confirm New Password</Label>
-                                <Input id="confirm-new-password" type="password" />
-                            </div>
-                            <Button type="submit" variant="secondary">Update Password</Button>
-                        </form>
-                    </CardContent>
-                </Card>
-
-                <Card>
-                    <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <Users className="h-5 w-5" />
                             <span>Referral</span>
