@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, X, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, X, ChevronsLeft, ChevronsRight, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState } from "react";
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/deposit", icon: Landmark, label: "Deposit" },
   { href: "/year-deposit", icon: Lock, label: "Year Deposit" },
   { href: "/wallet", icon: Wallet, label: "Wallet Address" },
+  { href: "/profile", icon: Settings, label: "Settings" },
 ];
 
 const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeof navItems[0], isMobile?: boolean, onClick?: () => void, isCollapsed?: boolean }) => {
