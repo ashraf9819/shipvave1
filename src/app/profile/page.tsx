@@ -31,16 +31,17 @@ export default function ProfilePage() {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
             const loggedInUser = JSON.parse(storedUser);
-            // Ensure referral earnings are consistent
+            // To ensure data is up-to-date (e.g., referral count), we get the latest from the full user list.
             const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
             const latestUserData = allUsers.find((u: UserProfile) => u.id === loggedInUser.id) || loggedInUser;
             setUser(latestUserData);
         } else {
-             const storedUsers = localStorage.getItem('next-trade-users');
+             // Fallback for direct access without being logged in
+            const storedUsers = localStorage.getItem('next-trade-users');
             if (storedUsers) {
                 const users = JSON.parse(storedUsers);
                 if (users.length > 0) {
-                    setUser(users[users.length - 1]);
+                    setUser(users[users.length - 1]); // Default to the last registered user as a fallback
                 }
             }
         }
@@ -48,7 +49,7 @@ export default function ProfilePage() {
 
     const handleSaveChanges = (e: React.FormEvent) => {
         e.preventDefault();
-        // Here you would typically handle saving the updated user data
+        // Here you would typically handle saving the updated user data to your backend/localStorage
         console.log("Saving changes for:", user);
     };
 
