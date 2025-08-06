@@ -47,12 +47,6 @@ export default function ProfilePage() {
         }
     }, []);
 
-    const handleSaveChanges = (e: React.FormEvent) => {
-        e.preventDefault();
-        // Here you would typically handle saving the updated user data to your backend/localStorage
-        console.log("Saving changes for:", user);
-    };
-
     return (
         <UserLayout>
             <div className="max-w-4xl mx-auto space-y-8">
@@ -76,10 +70,10 @@ export default function ProfilePage() {
                     </div>
                     <Separator />
                     <CardContent className="p-6">
-                        <form onSubmit={handleSaveChanges} className="grid md:grid-cols-2 gap-6">
+                        <div className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <Label htmlFor="fullname">Full Name</Label>
-                                <Input id="fullname" value={user.name || ''} onChange={(e) => setUser({...user, name: e.target.value})} />
+                                <Input id="fullname" value={user.name || ''} disabled />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="email">Email Address</Label>
@@ -87,7 +81,7 @@ export default function ProfilePage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="contact">Contact Number</Label>
-                                <Input id="contact" type="tel" value={user.mobile || ''} onChange={(e) => setUser({...user, mobile: e.target.value})} />
+                                <Input id="contact" type="tel" value={user.mobile || ''} disabled />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="country">Country</Label>
@@ -102,10 +96,7 @@ export default function ProfilePage() {
                                     </Button>
                                 </div>
                             </div>
-                            <div className="md:col-span-2 flex justify-end">
-                                <Button type="submit">Save Changes</Button>
-                            </div>
-                        </form>
+                        </div>
                     </CardContent>
                 </Card>
 
