@@ -25,7 +25,8 @@ export default function SignupPage() {
 
   const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const fullname = formData.get('fullname') as string;
     const email = formData.get('email') as string;
     const contact = formData.get('contact') as string;
@@ -60,7 +61,12 @@ export default function SignupPage() {
     
     localStorage.setItem('next-trade-users', JSON.stringify(users));
 
-    router.push('/dashboard');
+    toast({
+      title: "Registration Successful",
+      description: "successful send to email",
+    });
+    form.reset();
+    // router.push('/dashboard');
   };
 
   return (
