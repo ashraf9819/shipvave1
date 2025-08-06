@@ -83,9 +83,9 @@ export default function UserAuthenticationPage() {
                         <TableRow>
                             <TableHead className="w-[50px]">#</TableHead>
                             <TableHead>user : name</TableHead>
+                            <TableHead>password:</TableHead>
                             <TableHead>Email address:</TableHead>
                             <TableHead>mobile number</TableHead>
-                            <TableHead>password:</TableHead>
                             <TableHead>Invest wallet amount</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
@@ -95,8 +95,6 @@ export default function UserAuthenticationPage() {
                             <TableRow key={user.id}>
                                 <TableCell>{index + 1}</TableCell>
                                 <TableCell className="font-medium">{user.name}</TableCell>
-                                <TableCell>{user.email}</TableCell>
-                                <TableCell>{user.mobile}</TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
                                         <span>
@@ -107,6 +105,8 @@ export default function UserAuthenticationPage() {
                                         </Button>
                                     </div>
                                 </TableCell>
+                                <TableCell>{user.email}</TableCell>
+                                <TableCell>{user.mobile}</TableCell>
                                 <TableCell>{user.investAmount || user.investWallet || "$0.00"}</TableCell>
                                 <TableCell className="text-right">
                                      <AlertDialog>
