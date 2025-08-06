@@ -59,12 +59,14 @@ export default function WalletPage() {
                     <form onSubmit={handleAddAddress} className="flex flex-col md:flex-row items-end gap-4">
                         <div className="space-y-2 w-full md:w-1/3">
                             <Label htmlFor="walletType">Select Wallet</Label>
-                            <Select name="walletType" defaultValue="USDT-BEP20" required>
+                            <Select name="walletType" required>
                                 <SelectTrigger id="walletType">
-                                    <SelectValue />
+                                    <SelectValue placeholder="Select a wallet" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="USDT-BEP20">USDT-BEP20</SelectItem>
+                                    <SelectItem value="USDT-TRC20">USDT-TRC20</SelectItem>
+                                    <SelectItem value="USDT-ERC20">USDT-ERC20</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
