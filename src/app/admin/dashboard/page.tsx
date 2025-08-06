@@ -104,6 +104,13 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
     toast({ title: "Success", description: `Referral data for ${user.name} updated.` });
   }
 
+  const CurrencyInput = ({name, value, onChange, placeholder}: {name: string, value: string, onChange: (e: React.ChangeEvent<HTMLInputElement>) => void, placeholder: string}) => (
+    <div className="relative">
+      <span className="absolute inset-y-0 left-3 flex items-center text-muted-foreground">$</span>
+      <Input name={name} value={value} onChange={onChange} className="h-12 rounded-xl pl-8" placeholder={placeholder.replace('$', '')} />
+    </div>
+  );
+
   return (
     <Card className="rounded-2xl shadow-md">
       <CardContent className="p-6">
@@ -132,19 +139,19 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">INVEST WALLET</label>
-                <Input name="investWallet" value={expenseData.investWallet} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.investWallet || "$0.00"} />
+                <CurrencyInput name="investWallet" value={expenseData.investWallet} onChange={handleExpenseChange} placeholder={user.investWallet || "$0.00"} />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">MONTHLY INCOME</label>
-                <Input name="monthlyIncome" value={expenseData.monthlyIncome} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.monthlyIncome || "$0.00"} />
+                <CurrencyInput name="monthlyIncome" value={expenseData.monthlyIncome} onChange={handleExpenseChange} placeholder={user.monthlyIncome || "$0.00"} />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">TOTAL INCOME</label>
-                <Input name="totalIncome" value={expenseData.totalIncome} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.totalIncome || "$0.00"}/>
+                <CurrencyInput name="totalIncome" value={expenseData.totalIncome} onChange={handleExpenseChange} placeholder={user.totalIncome || "$0.00"}/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">SUBSCRIPTION</label>
-                <Input name="subscription" value={expenseData.subscription} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.subscription || "$0.00"}/>
+                <CurrencyInput name="subscription" value={expenseData.subscription} onChange={handleExpenseChange} placeholder={user.subscription || "$0.00"}/>
               </div>
               <Button onClick={handleAddExpense} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
@@ -155,15 +162,15 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Invest Wallet Premium</label>
-                <Input name="investWalletPremium" value={bonusData.investWalletPremium} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.investWalletPremium || "$0.00"}/>
+                <CurrencyInput name="investWalletPremium" value={bonusData.investWalletPremium} onChange={handleBonusChange} placeholder={user.investWalletPremium || "$0.00"}/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">ONE YEAR INCOME</label>
-                <Input name="oneYearIncome" value={bonusData.oneYearIncome} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.oneYearIncome || "$0.00"} />
+                <CurrencyInput name="oneYearIncome" value={bonusData.oneYearIncome} onChange={handleBonusChange} placeholder={user.oneYearIncome || "$0.00"} />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">SUBSCRIPTION</label>
-                <Input name="subscription" value={bonusData.subscription} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.bonusSubscription || "$0.00"}/>
+                <CurrencyInput name="subscription" value={bonusData.subscription} onChange={handleBonusChange} placeholder={user.bonusSubscription || "$0.00"}/>
               </div>
               <Button onClick={handleAddBonus} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
@@ -178,7 +185,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Referral Earnings</label>
-                <Input name="referralEarnings" value={referralData.referralEarnings} onChange={handleReferralChange} className="h-12 rounded-xl" placeholder={user.referralEarnings || "$0.00"} />
+                <CurrencyInput name="referralEarnings" value={referralData.referralEarnings} onChange={handleReferralChange} placeholder={user.referralEarnings || "$0.00"} />
               </div>
               <Button onClick={handleAddReferral} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
