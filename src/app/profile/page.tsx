@@ -46,7 +46,7 @@ export default function ProfilePage() {
         e.preventDefault();
         // Here you would typically handle saving the updated user data
         console.log("Saving changes for:", user);
-    }
+    };
 
   return (
     <UserLayout>
@@ -134,7 +134,7 @@ export default function ProfilePage() {
                     <Users className="h-5 w-5" />
                     <span>Referral</span>
                 </CardTitle>
-            </CardHeader>
+            </Header>
             <CardContent className="space-y-4">
                 <div>
                     <Label htmlFor="referralId">Your Referral ID</Label>
@@ -162,7 +162,7 @@ export default function ProfilePage() {
             <CardHeader>
                 <CardTitle>Log Out</CardTitle>
                 <CardDescription>End your current session.</CardDescription>
-            </CardHeader>
+            </Header>
             <CardContent>
                 <Button variant="destructive" className="w-full md:w-auto" onClick={() => router.push('/login')}>
                     <LogOut className="mr-2 h-4 w-4" /> Log Out
