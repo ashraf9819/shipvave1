@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -52,8 +53,7 @@ export default function WalletPage() {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Add New USDT-BEP20 Address</CardTitle>
-                    <CardDescription>This address will be used to receive your profits.</CardDescription>
+                    <CardTitle>Add New USDT.BEP20 Address to Receive Profits</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleAddAddress} className="flex flex-col md:flex-row items-end gap-4">
