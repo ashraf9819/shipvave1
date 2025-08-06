@@ -38,7 +38,7 @@ const initialAuthUsers: AuthUser[] = [
 ];
 
 export default function UserAuthenticationPage() {
-    const [authUsers, setAuthUsers] = useState<AuthUser[]>(initialAuthUsers);
+    const [authUsers, setAuthUsers] = useState<AuthUser[]>([]);
     const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
     const { toast } = useToast();
 
@@ -47,6 +47,8 @@ export default function UserAuthenticationPage() {
         if (storedUsers) {
             setAuthUsers(JSON.parse(storedUsers));
         } else {
+            // Set initial users if nothing is in local storage
+            setAuthUsers(initialAuthUsers);
             localStorage.setItem('next-trade-users', JSON.stringify(initialAuthUsers));
         }
     }, []);
@@ -99,7 +101,7 @@ export default function UserAuthenticationPage() {
                                 <TableCell>
                                     <div className="flex items-center gap-2">
                                         <span>
-                                            {visiblePasswords[user.id] ? user.password : '••••••••'}
+                                            {visiblePasswords[user.id] ? (user.password || 'N/A') : '••••••••'}
                                         </span>
                                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePasswordVisibility(user.id)}>
                                             {visiblePasswords[user.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
