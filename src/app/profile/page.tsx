@@ -18,6 +18,7 @@ interface UserProfile {
     mobile?: string;
     country?: string;
     id?: string;
+    referralId?: string;
 }
 
 export default function ProfilePage() {
@@ -125,7 +126,7 @@ export default function ProfilePage() {
                 <div>
                     <Label htmlFor="referralId">Your Referral ID</Label>
                     <div className="relative">
-                        <Input id="referralId" value="REF123456789" readOnly className="pr-10 bg-muted/50" />
+                        <Input id="referralId" value={user.referralId || ""} readOnly className="pr-10 bg-muted/50" />
                         <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8">
                             <Copy className="h-4 w-4" />
                         </Button>

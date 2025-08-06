@@ -24,15 +24,17 @@ export default function SignupPage() {
     const fullname = formData.get('fullname') as string;
     const email = formData.get('email') as string;
     const contact = formData.get('contact') as string;
-    const password = formData.get('password') as string;
+    const country = formData.get('country') as string;
     
     const newUser = {
-      id: new Date().getTime().toString(),
+      id: `USR-${new Date().getTime()}`,
       name: fullname,
       email: email,
       mobile: contact,
-      password: "••••••••", // For security, don't store plain password
-      investAmount: "$0.00"
+      country: countries.find(c => c.value === country)?.label || country,
+      password: "••••••••",
+      investAmount: "$0.00",
+      referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`
     };
 
     const storedUsers = localStorage.getItem('next-trade-users');
@@ -151,5 +153,3 @@ export default function SignupPage() {
     </main>
   );
 }
-
-    
