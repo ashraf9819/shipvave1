@@ -56,6 +56,16 @@ export default function SignupPage() {
         });
         return;
     }
+
+    const contactExists = users.some((user: any) => user.mobile === contact);
+    if (contactExists) {
+        toast({
+            variant: "destructive",
+            title: "Signup Failed",
+            description: "This contact number is already in use.",
+        });
+        return;
+    }
     
     const newUser = {
       id: `USR-${new Date().getTime()}`,
