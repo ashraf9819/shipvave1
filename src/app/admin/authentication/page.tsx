@@ -47,7 +47,6 @@ export default function UserAuthenticationPage() {
         if (storedUsers) {
             setAuthUsers(JSON.parse(storedUsers));
         } else {
-            // Set initial users if nothing is in local storage
             setAuthUsers(initialAuthUsers);
             localStorage.setItem('next-trade-users', JSON.stringify(initialAuthUsers));
         }
