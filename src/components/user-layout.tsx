@@ -4,7 +4,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 p-4 md:p-8 overflow-y-auto transition-all duration-300 ease-in-out">
+      <main className="flex-1 p-4 md:p-8 overflow-y-auto">
         <div 
           className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-br from-red-200 via-orange-200 to-yellow-200 opacity-30 blur-3xl -z-10"
           style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 80% 100%)' }}

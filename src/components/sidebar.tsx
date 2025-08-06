@@ -36,16 +36,11 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
   );
 }
 
-const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boolean, onLinkClick?: () => void }) => {
+const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: () => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
   const router = useRouter();
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
-  const toggleCollapse = () => {
-    setIsCollapsed(!isCollapsed);
-  }
 
   return (
-    <div className={cn("flex flex-col h-full", isCollapsed && !isMobile ? "w-20" : "w-64", "transition-all duration-300 ease-in-out")}>
+    <div className="flex flex-col h-full">
       <div>
         <div className={cn("flex items-center gap-2 px-4 mb-6", isMobile ? "pt-4" : "h-16", isCollapsed && !isMobile && "justify-center")}>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-8 w-8 text-primary">
@@ -64,7 +59,7 @@ const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boolean, onL
               <span className="sr-only">Toggle Sidebar</span>
           </Button>
         )}
-        <Button variant="ghost" className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive mt-2" onClick={() => router.push('/login')}>
+        <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive mt-2", isCollapsed && !isMobile && "justify-center")} onClick={() => router.push('/login')}>
             <LogOut className="h-5 w-5" />
             <span className={cn(isMobile ? "text-lg" : "text-base", isCollapsed && !isMobile && "hidden")}>Log Out</span>
         </Button>
@@ -76,11 +71,14 @@ const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boolean, onL
 
 export function Sidebar() {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   
+  const toggleCollapse = () => setIsCollapsed(!isCollapsed);
+
   return (
     <>
-      <div className="hidden md:block bg-muted/60 border-r">
-          <NavContent />
+      <div className={cn("hidden md:block bg-muted/60 border-r transition-all duration-300 ease-in-out", isCollapsed ? "w-20" : "w-64")}>
+          <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
       </div>
 
       <header className="md:hidden sticky top-0 z-10 flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm border-b">
@@ -92,7 +90,7 @@ export function Sidebar() {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-3/4 p-0">
-            <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)}/>
+            <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
           </SheetContent>
         </Sheet>
         <div className="flex items-center gap-2">
