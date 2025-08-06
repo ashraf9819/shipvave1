@@ -174,7 +174,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Referral ID</label>
-                <Input name="referralId" value={referralData.referralId} onChange={handleReferralChange} className="h-12 rounded-xl" placeholder={user.referralId || "N/A"}/>
+                <Input name="referralId" value={referralData.referralId} onChange={handleReferralChange} className="h-12 rounded-xl" placeholder={user.referralId || "N/A"} disabled/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Referral Earnings</label>
