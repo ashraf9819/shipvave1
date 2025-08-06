@@ -5,25 +5,10 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import React from "react";
 import Link from "next/link";
-import { RefreshCw, Mail, Lock } from "lucide-react";
-
-const Captcha = () => {
-    return (
-        <div className="space-y-2">
-            <div className="flex justify-between items-center">
-                <Label htmlFor="captcha-input" className="text-gray-400">Captcha</Label>
-                <Button variant="ghost" size="icon" type="button" aria-label="Refresh captcha" className="h-6 w-6 text-gray-400 hover:text-white">
-                  <RefreshCw className="h-4 w-4" />
-                </Button>
-            </div>
-            <Input id="captcha-input" name="captcha" required className="bg-gray-700 border-gray-600 rounded-full h-12 text-white placeholder-gray-400" placeholder="Enter captcha"/>
-        </div>
-    )
-}
+import { Mail, Lock } from "lucide-react";
 
 
 export default function AdminLoginPage() {
@@ -66,7 +51,6 @@ export default function AdminLoginPage() {
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <Input id="password" name="password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" placeholder="Password"/>
               </div>
-              <Captcha />
               <Button type="submit" className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
                 LOGIN
               </Button>
