@@ -33,6 +33,7 @@ export default function SignupPage() {
     const countryValue = formData.get('country') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirm-password') as string;
+    const referralId = formData.get('referral') as string;
 
     if (password !== confirmPassword) {
       toast({
@@ -51,12 +52,22 @@ export default function SignupPage() {
       country: countries.find(c => c.value === countryValue)?.label || countryValue,
       password: password,
       investAmount: "$0.00",
-      referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`
+      referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
+      totalReferrals: 0,
+      referralEarnings: "$0"
     };
 
     const storedUsers = localStorage.getItem('next-trade-users');
-    const users = storedUsers ? JSON.parse(storedUsers) : [];
+    let users = storedUsers ? JSON.parse(storedUsers) : [];
     
+    if (referralId) {
+        const referringUserIndex = users.findIndex((user: any) => user.referralId === referralId);
+        if (referringUserIndex !== -1) {
+            users[referringUserIndex].totalReferrals = (users[referringUserIndex].totalReferrals || 0) + 1;
+            // You might want to update earnings here as well in a real scenario
+        }
+    }
+
     users.push(newUser);
     
     localStorage.setItem('next-trade-users', JSON.stringify(users));

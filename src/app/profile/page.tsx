@@ -19,6 +19,8 @@ interface UserProfile {
     country?: string;
     id?: string;
     referralId?: string;
+    totalReferrals?: number;
+    referralEarnings?: string;
 }
 
 export default function ProfilePage() {
@@ -145,11 +147,11 @@ export default function ProfilePage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                     <div className="rounded-lg bg-muted/50 p-4 text-center">
-                        <p className="text-2xl font-bold">12</p>
+                        <p className="text-2xl font-bold">{user.totalReferrals || 0}</p>
                         <p className="text-sm text-muted-foreground">Total Referrals</p>
                     </div>
                     <div className="rounded-lg bg-muted/50 p-4 text-center">
-                        <p className="text-2xl font-bold">$340</p>
+                        <p className="text-2xl font-bold">{user.referralEarnings || "$0"}</p>
                         <p className="text-sm text-muted-foreground">Referral Earnings</p>
                     </div>
                 </div>
