@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHeader, TableHead, TableRow } from "@/components/ui/table";
-import { Search, Mic, Trash2 } from "lucide-react";
+import { Search, Mic, Trash2, Eye, EyeOff } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -20,15 +20,16 @@ import {
 } from "@/components/ui/alert-dialog"
 
 const initialAuthUsers = [
-    { id: "1", name: "John Doe", email: "john.doe@example.com", mobile: "+1234567890", password: "••••••••", investAmount: "$5,000" },
-    { id: "2", name: "Jane Smith", email: "jane.smith@example.com", mobile: "+1987654321", password: "••••••••", investAmount: "$12,300" },
-    { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", mobile: "+44123456789", password: "••••••••", investAmount: "$8,750" },
-    { id: "4", name: "Alice Johnson", email: "alice.j@example.com", mobile: "+61987654321", password: "••••••••", investAmount: "$25,000" },
-    { id: "5", name: "Raj Patel", email: "raj.patel@example.com", mobile: "+919876543210", password: "••••••••", investAmount: "$2,100" },
+    { id: "1", name: "John Doe", email: "john.doe@example.com", mobile: "+1234567890", password: "password123", investAmount: "$5,000" },
+    { id: "2", name: "Jane Smith", email: "jane.smith@example.com", mobile: "+1987654321", password: "password456", investAmount: "$12,300" },
+    { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", mobile: "+44123456789", password: "password789", investAmount: "$8,750" },
+    { id: "4", name: "Alice Johnson", email: "alice.j@example.com", mobile: "+61987654321", password: "passwordabc", investAmount: "$25,000" },
+    { id: "5", name: "Raj Patel", email: "raj.patel@example.com", mobile: "+919876543210", password: "passworddef", investAmount: "$2,100" },
 ];
 
 export default function UserAuthenticationPage() {
     const [authUsers, setAuthUsers] = useState(initialAuthUsers);
+    const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
     const { toast } = useToast();
 
     useEffect(() => {
@@ -49,6 +50,10 @@ export default function UserAuthenticationPage() {
             title: "User Deleted",
             description: "The user has been permanently removed.",
         });
+    };
+
+    const togglePasswordVisibility = (userId: string) => {
+        setVisiblePasswords(prev => ({ ...prev, [userId]: !prev[userId] }));
     };
 
     return (
@@ -81,7 +86,16 @@ export default function UserAuthenticationPage() {
                                 <TableCell className="font-medium">{user.name}</TableCell>
                                 <TableCell>{user.email}</TableCell>
                                 <TableCell>{user.mobile}</TableCell>
-                                <TableCell>{user.password}</TableCell>
+                                <TableCell>
+                                    <div className="flex items-center gap-2">
+                                        <span>
+                                            {visiblePasswords[user.id] ? user.password : '••••••••'}
+                                        </span>
+                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePasswordVisibility(user.id)}>
+                                            {visiblePasswords[user.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                        </Button>
+                                    </div>
+                                </TableCell>
                                 <TableCell>{user.investAmount || "$0.00"}</TableCell>
                                 <TableCell className="text-right">
                                      <AlertDialog>

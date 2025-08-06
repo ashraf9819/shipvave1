@@ -14,9 +14,11 @@ import { Captcha } from "@/components/captcha";
 import { countries } from "@/lib/countries";
 import React from "react";
 import { User, Mail, Lock, Phone, Globe, Gift } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { toast } = useToast();
 
   const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -25,6 +27,17 @@ export default function SignupPage() {
     const email = formData.get('email') as string;
     const contact = formData.get('contact') as string;
     const countryValue = formData.get('country') as string;
+    const password = formData.get('password') as string;
+    const confirmPassword = formData.get('confirm-password') as string;
+
+    if (password !== confirmPassword) {
+      toast({
+        variant: "destructive",
+        title: "Signup Failed",
+        description: "Passwords do not match.",
+      });
+      return;
+    }
     
     const newUser = {
       id: `USR-${new Date().getTime()}`,
@@ -32,7 +45,7 @@ export default function SignupPage() {
       email: email,
       mobile: contact,
       country: countries.find(c => c.value === countryValue)?.label || countryValue,
-      password: "••••••••",
+      password: password,
       investAmount: "$0.00",
       referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`
     };
@@ -114,7 +127,7 @@ export default function SignupPage() {
                 <Label htmlFor="confirm-password">Confirm Password</Label>
                  <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="confirm-password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Input id="confirm-password" name="confirm-password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
                 </div>
               </div>
               
