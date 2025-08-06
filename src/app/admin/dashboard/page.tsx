@@ -23,13 +23,14 @@ interface User {
   investWalletPremium?: string;
   oneYearIncome?: string;
   bonusSubscription?: string;
+  referralId?: string;
   referralEarnings?: string;
 }
 
 const initialUsers: User[] = [
-  { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "password123" },
-  { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "password456" },
-  { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "password789" },
+  { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "password123", referralId: "REF-ABC1" },
+  { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "password456", referralId: "REF-ABC2" },
+  { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "password789", referralId: "REF-ABC3" },
 ];
 
 function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUser: User) => void; }) {
@@ -44,6 +45,10 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
     investWalletPremium: user.investWalletPremium || '',
     oneYearIncome: user.oneYearIncome || '',
     subscription: user.bonusSubscription || '',
+  });
+
+  const [referralData, setReferralData] = useState({
+    referralId: user.referralId || '',
     referralEarnings: user.referralEarnings || '',
   });
   
@@ -59,6 +64,11 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
   const handleBonusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setBonusData(prev => ({ ...prev, [name]: value }));
+  }
+
+  const handleReferralChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setReferralData(prev => ({ ...prev, [name]: value }));
   }
 
   const handleAddExpense = () => {
@@ -79,10 +89,19 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
         investWalletPremium: bonusData.investWalletPremium || user.investWalletPremium,
         oneYearIncome: bonusData.oneYearIncome || user.oneYearIncome,
         bonusSubscription: bonusData.subscription || user.bonusSubscription,
-        referralEarnings: bonusData.referralEarnings || user.referralEarnings,
     };
     onUpdateUser(updatedUser);
      toast({ title: "Success", description: `Bonus plan for ${user.name} updated.` });
+  }
+
+  const handleAddReferral = () => {
+    const updatedUser: User = {
+      ...user,
+      referralId: referralData.referralId || user.referralId,
+      referralEarnings: referralData.referralEarnings || user.referralEarnings,
+    };
+    onUpdateUser(updatedUser);
+    toast({ title: "Success", description: `Referral data for ${user.name} updated.` });
   }
 
   return (
@@ -149,6 +168,22 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
               <Button onClick={handleAddBonus} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
           </div>
+
+          <div className="border-t pt-6">
+            <h3 className="mb-2 text-center text-sm font-semibold uppercase tracking-wider text-muted-foreground">Referral</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 items-end">
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">Referral ID</label>
+                <Input name="referralId" value={referralData.referralId} onChange={handleReferralChange} className="h-12 rounded-xl" placeholder={user.referralId || "N/A"}/>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">Referral Earnings</label>
+                <Input name="referralEarnings" value={referralData.referralEarnings} onChange={handleReferralChange} className="h-12 rounded-xl" placeholder={user.referralEarnings || "$0.00"} />
+              </div>
+              <Button onClick={handleAddReferral} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
+            </div>
+          </div>
+
         </div>
       </CardContent>
     </Card>
