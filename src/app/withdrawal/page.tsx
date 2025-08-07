@@ -37,10 +37,7 @@ const initialAddresses: WalletAddress[] = [
     { id: 1, walletType: 'USDT-BEP20', address: '0x1234...abcd', createdAt: new Date().toLocaleString() },
 ];
 
-const initialWithdrawalHistory: WithdrawalRequest[] = [
-    { id: 1, amount: '$1,000.00', wallet: 'Monthly Income', address: '0x1234...abcd', status: 'Completed', requestDate: '2023-10-26' },
-    { id: 2, amount: '$500.00', wallet: 'Monthly Income', address: '0x5678...efgh', status: 'Pending', requestDate: '2023-10-28' },
-];
+const initialWithdrawalHistory: WithdrawalRequest[] = [];
 
 export default function WithdrawalPage() {
     const { toast } = useToast();
