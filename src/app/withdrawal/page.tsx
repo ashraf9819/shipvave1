@@ -71,7 +71,7 @@ export default function WithdrawalPage() {
             return;
         }
         
-        const newRequest = {
+        const newRequest: WithdrawalRequest = {
             id: withdrawalHistory.length > 0 ? Math.max(...withdrawalHistory.map(w => w.id)) + 1 : 1,
             amount: `$${parseFloat(amount).toFixed(2)}`,
             wallet: wallet,
@@ -80,12 +80,14 @@ export default function WithdrawalPage() {
             requestDate: new Date().toLocaleDateString('en-CA'),
         };
 
-        setWithdrawalHistory([newRequest, ...withdrawalHistory]);
+        setWithdrawalHistory(prevHistory => [newRequest, ...prevHistory]);
 
         toast({
             title: "Withdrawal Request Submitted",
             description: `Successfully requested withdrawal of $${amount}.`,
         });
+
+        // Reset form fields
         setAmount("");
         setWalletAddress("");
         setWallet("");
@@ -114,7 +116,7 @@ export default function WithdrawalPage() {
                                 <CardTitle className="text-lg">Monthly Income Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-4xl font-bold">{userData.monthlyIncome || '$0'}</p>
+                                <p className="text-4xl font-bold">{userData.monthlyIncome || '$0.00'}</p>
                             </CardContent>
                         </Card>
                          <Card>
@@ -122,7 +124,7 @@ export default function WithdrawalPage() {
                                 <CardTitle className="text-lg">ONE YEAR INCOME Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-4xl font-bold">{userData.oneYearIncome || '$0'}</p>
+                                <p className="text-4xl font-bold">{userData.oneYearIncome || '$0.00'}</p>
                             </CardContent>
                         </Card>
                         <Card>
@@ -183,6 +185,7 @@ export default function WithdrawalPage() {
                                             value={amount}
                                             onChange={(e) => setAmount(e.target.value)}
                                             min="0"
+                                            required
                                         />
                                     </div>
 
@@ -230,7 +233,7 @@ export default function WithdrawalPage() {
                                         <TableCell>{item.wallet}</TableCell>
                                         <TableCell className="font-mono">{item.address}</TableCell>
                                         <TableCell>
-                                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : item.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
                                                 {item.status}
                                             </span>
                                         </TableCell>
