@@ -48,6 +48,7 @@ interface User {
 export default function PremiumDepositPage() {
     const { toast } = useToast();
     const [fileName, setFileName] = useState("No file chosen");
+    const [fileDataUrl, setFileDataUrl] = useState<string | null>(null);
     const [usdtAmount, setUsdtAmount] = useState('');
     const [txHash, setTxHash] = useState('');
     const [paymentDate, setPaymentDate] = useState('');
@@ -69,9 +70,16 @@ export default function PremiumDepositPage() {
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files.length > 0) {
-          setFileName(e.target.files[0].name);
+          const file = e.target.files[0];
+          setFileName(file.name);
+          const reader = new FileReader();
+          reader.onload = (loadEvent) => {
+              setFileDataUrl(loadEvent.target?.result as string);
+          };
+          reader.readAsDataURL(file);
         } else {
           setFileName("No file chosen");
+          setFileDataUrl(null);
         }
     };
   
@@ -98,11 +106,11 @@ export default function PremiumDepositPage() {
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         
-        if (!usdtAmount || !txHash || !paymentDate || !calculatedAmount) {
+        if (!usdtAmount || !txHash || !paymentDate || !calculatedAmount || !fileDataUrl) {
             toast({
                 variant: "destructive",
                 title: "Incomplete Form",
-                description: "Please fill out all required fields.",
+                description: "Please fill out all required fields, including the slip upload.",
             });
             return;
         }
@@ -127,7 +135,7 @@ export default function PremiumDepositPage() {
             status: 'Pending',
             requestDate: paymentDate,
             type: 'Premium',
-            slip: `https://placehold.co/150x80.png`
+            slip: fileDataUrl
         };
 
         const updatedDeposits = [...allDeposits, newRequest];
@@ -144,6 +152,7 @@ export default function PremiumDepositPage() {
         setTxHash('');
         setPaymentDate('');
         setFileName("No file chosen");
+        setFileDataUrl(null);
         (e.target as HTMLFormElement).reset();
     };
 
@@ -229,8 +238,13 @@ export default function PremiumDepositPage() {
                                         Choose file
                                     </Button>
                                     <span className="px-3 text-sm text-muted-foreground flex-1">{fileName}</span>
-                                    <input type="file" id="slip-file" className="hidden" onChange={handleFileChange} />
+                                    <input type="file" id="slip-file" className="hidden" onChange={handleFileChange} accept="image/*" />
                                 </div>
+                                {fileDataUrl && (
+                                    <div className="mt-4">
+                                        <Image src={fileDataUrl} alt="Slip preview" width={150} height={80} className="rounded-lg border" />
+                                    </div>
+                                )}
                             </div>
                             
                             <div className="p-4 rounded-lg bg-transparent text-xs text-muted-foreground">
@@ -259,6 +273,7 @@ export default function PremiumDepositPage() {
                                 <TableHead>Address</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Request Date</TableHead>
+                                <TableHead>Slip</TableHead>
                                 <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -269,11 +284,14 @@ export default function PremiumDepositPage() {
                                     <TableCell>{item.wallet}</TableCell>
                                     <TableCell className="font-mono">{item.address}</TableCell>
                                     <TableCell>
-                                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : item.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
                                             {item.status}
                                         </span>
                                     </TableCell>
                                     <TableCell>{item.requestDate}</TableCell>
+                                    <TableCell>
+                                        {item.slip && <Image src={item.slip} alt="Deposit slip" width={100} height={50} className="rounded-md border" />}
+                                    </TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteRequest(item.id)}>
                                             <Trash2 className="h-4 w-4" />
@@ -282,7 +300,7 @@ export default function PremiumDepositPage() {
                                 </TableRow>
                             )) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center text-muted-foreground">No premium deposit history found.</TableCell>
+                                    <TableCell colSpan={7} className="text-center text-muted-foreground">No premium deposit history found.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
