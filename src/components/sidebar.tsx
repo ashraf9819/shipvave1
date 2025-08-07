@@ -13,7 +13,7 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/deposit", icon: Landmark, label: "Deposit" },
   { href: "/withdrawal", icon: CircleDollarSign, label: "Withdrawal" },
-  { href: "/year-deposit", icon: Lock, label: "Year Deposit" },
+  { href: "/premium-deposit", icon: Lock, label: "Premium Deposit" },
   { href: "/wallet", icon: Wallet, label: "Wallet Address" },
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
