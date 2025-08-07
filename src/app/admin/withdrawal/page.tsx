@@ -5,7 +5,19 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Trash2 } from "lucide-react";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
 
 interface WithdrawalRequest {
     id: number;
@@ -32,16 +44,17 @@ interface WithdrawalDetails extends WithdrawalRequest {
 export default function UserWithdrawalPage() {
     const [withdrawals, setWithdrawals] = useState<WithdrawalDetails[]>([]);
     const [visiblePasswords, setVisiblePasswords] = useState<Record<number, boolean>>({});
+    const { toast } = useToast();
 
 
     useEffect(() => {
         const storedWithdrawals = localStorage.getItem('next-trade-withdrawals');
         const storedUsers = localStorage.getItem('next-trade-users');
         
-        const withdrawals: WithdrawalRequest[] = storedWithdrawals ? JSON.parse(storedWithdrawals) : [];
+        const withdrawalsData: WithdrawalRequest[] = storedWithdrawals ? JSON.parse(storedWithdrawals) : [];
         const users: User[] = storedUsers ? JSON.parse(storedUsers) : [];
 
-        const withdrawalsWithUserDetails = withdrawals.map(withdrawal => ({
+        const withdrawalsWithUserDetails = withdrawalsData.map(withdrawal => ({
             ...withdrawal,
             user: users.find(u => u.id === withdrawal.userId) || null
         }));
@@ -60,6 +73,20 @@ export default function UserWithdrawalPage() {
         const rawWithdrawals = updatedWithdrawals.map(({ user, ...rest }) => rest);
         localStorage.setItem('next-trade-withdrawals', JSON.stringify(rawWithdrawals));
         setWithdrawals(updatedWithdrawals);
+    };
+
+    const handleDeleteWithdrawal = (id: number) => {
+        const updatedWithdrawals = withdrawals.filter(w => w.id !== id);
+        const rawWithdrawals = updatedWithdrawals.map(({ user, ...rest }) => rest);
+
+        localStorage.setItem('next-trade-withdrawals', JSON.stringify(rawWithdrawals));
+        setWithdrawals(updatedWithdrawals);
+
+        toast({
+            variant: "destructive",
+            title: "Withdrawal Deleted",
+            description: "The withdrawal request has been removed.",
+        });
     };
 
     const togglePasswordVisibility = (id: number) => {
@@ -113,12 +140,35 @@ export default function UserWithdrawalPage() {
                                        </div>
                                        <div><span className="text-muted-foreground">Request Date:</span><br/>{withdrawal.requestDate}</div>
                                     </div>
-                                     {withdrawal.status === 'Pending' && (
-                                        <div className="flex justify-end gap-2 mt-4">
-                                            <Button size="sm" variant="outline" onClick={() => handleStatusChange(withdrawal.id, 'Rejected')}>Reject</Button>
-                                            <Button size="sm" onClick={() => handleStatusChange(withdrawal.id, 'Completed')}>Approve</Button>
-                                        </div>
-                                    )}
+                                     <div className="flex justify-end gap-2 mt-4">
+                                         {withdrawal.status === 'Pending' && (
+                                            <>
+                                                <Button size="sm" variant="outline" onClick={() => handleStatusChange(withdrawal.id, 'Rejected')}>Reject</Button>
+                                                <Button size="sm" onClick={() => handleStatusChange(withdrawal.id, 'Completed')}>Approve</Button>
+                                            </>
+                                        )}
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This will permanently delete this withdrawal request. This action cannot be undone.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleDeleteWithdrawal(withdrawal.id)}>
+                                                        Delete
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
                                 </>
                             ) : (
                                 <p className="text-muted-foreground">User data not found for this withdrawal.</p>
