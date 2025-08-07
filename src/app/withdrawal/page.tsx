@@ -73,7 +73,7 @@ export default function WithdrawalPage() {
         
         const newRequest: WithdrawalRequest = {
             id: withdrawalHistory.length > 0 ? Math.max(...withdrawalHistory.map(w => w.id)) + 1 : 1,
-            amount: `$${parseFloat(amount).toFixed(2)}`,
+            amount: `$${receivedAmount}`,
             wallet: wallet,
             address: walletAddress,
             status: 'Pending',
