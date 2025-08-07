@@ -10,13 +10,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 
 interface WalletAddress {
     id: number;
     walletType: string;
     address: string;
     createdAt: string;
+}
+
+interface WithdrawalRequest {
+    id: number;
+    amount: string;
+    wallet: string;
+    address: string;
+    status: string;
+    requestDate: string;
 }
 
 interface UserData {
@@ -28,9 +37,9 @@ const initialAddresses: WalletAddress[] = [
     { id: 1, walletType: 'USDT-BEP20', address: '0x1234...abcd', createdAt: new Date().toLocaleString() },
 ];
 
-const initialWithdrawalHistory = [
-    { amount: '$1,000.00', wallet: 'Monthly Income', address: '0x1234...abcd', status: 'Completed', requestDate: '2023-10-26' },
-    { amount: '$500.00', wallet: 'Monthly Income', address: '0x5678...efgh', status: 'Pending', requestDate: '2023-10-28' },
+const initialWithdrawalHistory: WithdrawalRequest[] = [
+    { id: 1, amount: '$1,000.00', wallet: 'Monthly Income', address: '0x1234...abcd', status: 'Completed', requestDate: '2023-10-26' },
+    { id: 2, amount: '$500.00', wallet: 'Monthly Income', address: '0x5678...efgh', status: 'Pending', requestDate: '2023-10-28' },
 ];
 
 export default function WithdrawalPage() {
@@ -63,6 +72,7 @@ export default function WithdrawalPage() {
         }
         
         const newRequest = {
+            id: withdrawalHistory.length > 0 ? Math.max(...withdrawalHistory.map(w => w.id)) + 1 : 1,
             amount: `$${parseFloat(amount).toFixed(2)}`,
             wallet: wallet,
             address: walletAddress,
@@ -80,6 +90,15 @@ export default function WithdrawalPage() {
         setWalletAddress("");
         setWallet("");
     };
+    
+    const handleDeleteRequest = (id: number) => {
+        setWithdrawalHistory(withdrawalHistory.filter(request => request.id !== id));
+        toast({
+            variant: "destructive",
+            title: "Request Deleted",
+            description: "The withdrawal request has been removed.",
+        });
+    }
 
     return (
         <UserLayout>
@@ -190,7 +209,7 @@ export default function WithdrawalPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Withdrawal History</CardTitle>
+                        <CardTitle>Premium Deposit history</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <Table>
@@ -201,11 +220,12 @@ export default function WithdrawalPage() {
                                     <TableHead>Address</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Request Date</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {withdrawalHistory.length > 0 ? withdrawalHistory.map((item, index) => (
-                                    <TableRow key={index}>
+                                {withdrawalHistory.length > 0 ? withdrawalHistory.map((item) => (
+                                    <TableRow key={item.id}>
                                         <TableCell>{item.amount}</TableCell>
                                         <TableCell>{item.wallet}</TableCell>
                                         <TableCell className="font-mono">{item.address}</TableCell>
@@ -215,10 +235,15 @@ export default function WithdrawalPage() {
                                             </span>
                                         </TableCell>
                                         <TableCell>{item.requestDate}</TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteRequest(item.id)}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
                                     </TableRow>
                                 )) : (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No withdrawal history found.</TableCell>
+                                        <TableCell colSpan={6} className="text-center text-muted-foreground">No withdrawal history found.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
