@@ -7,6 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 
 interface DepositRequest {
     id: number;
@@ -123,7 +128,27 @@ export default function UserDepositPage() {
                                             </div>
                                              <div className="flex items-start gap-4">
                                                 <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
-                                                <Image src={deposit.slip || "https://placehold.co/150x80.png"} alt="Deposit slip" width={150} height={80} className="rounded-lg border" data-ai-hint="receipt document" />
+                                                <Dialog>
+                                                    <DialogTrigger asChild>
+                                                        <Image 
+                                                            src={deposit.slip || "https://placehold.co/150x80.png"} 
+                                                            alt="Deposit slip" 
+                                                            width={150} 
+                                                            height={80} 
+                                                            className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity" 
+                                                            data-ai-hint="receipt document"
+                                                        />
+                                                    </DialogTrigger>
+                                                    <DialogContent className="max-w-3xl">
+                                                        <Image 
+                                                            src={deposit.slip || "https://placehold.co/600x400.png"}
+                                                            alt="Deposit slip" 
+                                                            width={800} 
+                                                            height={600} 
+                                                            className="rounded-lg object-contain w-full h-full" 
+                                                        />
+                                                    </DialogContent>
+                                                </Dialog>
                                             </div>
                                             {deposit.status === 'Pending' && (
                                                 <div className="flex justify-end gap-2">
@@ -155,7 +180,27 @@ export default function UserDepositPage() {
                                             </div>
                                              <div className="flex items-start gap-4">
                                                 <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
-                                                <Image src={deposit.slip || "https://placehold.co/150x80.png"} alt="Deposit slip" width={150} height={80} className="rounded-lg border" data-ai-hint="receipt document" />
+                                                 <Dialog>
+                                                    <DialogTrigger asChild>
+                                                        <Image 
+                                                            src={deposit.slip || "https://placehold.co/150x80.png"} 
+                                                            alt="Deposit slip" 
+                                                            width={150} 
+                                                            height={80} 
+                                                            className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity" 
+                                                            data-ai-hint="receipt document"
+                                                        />
+                                                    </DialogTrigger>
+                                                    <DialogContent className="max-w-3xl">
+                                                        <Image 
+                                                            src={deposit.slip || "https://placehold.co/600x400.png"}
+                                                            alt="Deposit slip" 
+                                                            width={800} 
+                                                            height={600} 
+                                                            className="rounded-lg object-contain w-full h-full" 
+                                                        />
+                                                    </DialogContent>
+                                                </Dialog>
                                             </div>
                                             {deposit.status === 'Pending' && (
                                                 <div className="flex justify-end gap-2">
