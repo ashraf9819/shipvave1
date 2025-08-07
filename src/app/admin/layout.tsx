@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon } from "lucide-react";
+import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/admin/dashboard", icon: BarChart, label: "User Dashboard" },
   { href: "/admin/authentication", icon: Shield, label: "User Authentication" },
+  { href: "/admin/deposit", icon: Landmark, label: "User Deposit" },
   { href: "/admin/withdrawal", icon: User, label: "User Withdrawal" },
 ];
 
