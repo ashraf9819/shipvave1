@@ -146,7 +146,7 @@ export default function DashboardPage() {
                 </CardTitle>
             </CardHeader>
             <CardContent className="text-center space-y-4 text-muted-foreground">
-                <p>Deposit between $10,000 to $10,000,000 to participate.</p>
+                <p>Deposit between $120 to $150000 to participate.</p>
                 <div className="flex justify-center gap-8 pt-4">
                   <div className="p-4 rounded-lg">
                     <p className="text-sm">12-Month Plan</p>
