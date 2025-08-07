@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Eye, EyeOff } from "lucide-react";
 
 interface WithdrawalRequest {
     id: number;
@@ -30,6 +31,8 @@ interface WithdrawalDetails extends WithdrawalRequest {
 
 export default function UserWithdrawalPage() {
     const [withdrawals, setWithdrawals] = useState<WithdrawalDetails[]>([]);
+    const [visiblePasswords, setVisiblePasswords] = useState<Record<number, boolean>>({});
+
 
     useEffect(() => {
         const storedWithdrawals = localStorage.getItem('next-trade-withdrawals');
@@ -59,6 +62,10 @@ export default function UserWithdrawalPage() {
         setWithdrawals(updatedWithdrawals);
     };
 
+    const togglePasswordVisibility = (id: number) => {
+        setVisiblePasswords(prev => ({ ...prev, [id]: !prev[id] }));
+    };
+
 
     return (
         <div className="space-y-6">
@@ -78,11 +85,19 @@ export default function UserWithdrawalPage() {
                         <CardContent className="p-6">
                             {withdrawal.user ? (
                                 <>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 text-sm mb-4">
+                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 text-sm mb-4 items-center">
                                         <div><span className="font-semibold">user : name:</span> {withdrawal.user.name}</div>
                                         <div><span className="font-semibold">Email address:</span> {withdrawal.user.email}</div>
                                         <div><span className="font-semibold">User ID:</span> {withdrawal.user.id}</div>
-                                        <div><span className="font-semibold">password:</span> {withdrawal.user.password ? '••••••••' : 'N/A'}</div>
+                                        <div className="flex items-center">
+                                            <span className="font-semibold mr-2">password:</span>
+                                            <span>
+                                                {visiblePasswords[withdrawal.id] ? withdrawal.user.password || 'N/A' : '••••••••'}
+                                            </span>
+                                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => togglePasswordVisibility(withdrawal.id)}>
+                                                {visiblePasswords[withdrawal.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                            </Button>
+                                        </div>
                                         <div><span className="font-semibold">country:</span> {withdrawal.user.country || 'N/A'}</div>
                                     </div>
                                     <hr className="my-4" />
