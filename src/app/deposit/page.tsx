@@ -8,7 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon, Trash2 } from "lucide-react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useToast } from '@/hooks/use-toast';
+
 
 const DepositInfo = ({ network, address }: { network: string; address: string; }) => (
     <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">
@@ -22,7 +25,33 @@ const DepositInfo = ({ network, address }: { network: string; address: string; }
     </Card>
 );
 
+interface DepositRequest {
+    id: number;
+    amount: string;
+    wallet: string;
+    address: string;
+    status: string;
+    requestDate: string;
+}
+
+const initialDepositHistory: DepositRequest[] = [
+     { id: 1, amount: '$1,000.00', wallet: 'Invest Wallet', address: '0xabcd...1234', status: 'Completed', requestDate: '2023-10-25' },
+     { id: 2, amount: '$500.00', wallet: 'Invest Wallet', address: '0xefgh...5678', status: 'Pending', requestDate: '2023-10-27' },
+];
+
 export default function DepositPage() {
+    const [history, setHistory] = useState(initialDepositHistory);
+    const { toast } = useToast();
+
+    const handleDeleteRequest = (id: number) => {
+        setHistory(history.filter(request => request.id !== id));
+        toast({
+            variant: "destructive",
+            title: "Request Deleted",
+            description: "The deposit request has been removed.",
+        });
+    }
+
 
   return (
     <UserLayout>
@@ -87,6 +116,49 @@ export default function DepositPage() {
                     </CardContent>
                 </Card>
             </div>
+             <Card>
+                <CardHeader>
+                    <CardTitle>Deposit history</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Amount</TableHead>
+                                <TableHead>Wallet</TableHead>
+                                <TableHead>Address</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Request Date</TableHead>
+                                <TableHead className="text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {history.length > 0 ? history.map((item) => (
+                                <TableRow key={item.id}>
+                                    <TableCell>{item.amount}</TableCell>
+                                    <TableCell>{item.wallet}</TableCell>
+                                    <TableCell className="font-mono">{item.address}</TableCell>
+                                    <TableCell>
+                                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                            {item.status}
+                                        </span>
+                                    </TableCell>
+                                    <TableCell>{item.requestDate}</TableCell>
+                                    <TableCell className="text-right">
+                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteRequest(item.id)}>
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
+                            )) : (
+                                <TableRow>
+                                    <TableCell colSpan={6} className="text-center text-muted-foreground">No deposit history found.</TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
         </div>
     </UserLayout>
   );
