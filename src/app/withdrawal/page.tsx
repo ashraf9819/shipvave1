@@ -21,23 +21,24 @@ interface WalletAddress {
 
 interface WithdrawalRequest {
     id: number;
+    userId: string;
     amount: string;
     wallet: string;
     address: string;
-    status: string;
+    status: 'Pending' | 'Completed' | 'Rejected';
     requestDate: string;
 }
 
 interface UserData {
     monthlyIncome?: string;
     oneYearIncome?: string;
+    id?: string;
 }
 
 const initialAddresses: WalletAddress[] = [
     { id: 1, walletType: 'USDT-BEP20', address: '0x1234...abcd', createdAt: new Date().toLocaleString() },
 ];
 
-const initialWithdrawalHistory: WithdrawalRequest[] = [];
 
 export default function WithdrawalPage() {
     const { toast } = useToast();
@@ -46,12 +47,17 @@ export default function WithdrawalPage() {
     const [walletAddress, setWalletAddress] = useState("");
     const [savedAddresses, setSavedAddresses] = useState<WalletAddress[]>(initialAddresses);
     const [userData, setUserData] = useState<UserData>({});
-    const [withdrawalHistory, setWithdrawalHistory] = useState(initialWithdrawalHistory);
+    const [withdrawalHistory, setWithdrawalHistory] = useState<WithdrawalRequest[]>([]);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
             setUserData(JSON.parse(storedUser));
+        }
+        
+        const storedWithdrawals = localStorage.getItem('next-trade-withdrawals');
+        if (storedWithdrawals) {
+            setWithdrawalHistory(JSON.parse(storedWithdrawals));
         }
     }, []);
 
@@ -59,17 +65,20 @@ export default function WithdrawalPage() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!amount || !walletAddress || !wallet) {
+        if (!amount || !walletAddress || !wallet || !userData.id) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Please fill in all fields.",
+                description: "Please fill in all fields and ensure you are logged in.",
             });
             return;
         }
         
+        const allWithdrawals = JSON.parse(localStorage.getItem('next-trade-withdrawals') || '[]');
+
         const newRequest: WithdrawalRequest = {
-            id: withdrawalHistory.length > 0 ? Math.max(...withdrawalHistory.map(w => w.id)) + 1 : 1,
+            id: allWithdrawals.length > 0 ? Math.max(...allWithdrawals.map((w: any) => w.id)) + 1 : 1,
+            userId: userData.id,
             amount: `$${receivedAmount}`,
             wallet: wallet,
             address: walletAddress,
@@ -77,7 +86,9 @@ export default function WithdrawalPage() {
             requestDate: new Date().toLocaleDateString('en-CA'),
         };
 
-        setWithdrawalHistory(prevHistory => [newRequest, ...prevHistory]);
+        const updatedHistory = [...allWithdrawals, newRequest];
+        localStorage.setItem('next-trade-withdrawals', JSON.stringify(updatedHistory));
+        setWithdrawalHistory(updatedHistory);
 
         toast({
             title: "Withdrawal Request Submitted",
@@ -89,6 +100,8 @@ export default function WithdrawalPage() {
         setWalletAddress("");
         setWallet("");
     };
+
+    const userWithdrawalHistory = withdrawalHistory.filter(w => w.userId === userData.id);
 
     return (
         <UserLayout>
@@ -214,7 +227,7 @@ export default function WithdrawalPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {withdrawalHistory.length > 0 ? withdrawalHistory.map((item) => (
+                                {userWithdrawalHistory.length > 0 ? userWithdrawalHistory.map((item) => (
                                     <TableRow key={item.id}>
                                         <TableCell>{item.amount}</TableCell>
                                         <TableCell>{item.wallet}</TableCell>

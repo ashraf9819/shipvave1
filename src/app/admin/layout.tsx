@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 const navItems = [
   { href: "/admin/dashboard", icon: BarChart, label: "User Dashboard" },
   { href: "/admin/authentication", icon: Shield, label: "User Authentication" },
-  { href: "#", icon: User, label: "User Withdrawal" },
+  { href: "/admin/withdrawal", icon: User, label: "User Withdrawal" },
 ];
 
 function NavLink({ href, icon: Icon, label, pathname }: { href: string; icon: React.ElementType; label: string; pathname: string; }) {
