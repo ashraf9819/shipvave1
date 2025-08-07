@@ -82,18 +82,6 @@ export default function PremiumDepositPage() {
           setFileDataUrl(null);
         }
     };
-  
-    const handleDeleteRequest = (id: number) => {
-        const allDeposits: DepositRequest[] = JSON.parse(localStorage.getItem('next-trade-deposits') || '[]');
-        const updatedDeposits = allDeposits.filter(request => request.id !== id);
-        localStorage.setItem('next-trade-deposits', JSON.stringify(updatedDeposits));
-        setHistory(prev => prev.filter(req => req.id !== id));
-        toast({
-            variant: "destructive",
-            title: "Request Deleted",
-            description: "The premium deposit request has been removed.",
-        });
-    }
 
     const calculatedAmount = useMemo(() => {
         const amount = parseFloat(usdtAmount);
@@ -274,7 +262,6 @@ export default function PremiumDepositPage() {
                                 <TableHead>Status</TableHead>
                                 <TableHead>Request Date</TableHead>
                                 <TableHead>Slip</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -292,15 +279,10 @@ export default function PremiumDepositPage() {
                                     <TableCell>
                                         {item.slip && <Image src={item.slip} alt="Deposit slip" width={100} height={50} className="rounded-md border" />}
                                     </TableCell>
-                                    <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteRequest(item.id)}>
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </TableCell>
                                 </TableRow>
                             )) : (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="text-center text-muted-foreground">No premium deposit history found.</TableCell>
+                                    <TableCell colSpan={6} className="text-center text-muted-foreground">No premium deposit history found.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
