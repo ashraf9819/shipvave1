@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Image from "next/image";
 import { UserLayout } from "@/components/user-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,6 +46,7 @@ const initialPremiumDepositHistory: PremiumDepositRequest[] = [
 export default function PremiumDepositPage() {
   const [fileName, setFileName] = useState("No file chosen");
   const [history, setHistory] = useState(initialPremiumDepositHistory);
+  const [usdtAmount, setUsdtAmount] = useState('');
   const { toast } = useToast();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,6 +65,14 @@ export default function PremiumDepositPage() {
             description: "The premium deposit request has been removed.",
         });
     }
+
+    const calculatedAmount = useMemo(() => {
+        const amount = parseFloat(usdtAmount);
+        if (isNaN(amount) || amount < 1) {
+            return '';
+        }
+        return (amount * 1.15).toFixed(2);
+    }, [usdtAmount]);
 
   return (
     <UserLayout>
@@ -86,12 +95,28 @@ export default function PremiumDepositPage() {
                         <form className="space-y-6">
                             <div className="space-y-2">
                                 <Label htmlFor="usdt-sent">USDT to be Send</Label>
-                                <Input id="usdt-sent" placeholder="" className="h-14 rounded-xl" />
+                                <Input 
+                                    id="usdt-sent" 
+                                    placeholder="Enter amount between 1 and 1,000,000" 
+                                    className="h-14 rounded-xl"
+                                    type="number"
+                                    min="1"
+                                    max="1000000"
+                                    value={usdtAmount}
+                                    onChange={(e) => setUsdtAmount(e.target.value)}
+                                />
                             </div>
                             
                             <div className="space-y-2">
                                 <Label htmlFor="amount-usd">Amount($)</Label>
-                                <Input id="amount-usd" type="text" placeholder="" className="h-14 rounded-xl" />
+                                <Input 
+                                    id="amount-usd" 
+                                    type="text" 
+                                    placeholder="Calculated amount" 
+                                    className="h-14 rounded-xl" 
+                                    value={calculatedAmount}
+                                    readOnly 
+                                />
                             </div>
 
                             <div className="space-y-2">
