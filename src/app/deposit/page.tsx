@@ -47,6 +47,8 @@ export default function DepositPage() {
     const { toast } = useToast();
     const [fileName, setFileName] = useState("No file chosen");
     const [usdtAmount, setUsdtAmount] = useState('');
+    const [txHash, setTxHash] = useState('');
+    const [paymentDate, setPaymentDate] = useState('');
 
     const calculatedAmount = useMemo(() => {
         const amount = parseFloat(usdtAmount);
@@ -72,6 +74,42 @@ export default function DepositPage() {
             description: "The deposit request has been removed.",
         });
     }
+    
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        
+        if (!usdtAmount || !txHash || !paymentDate || !calculatedAmount) {
+            toast({
+                variant: "destructive",
+                title: "Incomplete Form",
+                description: "Please fill out all required fields.",
+            });
+            return;
+        }
+
+        const newRequest: DepositRequest = {
+            id: history.length > 0 ? Math.max(...history.map(req => req.id)) + 1 : 1,
+            amount: `$${calculatedAmount}`,
+            wallet: 'Invest Wallet',
+            address: txHash.substring(0, 6) + '...' + txHash.substring(txHash.length - 4),
+            status: 'Pending',
+            requestDate: paymentDate,
+        };
+
+        setHistory(prevHistory => [newRequest, ...prevHistory]);
+
+        toast({
+            title: "Request Submitted",
+            description: "Your deposit request has been successfully submitted.",
+        });
+        
+        // Reset form
+        setUsdtAmount('');
+        setTxHash('');
+        setPaymentDate('');
+        setFileName("No file chosen");
+        (e.target as HTMLFormElement).reset();
+    };
 
 
   return (
@@ -91,7 +129,7 @@ export default function DepositPage() {
                 
                 <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">
                     <CardContent className="pt-6">
-                        <form className="space-y-6">
+                        <form onSubmit={handleSubmit} className="space-y-6">
                             <div className="space-y-2">
                                 <Label htmlFor="usdt-sent" className="flex items-center gap-2 text-muted-foreground"><DollarSign size={16} /> USDT to be Send</Label>
                                 <Input 
@@ -103,6 +141,7 @@ export default function DepositPage() {
                                     max="1000000"
                                     value={usdtAmount}
                                     onChange={(e) => setUsdtAmount(e.target.value)}
+                                    required
                                 />
                             </div>
                             
@@ -120,14 +159,29 @@ export default function DepositPage() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="tx-hash" className="flex items-center gap-2 text-muted-foreground"><LinkIcon size={16} /> Transaction Hash</Label>
-                                <Input id="tx-hash" placeholder="Enter transaction hash" className="font-code h-12 rounded-xl" />
+                                <Input 
+                                    id="tx-hash" 
+                                    placeholder="Enter transaction hash" 
+                                    className="font-code h-12 rounded-xl" 
+                                    value={txHash}
+                                    onChange={(e) => setTxHash(e.target.value)}
+                                    required
+                                />
                             </div>
                             
                             <div className="space-y-2">
                                 <Label htmlFor="payment-date" className="flex items-center gap-2 text-muted-foreground"><CalendarIcon size={16} /> Payment Deposit Date</Label>
                                 <div className="relative">
-                                    <Input id="payment-date" type="text" placeholder="dd/mm/yyyy" className="h-12 rounded-xl pr-10" />
-                                    <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                    <Input 
+                                        id="payment-date" 
+                                        type="date" 
+                                        placeholder="dd/mm/yyyy" 
+                                        className="h-12 rounded-xl pr-10" 
+                                        value={paymentDate}
+                                        onChange={(e) => setPaymentDate(e.target.value)}
+                                        required
+                                    />
+                                    <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
                                 </div>
                             </div>
                             
@@ -178,7 +232,7 @@ export default function DepositPage() {
                                     <TableCell>{item.wallet}</TableCell>
                                     <TableCell className="font-mono">{item.address}</TableCell>
                                     <TableCell>
-                                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : item.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
                                             {item.status}
                                         </span>
                                     </TableCell>
