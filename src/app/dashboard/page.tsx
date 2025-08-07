@@ -150,7 +150,7 @@ export default function DashboardPage() {
                 <div className="flex justify-center gap-8 pt-4">
                   <div className="p-4 rounded-lg">
                     <p className="text-sm">12-Month Plan</p>
-                    <p className="text-2xl font-bold text-foreground">$100,000 &rarr; $500,000</p>
+                    <p className="text-2xl font-bold text-foreground">$1500 &rarr; $5500</p>
                   </div>
                    <div className="p-4 rounded-lg">
                     <p className="text-sm">24-Month Plan</p>
