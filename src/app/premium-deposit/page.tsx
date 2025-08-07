@@ -1,14 +1,14 @@
 
 "use client"
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from "next/image";
 import { UserLayout } from "@/components/user-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon, Sparkles, Trash2 } from "lucide-react";
+import { Calendar as CalendarIcon, Sparkles, Trash2, Upload, Paperclip, Link as LinkIcon, DollarSign } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
 
@@ -28,37 +28,58 @@ const DepositInfo = ({ network, address }: { network: string; address: string; }
     </Card>
 );
 
-interface PremiumDepositRequest {
+interface DepositRequest {
     id: number;
+    userId: string;
     amount: string;
     wallet: string;
     address: string;
-    status: string;
+    status: 'Pending' | 'Completed' | 'Rejected';
     requestDate: string;
+    type: 'Regular' | 'Premium';
+    slip?: string;
 }
 
-const initialPremiumDepositHistory: PremiumDepositRequest[] = [
-     { id: 1, amount: '$5,000.00', wallet: 'Premium', address: '0xabcd...1234', status: 'Completed', requestDate: '2023-10-25' },
-     { id: 2, amount: '$2,500.00', wallet: 'Premium', address: '0xefgh...5678', status: 'Pending', requestDate: '2023-10-27' },
-];
+interface User {
+    id: string;
+}
 
 
 export default function PremiumDepositPage() {
-  const [fileName, setFileName] = useState("No file chosen");
-  const [history, setHistory] = useState(initialPremiumDepositHistory);
-  const [usdtAmount, setUsdtAmount] = useState('');
-  const { toast } = useToast();
+    const { toast } = useToast();
+    const [fileName, setFileName] = useState("No file chosen");
+    const [usdtAmount, setUsdtAmount] = useState('');
+    const [txHash, setTxHash] = useState('');
+    const [paymentDate, setPaymentDate] = useState('');
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [history, setHistory] = useState<DepositRequest[]>([]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setFileName(e.target.files[0].name);
-    } else {
-      setFileName("No file chosen");
-    }
-  };
+    useEffect(() => {
+        const storedUser = localStorage.getItem('next-trade-logged-in-user');
+        if (storedUser) {
+            setCurrentUser(JSON.parse(storedUser));
+        }
+
+        const allDeposits: DepositRequest[] = JSON.parse(localStorage.getItem('next-trade-deposits') || '[]');
+        if (storedUser) {
+            const userId = JSON.parse(storedUser).id;
+            setHistory(allDeposits.filter(d => d.userId === userId && d.type === 'Premium'));
+        }
+    }, []);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+          setFileName(e.target.files[0].name);
+        } else {
+          setFileName("No file chosen");
+        }
+    };
   
-   const handleDeleteRequest = (id: number) => {
-        setHistory(history.filter(request => request.id !== id));
+    const handleDeleteRequest = (id: number) => {
+        const allDeposits: DepositRequest[] = JSON.parse(localStorage.getItem('next-trade-deposits') || '[]');
+        const updatedDeposits = allDeposits.filter(request => request.id !== id);
+        localStorage.setItem('next-trade-deposits', JSON.stringify(updatedDeposits));
+        setHistory(prev => prev.filter(req => req.id !== id));
         toast({
             variant: "destructive",
             title: "Request Deleted",
@@ -73,6 +94,58 @@ export default function PremiumDepositPage() {
         }
         return (amount * 1.15).toFixed(2);
     }, [usdtAmount]);
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        
+        if (!usdtAmount || !txHash || !paymentDate || !calculatedAmount) {
+            toast({
+                variant: "destructive",
+                title: "Incomplete Form",
+                description: "Please fill out all required fields.",
+            });
+            return;
+        }
+
+        if (!currentUser) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "You must be logged in to make a deposit.",
+            });
+            return;
+        }
+
+        const allDeposits: DepositRequest[] = JSON.parse(localStorage.getItem('next-trade-deposits') || '[]');
+
+        const newRequest: DepositRequest = {
+            id: allDeposits.length > 0 ? Math.max(...allDeposits.map(req => req.id)) + 1 : 1,
+            userId: currentUser.id,
+            amount: `$${calculatedAmount}`,
+            wallet: 'Invest Wallet Premium',
+            address: txHash,
+            status: 'Pending',
+            requestDate: paymentDate,
+            type: 'Premium',
+            slip: `https://placehold.co/150x80.png`
+        };
+
+        const updatedDeposits = [...allDeposits, newRequest];
+        localStorage.setItem('next-trade-deposits', JSON.stringify(updatedDeposits));
+        setHistory(prevHistory => [newRequest, ...prevHistory]);
+
+        toast({
+            title: "Request Submitted",
+            description: "Your premium deposit request has been successfully submitted.",
+        });
+        
+        // Reset form
+        setUsdtAmount('');
+        setTxHash('');
+        setPaymentDate('');
+        setFileName("No file chosen");
+        (e.target as HTMLFormElement).reset();
+    };
 
   return (
     <UserLayout>
@@ -92,50 +165,67 @@ export default function PremiumDepositPage() {
                 
                 <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">
                     <CardContent className="pt-6">
-                        <form className="space-y-6">
-                            <div className="space-y-2">
-                                <Label htmlFor="usdt-sent">USDT to be Send</Label>
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                             <div className="space-y-2">
+                                <Label htmlFor="usdt-sent" className="flex items-center gap-2 text-muted-foreground"><DollarSign size={16} /> USDT to be Send</Label>
                                 <Input 
                                     id="usdt-sent" 
                                     placeholder="Enter amount between 1 and 1,000,000" 
-                                    className="h-14 rounded-xl"
+                                    className="h-12 rounded-xl"
                                     type="number"
                                     min="1"
                                     max="1000000"
                                     value={usdtAmount}
                                     onChange={(e) => setUsdtAmount(e.target.value)}
+                                    required
                                 />
                             </div>
                             
                             <div className="space-y-2">
-                                <Label htmlFor="amount-usd">Amount($)</Label>
+                                <Label htmlFor="amount-usd" className="flex items-center gap-2 text-muted-foreground"><DollarSign size={16} /> Amount($)</Label>
                                 <Input 
                                     id="amount-usd" 
                                     type="text" 
                                     placeholder="Calculated amount" 
-                                    className="h-14 rounded-xl" 
+                                    className="h-12 rounded-xl" 
                                     value={calculatedAmount}
                                     readOnly 
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="tx-hash">Transaction Hash</Label>
-                                <Input id="tx-hash" placeholder="" className="font-code h-14 rounded-xl" />
+                                <Label htmlFor="tx-hash" className="flex items-center gap-2 text-muted-foreground"><LinkIcon size={16} /> Transaction Hash</Label>
+                                <Input 
+                                    id="tx-hash" 
+                                    placeholder="Enter transaction hash" 
+                                    className="font-code h-12 rounded-xl" 
+                                    value={txHash}
+                                    onChange={(e) => setTxHash(e.target.value)}
+                                    required
+                                />
                             </div>
                             
                             <div className="space-y-2">
-                                <Label htmlFor="payment-date">Payment Deposit Date</Label>
+                                <Label htmlFor="payment-date" className="flex items-center gap-2 text-muted-foreground"><CalendarIcon size={16} /> Payment Deposit Date</Label>
                                 <div className="relative">
-                                    <Input id="payment-date" type="text" placeholder="dd/mm/yyyy" className="h-14 rounded-xl pr-10" />
-                                    <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                    <Input 
+                                        id="payment-date" 
+                                        type="date" 
+                                        placeholder="dd/mm/yyyy" 
+                                        className="h-12 rounded-xl pr-10" 
+                                        value={paymentDate}
+                                        onChange={(e) => setPaymentDate(e.target.value)}
+                                        required
+                                    />
+                                    <CalendarIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
                                 </div>
                             </div>
                             
                             <div className="space-y-2">
-                                <Label htmlFor="slip-file-input">Browse Slip</Label>
-                                 <div className="relative flex items-center h-14 w-full rounded-xl border border-input bg-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
-                                    <Button type="button" variant="secondary" className="h-full rounded-l-xl rounded-r-none border-r" onClick={() => document.getElementById('slip-file')?.click()}>
+                                <Label htmlFor="slip-file-input" className="flex items-center gap-2 text-muted-foreground"><Paperclip size={16} /> Browse Slip</Label>
+                                 <div className="relative flex items-center h-12 w-full rounded-xl border border-input bg-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+                                    <Button type="button" variant="ghost" className="h-full rounded-l-xl rounded-r-none border-r" onClick={() => document.getElementById('slip-file')?.click()}>
+                                        <Upload size={16} className="mr-2" />
                                         Choose file
                                     </Button>
                                     <span className="px-3 text-sm text-muted-foreground flex-1">{fileName}</span>

@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from "next/image";
 import { UserLayout } from "@/components/user-layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import { Calendar as CalendarIcon, Trash2, Upload, Link as LinkIcon, DollarSign, File, Paperclip } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
-
 
 const DepositInfo = ({ network, address }: { network: string; address: string; }) => (
     <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">
@@ -30,25 +29,41 @@ const DepositInfo = ({ network, address }: { network: string; address: string; }
 
 interface DepositRequest {
     id: number;
+    userId: string;
     amount: string;
     wallet: string;
     address: string;
-    status: string;
+    status: 'Pending' | 'Completed' | 'Rejected';
     requestDate: string;
+    type: 'Regular' | 'Premium';
+    slip?: string;
 }
 
-const initialDepositHistory: DepositRequest[] = [
-     { id: 1, amount: '$1,000.00', wallet: 'Invest Wallet', address: '0xabcd...1234', status: 'Completed', requestDate: '2023-10-25' },
-     { id: 2, amount: '$500.00', wallet: 'Invest Wallet', address: '0xefgh...5678', status: 'Pending', requestDate: '2023-10-27' },
-];
+interface User {
+    id: string;
+}
 
 export default function DepositPage() {
-    const [history, setHistory] = useState(initialDepositHistory);
     const { toast } = useToast();
     const [fileName, setFileName] = useState("No file chosen");
     const [usdtAmount, setUsdtAmount] = useState('');
     const [txHash, setTxHash] = useState('');
     const [paymentDate, setPaymentDate] = useState('');
+    const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [history, setHistory] = useState<DepositRequest[]>([]);
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('next-trade-logged-in-user');
+        if (storedUser) {
+            setCurrentUser(JSON.parse(storedUser));
+        }
+
+        const allDeposits: DepositRequest[] = JSON.parse(localStorage.getItem('next-trade-deposits') || '[]');
+        if (storedUser) {
+            const userId = JSON.parse(storedUser).id;
+            setHistory(allDeposits.filter(d => d.userId === userId && d.type === 'Regular'));
+        }
+    }, []);
 
     const calculatedAmount = useMemo(() => {
         const amount = parseFloat(usdtAmount);
@@ -67,7 +82,10 @@ export default function DepositPage() {
     };
 
     const handleDeleteRequest = (id: number) => {
-        setHistory(history.filter(request => request.id !== id));
+        const allDeposits: DepositRequest[] = JSON.parse(localStorage.getItem('next-trade-deposits') || '[]');
+        const updatedDeposits = allDeposits.filter(request => request.id !== id);
+        localStorage.setItem('next-trade-deposits', JSON.stringify(updatedDeposits));
+        setHistory(prev => prev.filter(req => req.id !== id));
         toast({
             variant: "destructive",
             title: "Request Deleted",
@@ -87,15 +105,31 @@ export default function DepositPage() {
             return;
         }
 
+        if (!currentUser) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "You must be logged in to make a deposit.",
+            });
+            return;
+        }
+
+        const allDeposits: DepositRequest[] = JSON.parse(localStorage.getItem('next-trade-deposits') || '[]');
+
         const newRequest: DepositRequest = {
-            id: history.length > 0 ? Math.max(...history.map(req => req.id)) + 1 : 1,
+            id: allDeposits.length > 0 ? Math.max(...allDeposits.map(req => req.id)) + 1 : 1,
+            userId: currentUser.id,
             amount: `$${calculatedAmount}`,
             wallet: 'Invest Wallet',
-            address: txHash.substring(0, 6) + '...' + txHash.substring(txHash.length - 4),
+            address: txHash,
             status: 'Pending',
             requestDate: paymentDate,
+            type: 'Regular',
+            slip: `https://placehold.co/150x80.png`
         };
 
+        const updatedDeposits = [...allDeposits, newRequest];
+        localStorage.setItem('next-trade-deposits', JSON.stringify(updatedDeposits));
         setHistory(prevHistory => [newRequest, ...prevHistory]);
 
         toast({
