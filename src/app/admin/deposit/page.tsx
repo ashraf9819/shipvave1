@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Trash2 } from "lucide-react";
+import { Trash2, Eye, EyeOff } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
 
 interface DepositRequest {
@@ -39,6 +39,7 @@ interface UserDeposits {
 
 export default function UserDepositPage() {
     const [userDeposits, setUserDeposits] = useState<UserDeposits[]>([]);
+    const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
     const { toast } = useToast();
 
     useEffect(() => {
@@ -95,6 +96,10 @@ export default function UserDepositPage() {
         });
     };
 
+    const togglePasswordVisibility = (userId: string) => {
+        setVisiblePasswords(prev => ({ ...prev, [userId]: !prev[userId] }));
+    };
+
     const getStatusVariant = (status: DepositRequest['status']) => {
         switch (status) {
             case 'Completed': return 'default';
@@ -120,11 +125,17 @@ export default function UserDepositPage() {
                 {userDeposits.map(({ user, deposits }) => (
                     <Card key={user.id} className="shadow-md overflow-hidden">
                         <CardHeader className="bg-muted/50 p-6">
-                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-2 text-sm">
+                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 text-sm">
                                 <div><span className="font-semibold text-muted-foreground">user : name:</span><br/> {user.name}</div>
                                 <div><span className="font-semibold text-muted-foreground">Email address:</span><br/> {user.email}</div>
                                 <div><span className="font-semibold text-muted-foreground">User ID:</span><br/> {user.id}</div>
-                                <div><span className="font-semibold text-muted-foreground">password:</span><br/> {user.password ? '••••••••' : 'N/A'}</div>
+                                <div className="flex items-center">
+                                    <span className="font-semibold text-muted-foreground">password:&nbsp;</span>
+                                    <span>{visiblePasswords[user.id] ? (user.password || 'N/A') : '••••••••'}</span>
+                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => togglePasswordVisibility(user.id)}>
+                                        {visiblePasswords[user.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                    </Button>
+                                </div>
                                 <div><span className="font-semibold text-muted-foreground">country:</span><br/> {user.country || 'N/A'}</div>
                             </div>
                         </CardHeader>
