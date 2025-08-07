@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 interface DepositRequest {
     id: number;
@@ -94,26 +95,26 @@ export default function UserDepositPage() {
 
             <div className="space-y-6">
                 {userDeposits.map(({ user, deposits }) => (
-                    <Card key={user.id} className="shadow-md">
-                        <CardHeader>
-                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 text-sm items-center">
-                                <div><span className="font-semibold">user : name:</span> {user.name}</div>
-                                <div><span className="font-semibold">Email address:</span> {user.email}</div>
-                                <div><span className="font-semibold">User ID:</span> {user.id}</div>
-                                <div><span className="font-semibold">password:</span> {user.password ? '••••••••' : 'N/A'}</div>
-                                <div><span className="font-semibold">country:</span> {user.country || 'N/A'}</div>
+                    <Card key={user.id} className="shadow-md overflow-hidden">
+                        <CardHeader className="bg-muted/50">
+                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-2 text-sm">
+                                <div><span className="font-semibold text-muted-foreground">user : name:</span><br/> {user.name}</div>
+                                <div><span className="font-semibold text-muted-foreground">Email address:</span><br/> {user.email}</div>
+                                <div><span className="font-semibold text-muted-foreground">User ID:</span><br/> {user.id}</div>
+                                <div><span className="font-semibold text-muted-foreground">password:</span><br/> {user.password ? '••••••••' : 'N/A'}</div>
+                                <div><span className="font-semibold text-muted-foreground">country:</span><br/> {user.country || 'N/A'}</div>
                             </div>
                         </CardHeader>
-                        <CardContent className="space-y-6">
+                        <CardContent className="p-0">
                            {deposits.some(d => d.type === 'Regular') && (
-                                <div>
-                                    <h3 className="font-bold text-lg mb-2">Deposit</h3>
+                                <div className="p-6">
+                                    <h3 className="font-bold text-lg mb-4">Deposit</h3>
                                     {deposits.filter(d => d.type === 'Regular').map(deposit => (
-                                        <div key={deposit.id} className="border-t py-4">
-                                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center mb-4">
+                                        <div key={deposit.id} className="space-y-4">
+                                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
                                                 <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
                                                 <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
-                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/>{deposit.address}</div>
+                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all">{deposit.address}</span></div>
                                                 <div>
                                                     <span className="text-muted-foreground">Status:</span><br/>
                                                     <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
@@ -121,11 +122,11 @@ export default function UserDepositPage() {
                                                 <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
                                             </div>
                                              <div className="flex items-start gap-4">
-                                                <p className="text-sm font-medium text-muted-foreground">Browse Slip:</p>
+                                                <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
                                                 <Image src={deposit.slip || "https://placehold.co/150x80.png"} alt="Deposit slip" width={150} height={80} className="rounded-lg border" data-ai-hint="receipt document" />
                                             </div>
                                             {deposit.status === 'Pending' && (
-                                                <div className="flex justify-end gap-2 mt-4">
+                                                <div className="flex justify-end gap-2">
                                                     <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
                                                     <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
                                                 </div>
@@ -136,14 +137,16 @@ export default function UserDepositPage() {
                             )}
 
                            {deposits.some(d => d.type === 'Premium') && (
-                                <div>
-                                    <h3 className="font-bold text-lg mb-2">Premium Deposit</h3>
+                                <>
+                                <Separator />
+                                <div className="p-6">
+                                    <h3 className="font-bold text-lg mb-4">Premium Deposit</h3>
                                      {deposits.filter(d => d.type === 'Premium').map(deposit => (
-                                        <div key={deposit.id} className="border-t py-4">
-                                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center mb-4">
+                                        <div key={deposit.id} className="space-y-4">
+                                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
                                                 <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
                                                 <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
-                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/>{deposit.address}</div>
+                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all">{deposit.address}</span></div>
                                                 <div>
                                                     <span className="text-muted-foreground">Status:</span><br/>
                                                     <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
@@ -151,11 +154,11 @@ export default function UserDepositPage() {
                                                 <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
                                             </div>
                                              <div className="flex items-start gap-4">
-                                                <p className="text-sm font-medium text-muted-foreground">Browse Slip:</p>
+                                                <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
                                                 <Image src={deposit.slip || "https://placehold.co/150x80.png"} alt="Deposit slip" width={150} height={80} className="rounded-lg border" data-ai-hint="receipt document" />
                                             </div>
                                             {deposit.status === 'Pending' && (
-                                                <div className="flex justify-end gap-2 mt-4">
+                                                <div className="flex justify-end gap-2">
                                                     <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
                                                     <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
                                                 </div>
@@ -163,6 +166,7 @@ export default function UserDepositPage() {
                                         </div>
                                     ))}
                                 </div>
+                                </>
                             )}
                         </CardContent>
                     </Card>
