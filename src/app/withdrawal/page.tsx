@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
-import { AlertTriangle, Trash2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 interface WalletAddress {
     id: number;
@@ -89,15 +89,6 @@ export default function WithdrawalPage() {
         setWalletAddress("");
         setWallet("");
     };
-    
-    const handleDeleteRequest = (id: number) => {
-        setWithdrawalHistory(withdrawalHistory.filter(request => request.id !== id));
-        toast({
-            variant: "destructive",
-            title: "Request Deleted",
-            description: "The withdrawal request has been removed.",
-        });
-    }
 
     return (
         <UserLayout>
@@ -220,7 +211,6 @@ export default function WithdrawalPage() {
                                     <TableHead>Address</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Request Date</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -235,15 +225,10 @@ export default function WithdrawalPage() {
                                             </span>
                                         </TableCell>
                                         <TableCell>{item.requestDate}</TableCell>
-                                        <TableCell className="text-right">
-                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDeleteRequest(item.id)}>
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </TableCell>
                                     </TableRow>
                                 )) : (
                                     <TableRow>
-                                        <TableCell colSpan={6} className="text-center text-muted-foreground">No withdrawal history found.</TableCell>
+                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No withdrawal history found.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
