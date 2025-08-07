@@ -129,9 +129,11 @@ export default function DashboardPage() {
                   />
               </div>
               <div className="flex justify-center">
-                <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300">
-                    <Sparkles className="mr-2" /> Activate Premium
-                </Button>
+                <Link href="/premium-deposit">
+                  <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300">
+                      <Sparkles className="mr-2" /> Activate Premium
+                  </Button>
+                </Link>
               </div>
             </CardContent>
         </Card>
