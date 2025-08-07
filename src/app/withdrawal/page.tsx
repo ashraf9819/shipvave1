@@ -209,7 +209,7 @@ export default function WithdrawalPage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Premium Deposit history</CardTitle>
+                        <CardTitle>Withdrawal History</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <Table>
