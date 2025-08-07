@@ -3,15 +3,14 @@
 
 import { useEffect, useState } from 'react';
 import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Trash2 } from "lucide-react";
+import { useToast } from '@/hooks/use-toast';
 
 interface DepositRequest {
     id: number;
@@ -40,6 +39,7 @@ interface UserDeposits {
 
 export default function UserDepositPage() {
     const [userDeposits, setUserDeposits] = useState<UserDeposits[]>([]);
+    const { toast } = useToast();
 
     useEffect(() => {
         const storedDeposits = localStorage.getItem('next-trade-deposits');
@@ -77,6 +77,24 @@ export default function UserDepositPage() {
         localStorage.setItem('next-trade-deposits', JSON.stringify(allDeposits));
     };
 
+    const handleDeleteDeposit = (depositId: number) => {
+        const updatedUserDeposits = userDeposits.map(ud => ({
+            ...ud,
+            deposits: ud.deposits.filter(d => d.id !== depositId)
+        })).filter(ud => ud.deposits.length > 0);
+
+        setUserDeposits(updatedUserDeposits);
+
+        const allDeposits = updatedUserDeposits.flatMap(ud => ud.deposits);
+        localStorage.setItem('next-trade-deposits', JSON.stringify(allDeposits));
+
+        toast({
+            variant: "destructive",
+            title: "Deposit Deleted",
+            description: "The deposit request has been removed.",
+        });
+    };
+
     const getStatusVariant = (status: DepositRequest['status']) => {
         switch (status) {
             case 'Completed': return 'default';
@@ -101,7 +119,7 @@ export default function UserDepositPage() {
             <div className="space-y-6">
                 {userDeposits.map(({ user, deposits }) => (
                     <Card key={user.id} className="shadow-md overflow-hidden">
-                        <CardHeader className="bg-muted/50">
+                        <CardHeader className="bg-muted/50 p-6">
                              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-2 text-sm">
                                 <div><span className="font-semibold text-muted-foreground">user : name:</span><br/> {user.name}</div>
                                 <div><span className="font-semibold text-muted-foreground">Email address:</span><br/> {user.email}</div>
@@ -111,11 +129,11 @@ export default function UserDepositPage() {
                             </div>
                         </CardHeader>
                         <CardContent className="p-0">
-                           {deposits.some(d => d.type === 'Regular') && (
-                                <div className="p-6">
-                                    <h3 className="font-bold text-lg mb-4">Deposit</h3>
-                                    {deposits.filter(d => d.type === 'Regular').map(deposit => (
-                                        <div key={deposit.id} className="space-y-4">
+                           {deposits.filter(d => d.type === 'Regular').map((deposit, index, array) => (
+                                <div key={deposit.id}>
+                                    <div className="p-6">
+                                        {index === 0 && <h3 className="font-bold text-lg mb-4">Deposit</h3>}
+                                        <div className="space-y-4">
                                             <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
                                                 <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
                                                 <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
@@ -150,67 +168,113 @@ export default function UserDepositPage() {
                                                     </DialogContent>
                                                 </Dialog>
                                             </div>
-                                            {deposit.status === 'Pending' && (
-                                                <div className="flex justify-end gap-2">
-                                                    <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
-                                                    <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
-                                                </div>
-                                            )}
+                                            <div className="flex justify-end items-center gap-2">
+                                                {deposit.status === 'Pending' && (
+                                                    <>
+                                                        <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
+                                                        <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
+                                                    </>
+                                                )}
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This action cannot be undone. This will permanently delete this deposit request.
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteDeposit(deposit.id)}>Delete</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
                                         </div>
-                                    ))}
+                                    </div>
+                                    {index < array.length - 1 && <Separator />}
                                 </div>
-                            )}
+                            ))}
 
                            {deposits.some(d => d.type === 'Premium') && (
                                 <>
                                 <Separator />
-                                <div className="p-6">
-                                    <h3 className="font-bold text-lg mb-4">Premium Deposit</h3>
-                                     {deposits.filter(d => d.type === 'Premium').map(deposit => (
-                                        <div key={deposit.id} className="space-y-4">
-                                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
-                                                <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
-                                                <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
-                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all">{deposit.address}</span></div>
-                                                <div>
-                                                    <span className="text-muted-foreground">Status:</span><br/>
-                                                    <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
+                                {deposits.filter(d => d.type === 'Premium').map((deposit, index, array) => (
+                                    <div key={deposit.id}>
+                                        <div className="p-6">
+                                            {index === 0 && <h3 className="font-bold text-lg mb-4">Premium Deposit</h3>}
+                                            <div className="space-y-4">
+                                                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                                    <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
+                                                    <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
+                                                    <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all">{deposit.address}</span></div>
+                                                    <div>
+                                                        <span className="text-muted-foreground">Status:</span><br/>
+                                                        <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
+                                                    </div>
+                                                    <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
                                                 </div>
-                                                <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
-                                            </div>
-                                             <div className="flex items-start gap-4">
-                                                <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
-                                                 <Dialog>
-                                                    <DialogTrigger asChild>
-                                                        <Image 
-                                                            src={deposit.slip || "https://placehold.co/150x80.png"} 
-                                                            alt="Deposit slip" 
-                                                            width={150} 
-                                                            height={80} 
-                                                            className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity" 
-                                                            data-ai-hint="receipt document"
-                                                        />
-                                                    </DialogTrigger>
-                                                    <DialogContent className="max-w-3xl">
-                                                        <Image 
-                                                            src={deposit.slip || "https://placehold.co/600x400.png"}
-                                                            alt="Deposit slip" 
-                                                            width={800} 
-                                                            height={600} 
-                                                            className="rounded-lg object-contain w-full h-full" 
-                                                        />
-                                                    </DialogContent>
-                                                </Dialog>
-                                            </div>
-                                            {deposit.status === 'Pending' && (
-                                                <div className="flex justify-end gap-2">
-                                                    <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
-                                                    <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
+                                                <div className="flex items-start gap-4">
+                                                    <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
+                                                    <Dialog>
+                                                        <DialogTrigger asChild>
+                                                            <Image 
+                                                                src={deposit.slip || "https://placehold.co/150x80.png"} 
+                                                                alt="Deposit slip" 
+                                                                width={150} 
+                                                                height={80} 
+                                                                className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity" 
+                                                                data-ai-hint="receipt document"
+                                                            />
+                                                        </DialogTrigger>
+                                                        <DialogContent className="max-w-3xl">
+                                                            <Image 
+                                                                src={deposit.slip || "https://placehold.co/600x400.png"}
+                                                                alt="Deposit slip" 
+                                                                width={800} 
+                                                                height={600} 
+                                                                className="rounded-lg object-contain w-full h-full" 
+                                                            />
+                                                        </DialogContent>
+                                                    </Dialog>
                                                 </div>
-                                            )}
+                                                <div className="flex justify-end items-center gap-2">
+                                                    {deposit.status === 'Pending' && (
+                                                        <>
+                                                            <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
+                                                            <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
+                                                        </>
+                                                    )}
+                                                    <AlertDialog>
+                                                        <AlertDialogTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </AlertDialogTrigger>
+                                                        <AlertDialogContent>
+                                                            <AlertDialogHeader>
+                                                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                                <AlertDialogDescription>
+                                                                    This action cannot be undone. This will permanently delete this deposit request.
+                                                                </AlertDialogDescription>
+                                                            </AlertDialogHeader>
+                                                            <AlertDialogFooter>
+                                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                <AlertDialogAction onClick={() => handleDeleteDeposit(deposit.id)}>Delete</AlertDialogAction>
+                                                            </AlertDialogFooter>
+                                                        </AlertDialogContent>
+                                                    </AlertDialog>
+                                                </div>
+                                            </div>
                                         </div>
-                                    ))}
-                                </div>
+                                        {index < array.length - 1 && <Separator />}
+                                    </div>
+                                ))}
                                 </>
                             )}
                         </CardContent>
