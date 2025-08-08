@@ -167,8 +167,8 @@ export default function WithdrawalPage() {
                                                 <SelectValue placeholder="Monthly Income / one year Income" />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="Monthly Income">Monthly Income Wallet</SelectItem>
-                                                <SelectItem value="One Year Income">One Year Income Wallet</SelectItem>
+                                                <SelectItem value="Monthly Income">Monthly Income Wallet ({userData.monthlyIncome || '$0.00'})</SelectItem>
+                                                <SelectItem value="One Year Income">One Year Income Wallet ({userData.oneYearIncome || '$0.00'})</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
