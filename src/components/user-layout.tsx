@@ -16,6 +16,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const pathname = usePathname();
     const [isLoading, setIsLoading] = useState(true);
+    const [isNavigating, setIsNavigating] = useState(false);
 
 
     useEffect(() => {
@@ -23,11 +24,25 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
         if (isMaintenanceMode) {
             router.replace('/maintenance');
         } else {
-            setIsLoading(false);
+            // Add a small delay to allow the animation to be seen
+            const timer = setTimeout(() => setIsLoading(false), 500);
+            return () => clearTimeout(timer);
         }
     }, [pathname, router]);
+    
+    useEffect(() => {
+        setIsNavigating(false);
+    }, [pathname]);
 
-    if (isLoading) {
+    const handleLinkClick = (href: string) => {
+        if (pathname !== href) {
+            setIsNavigating(true);
+        }
+        setIsSheetOpen(false);
+    };
+
+
+    if (isLoading || isNavigating) {
       return (
         <div className="flex h-screen items-center justify-center bg-background">
           <AnimatedLogo />
@@ -48,10 +63,11 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-72 p-0 bg-background" closeIcon={false}>
-                    <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
+                    <NavContent isMobile onLinkClick={(href) => handleLinkClick(href)} isCollapsed={false} toggleCollapse={() => {}}/>
                 </SheetContent>
             </Sheet>
             <Button variant="ghost" size="sm" onClick={() => {
+                setIsNavigating(true);
                 localStorage.removeItem('next-trade-logged-in-user');
                 router.push('/login');
             }}>

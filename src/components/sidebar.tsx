@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X, ArrowRightLeft, Rocket } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "./ui/sheet";
 import { Logo } from "./logo";
 
@@ -20,13 +20,20 @@ const navItems = [
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
 
-const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeof navItems[0], isMobile?: boolean, onClick?: () => void, isCollapsed?: boolean }) => {
+const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeof navItems[0], isMobile?: boolean, onClick?: (href: string) => void, isCollapsed?: boolean }) => {
   const pathname = usePathname();
   const isActive = pathname === item.href;
+  
+  const handleClick = () => {
+      if (onClick) {
+          onClick(item.href);
+      }
+  };
+
   return (
     <Link
       href={item.href}
-      onClick={onClick}
+      onClick={handleClick}
       title={isCollapsed ? item.label : undefined}
       className={cn(
         "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
@@ -50,8 +57,17 @@ const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
 );
 
 
-export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: () => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
+export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: (href: string) => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
   const router = useRouter();
+  const pathname = usePathname();
+
+  const handleLogout = () => {
+      if (onLinkClick) {
+          onLinkClick('/login'); // Trigger loading state
+      }
+      localStorage.removeItem('next-trade-logged-in-user');
+      router.push('/login');
+  }
 
   if (isMobile) {
     return (
@@ -68,10 +84,7 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
                 {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />)}
             </nav>
             <div className="p-4 border-t">
-                <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={() => {
-                    localStorage.removeItem('next-trade-logged-in-user');
-                    router.push('/login');
-                }}>
+                <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={handleLogout}>
                     <LogOut className="h-5 w-5" />
                     <span>Log Out</span>
                 </Button>
@@ -84,7 +97,7 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
     <div className="flex flex-col h-full bg-background">
       <NavHeader isCollapsed={isCollapsed} />
       <nav className="flex-grow flex flex-col gap-2 p-4">
-          {navItems.map((item) => <NavLink key={item.href} item={item} isCollapsed={isCollapsed} />)}
+          {navItems.map((item) => <NavLink key={item.href} item={item} isCollapsed={isCollapsed} onClick={onLinkClick} />)}
       </nav>
       <div className="p-2 border-t">
          {!isMobile && (
@@ -92,10 +105,7 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
               {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
           </Button>
         )}
-        <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && "justify-center")} onClick={() => {
-            localStorage.removeItem('next-trade-logged-in-user');
-            router.push('/login');
-          }} title="Log Out">
+        <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && "justify-center")} onClick={handleLogout} title="Log Out">
             <LogOut className="h-5 w-5" />
             <span className={cn(isCollapsed && "hidden")}>Log Out</span>
         </Button>
@@ -107,12 +117,32 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
 
 export function Sidebar() {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
+  const pathname = usePathname();
   
   const toggleCollapse = () => setIsCollapsed(!isCollapsed);
+  
+   useEffect(() => {
+        setIsNavigating(false);
+    }, [pathname]);
+
+  const handleLinkClick = (href: string) => {
+    if (pathname !== href) {
+        setIsNavigating(true);
+    }
+  };
+
+  if(isNavigating) {
+      return (
+          <div className={cn("hidden md:flex md:flex-col border-r transition-all duration-300 ease-in-out items-center justify-center", isCollapsed ? "w-20" : "w-64")}>
+              <AnimatedLogo />
+          </div>
+      )
+  }
 
   return (
     <div className={cn("hidden md:flex md:flex-col border-r transition-all duration-300 ease-in-out", isCollapsed ? "w-20" : "w-64")}>
-        <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
+        <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} onLinkClick={handleLinkClick}/>
     </div>
   );
 }

@@ -21,7 +21,8 @@ export default function SiteSettingsPage() {
     useEffect(() => {
         const maintenanceStatus = localStorage.getItem(MAINTENANCE_KEY) === 'true';
         setIsMaintenance(maintenanceStatus);
-        setIsLoading(false);
+        const timer = setTimeout(() => setIsLoading(false), 500); // Give time for animation
+        return () => clearTimeout(timer);
     }, []);
 
     const handleMaintenanceToggle = (enabled: boolean) => {
