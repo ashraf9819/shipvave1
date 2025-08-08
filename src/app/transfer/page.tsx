@@ -196,6 +196,8 @@ export default function TransferPage() {
             setPremiumHistory(prev => [newRequest, ...prev]);
         }
 
+        let updatedSender = null;
+
         // Update sender's balance
         if (currentUser) {
             const walletKeyMap: { [key: string]: string } = {
@@ -211,17 +213,9 @@ export default function TransferPage() {
 
                  if (!isNaN(currentBalance) && !isNaN(transferAmount)) {
                      const newBalance = currentBalance - transferAmount;
-                     const updatedUser = { ...currentUser, [walletKey]: `$${newBalance.toFixed(2)}` };
-                     
-                     setCurrentUser(updatedUser);
-                     localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
-                     
-                     const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
-                     const userIndex = allUsers.findIndex((u: UserData) => u.id === currentUser.id);
-                     if (userIndex !== -1) {
-                         allUsers[userIndex][walletKey] = updatedUser[walletKey];
-                         localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
-                     }
+                     updatedSender = { ...currentUser, [walletKey]: `$${newBalance.toFixed(2)}` };
+                     setCurrentUser(updatedSender);
+                     localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedSender));
                  }
             }
         }
@@ -236,12 +230,15 @@ export default function TransferPage() {
                 title: 'Recipient Not Found',
                 description: `User with ID ${newRequest.toUserId} does not exist.`
             });
+            // Here you might want to revert the sender's balance change.
+            // For now, the app state is inconsistent until a successful transfer.
             return;
         }
         
         const transferAmount = parseFloat(newRequest.amount.replace('$', '').replace(/,/g, ''));
         const recipient = allUsers[recipientIndex];
 
+        // Regular transfers go to 'Invest Wallet', Premium to 'Invest Wallet Premium'
         const recipientWalletKey = newRequest.type === 'Premium' ? 'investWalletPremium' : 'investWallet';
 
         const currentRecipientBalanceStr = (recipient[recipientWalletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';
@@ -250,16 +247,17 @@ export default function TransferPage() {
         if (!isNaN(transferAmount) && !isNaN(currentRecipientBalance)) {
             const newRecipientBalance = currentRecipientBalance + transferAmount;
             allUsers[recipientIndex][recipientWalletKey] = `$${newRecipientBalance.toFixed(2)}`;
+        }
 
-            localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
-
-            // If the recipient is the currently logged-in user, update their local state too
-            if (currentUser && currentUser.id === newRequest.toUserId) {
-                const updatedCurrentUser = { ...currentUser, [recipientWalletKey]: `$${newRecipientBalance.toFixed(2)}`};
-                setCurrentUser(updatedCurrentUser);
-                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedCurrentUser));
+        // Also update the sender's data in the main user list
+        if (updatedSender) {
+            const senderIndex = allUsers.findIndex(u => u.id === updatedSender.id);
+            if(senderIndex !== -1) {
+                allUsers[senderIndex] = updatedSender;
             }
         }
+        
+        localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
     }
 
     return (
