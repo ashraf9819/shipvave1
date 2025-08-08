@@ -21,7 +21,7 @@ export default function AdminLoginPage() {
     const email = formData.get('email');
     const password = formData.get('password');
 
-    if (email === 'ashraf@nxtinnovation.com' && password === 'ashraf1@') {
+    if (email === 'adilashraf@' && password === 'ashraf1@') {
       toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
       router.push('/admin/dashboard');
     } else {
