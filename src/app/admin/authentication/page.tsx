@@ -28,6 +28,14 @@ interface AuthUser {
     investWallet?: string;
     investAmount?: string;
     investWalletPremium?: string;
+    country?: string;
+    monthlyIncome?: string;
+    totalIncome?: string;
+    subscription?: string;
+    oneYearIncome?: string;
+    bonusSubscription?: string;
+    referralId?: string;
+    referralEarnings?: string;
 }
 
 const initialAuthUsers: AuthUser[] = [
