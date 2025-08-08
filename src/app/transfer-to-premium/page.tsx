@@ -28,6 +28,7 @@ interface UserData {
     monthlyIncome?: string;
     oneYearIncome?: string;
     investWalletPremium?: string;
+    [key: string]: any;
 }
 
 const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular' | 'Premium', currentUser: UserData | null, onTransferSuccess: (newRequest: TransferRequest) => void }) => {
@@ -46,10 +47,10 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
             });
             return;
         }
-        
+
         const storageKey = type === 'Regular' ? 'next-trade-transfers' : 'next-trade-premium-transfers';
         const allTransfers: TransferRequest[] = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        
+
         const newRequest: TransferRequest = {
             id: allTransfers.length > 0 ? Math.max(...allTransfers.map(req => req.id)) + 1 : 1,
             fromUserId: currentUser.id,
@@ -63,7 +64,7 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
 
         const updatedTransfers = [...allTransfers, newRequest];
         localStorage.setItem(storageKey, JSON.stringify(updatedTransfers));
-        
+
         onTransferSuccess(newRequest);
 
         toast({
@@ -76,7 +77,7 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
         setWallet("");
         setRecipientId("");
     };
-    
+
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
@@ -191,6 +192,37 @@ export default function TransferPage() {
         } else {
             setPremiumHistory(prev => [newRequest, ...prev]);
         }
+
+        // Update user's balance
+        if (currentUser) {
+            const walletKeyMap: { [key: string]: string } = {
+                'Monthly Income': 'monthlyIncome',
+                'One Year Income': 'oneYearIncome',
+                'Invest Wallet Premium': 'investWalletPremium',
+            };
+            const walletKey = walletKeyMap[newRequest.wallet];
+            if (walletKey) {
+                 const currentBalanceStr = (currentUser[walletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';
+                 const currentBalance = parseFloat(currentBalanceStr);
+                 const transferAmount = parseFloat(newRequest.amount.replace('$', '').replace(/,/g, ''));
+
+                 if (!isNaN(currentBalance) && !isNaN(transferAmount)) {
+                     const newBalance = currentBalance - transferAmount;
+                     const updatedUser = { ...currentUser, [walletKey]: `$${newBalance.toFixed(2)}` };
+                     
+                     setCurrentUser(updatedUser);
+                     localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
+                     
+                     // Also update the main users list
+                     const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+                     const userIndex = allUsers.findIndex((u: UserData) => u.id === currentUser.id);
+                     if (userIndex !== -1) {
+                         allUsers[userIndex] = updatedUser;
+                         localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+                     }
+                 }
+            }
+        }
     }
 
     return (
@@ -226,7 +258,7 @@ export default function TransferPage() {
                     <TabsContent value="premium">
                         <Card>
                             <CardHeader>
-                                <CardTitle>Premium Transfer Details</CardTitle>
+                                <CardTitle>Transfer Fund to Premium Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <TransferForm type="Premium" currentUser={currentUser} onTransferSuccess={handleTransferSuccess} />
