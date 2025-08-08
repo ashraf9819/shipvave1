@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useRouter } from "next/navigation";
@@ -9,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import React from "react";
 import Link from "next/link";
 import { Mail, Lock } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 
 export default function AdminLoginPage() {
@@ -40,7 +42,7 @@ export default function AdminLoginPage() {
           <CardContent className="p-8 text-white">
             <form onSubmit={handleLogin} className="space-y-6">
               <div className="text-center mb-8">
-                  <h1 className="text-3xl font-bold">NexTrade</h1>
+                  <Logo className="justify-center mb-2 text-white" />
                   <p className="text-gray-400 mt-2">Admin Portal</p>
               </div>
               <div className="relative">
