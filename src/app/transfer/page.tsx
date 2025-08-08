@@ -96,7 +96,11 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                                     <SelectItem value="One Year Income">One Year Income ({currentUser?.oneYearIncome || '$0.00'})</SelectItem>
                                 </>
                             ) : (
-                                <SelectItem value="Invest Wallet Premium">Invest Wallet Premium ({currentUser?.investWalletPremium || '$0.00'})</SelectItem>
+                                <>
+                                    <SelectItem value="Invest Wallet Premium">Invest Wallet Premium ({currentUser?.investWalletPremium || '$0.00'})</SelectItem>
+                                    <SelectItem value="Monthly Income">Monthly Income ({currentUser?.monthlyIncome || '$0.00'})</SelectItem>
+                                    <SelectItem value="Invest Wallet">Invest Wallet ({currentUser?.investWallet || '$0.00'})</SelectItem>
+                                </>
                             )}
                         </SelectContent>
                     </Select>
@@ -203,6 +207,7 @@ export default function TransferPage() {
             const walletKeyMap: { [key: string]: string } = {
                 'Monthly Income': 'monthlyIncome',
                 'One Year Income': 'oneYearIncome',
+                'Invest Wallet': 'investWallet',
                 'Invest Wallet Premium': 'investWalletPremium',
             };
             const walletKey = walletKeyMap[newRequest.wallet];
@@ -211,11 +216,24 @@ export default function TransferPage() {
                  const currentBalance = parseFloat(currentBalanceStr);
                  const transferAmount = parseFloat(newRequest.amount.replace('$', '').replace(/,/g, ''));
 
-                 if (!isNaN(currentBalance) && !isNaN(transferAmount)) {
+                 if (!isNaN(currentBalance) && !isNaN(transferAmount) && currentBalance >= transferAmount) {
                      const newBalance = currentBalance - transferAmount;
                      updatedSender = { ...currentUser, [walletKey]: `$${newBalance.toFixed(2)}` };
                      setCurrentUser(updatedSender);
                      localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedSender));
+                 } else {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Transfer Failed',
+                        description: 'Insufficient funds.'
+                    });
+                    // Revert local state change if transfer fails
+                    if(newRequest.type === 'Regular') {
+                        setRegularHistory(prev => prev.filter(t => t.id !== newRequest.id));
+                    } else {
+                        setPremiumHistory(prev => prev.filter(t => t.id !== newRequest.id));
+                    }
+                    return; // Stop execution
                  }
             }
         }
@@ -230,8 +248,11 @@ export default function TransferPage() {
                 title: 'Recipient Not Found',
                 description: `User with ID ${newRequest.toUserId} does not exist.`
             });
-            // Here you might want to revert the sender's balance change.
-            // For now, the app state is inconsistent until a successful transfer.
+            // Revert sender's balance change.
+            if(updatedSender && currentUser) {
+                setCurrentUser(currentUser);
+                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(currentUser));
+            }
             return;
         }
         
@@ -326,5 +347,3 @@ export default function TransferPage() {
         </UserLayout>
     );
 }
-
-    
