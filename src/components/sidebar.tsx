@@ -82,7 +82,7 @@ export function Sidebar() {
 
   return (
     <>
-      <div className={cn("hidden md:block border-r transition-all duration-300 ease-in-out", isCollapsed ? "w-20" : "w-64")}>
+      <div className={cn("hidden md:flex md:flex-col border-r transition-all duration-300 ease-in-out", isCollapsed ? "w-20" : "w-64")}>
           <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
       </div>
 
@@ -94,7 +94,7 @@ export function Sidebar() {
               <span className="sr-only">Open Menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0">
+          <SheetContent side="left" className="w-64 p-0 bg-background">
             <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
           </SheetContent>
         </Sheet>
