@@ -7,6 +7,8 @@ import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Briefcase, Target,
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface UserData {
     investWallet?: string;
@@ -19,7 +21,7 @@ interface UserData {
     name?: string;
 }
 
-const StatCard = ({ title, value, icon: Icon }: { title: string; value: string; icon: React.ElementType; }) => (
+const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string; value: string; icon: React.ElementType; isLoading?: boolean; }) => (
     <Card className="bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none">
       <CardContent className="pt-6">
         <div className="flex items-center gap-4">
@@ -28,7 +30,7 @@ const StatCard = ({ title, value, icon: Icon }: { title: string; value: string; 
             </div>
             <div>
                 <p className="text-sm text-muted-foreground uppercase tracking-wider">{title}</p>
-                <p className="text-2xl font-bold mt-1">{value}</p>
+                {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : <p className="text-2xl font-bold mt-1">{value}</p>}
             </div>
         </div>
       </CardContent>
@@ -37,6 +39,7 @@ const StatCard = ({ title, value, icon: Icon }: { title: string; value: string; 
 
 export default function DashboardPage() {
     const [userData, setUserData] = useState<UserData>({});
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
@@ -52,6 +55,7 @@ export default function DashboardPage() {
                 }
             }
         }
+        setIsLoading(false);
     }, []);
 
 
@@ -59,7 +63,7 @@ export default function DashboardPage() {
     <UserLayout>
       <div className="space-y-8">
         <header>
-          <h1 className="text-3xl font-bold text-foreground">Welcome back, {userData.name || 'User'}!</h1>
+          <h1 className="text-3xl font-bold text-foreground">Welcome back, {isLoading ? <Skeleton className="h-9 w-32 inline-block" /> : (userData.name || 'User')}!</h1>
           <p className="text-muted-foreground mt-1">Here's your financial summary for today.</p>
         </header>
 
@@ -76,21 +80,25 @@ export default function DashboardPage() {
                         title="Monthly Income"
                         value={userData.monthlyIncome || "$0.00"} 
                         icon={TrendingUp} 
+                        isLoading={isLoading}
                     />
                     <StatCard 
                         title="Invest Wallet" 
                         value={userData.investWallet || "$0.00"} 
                         icon={Landmark} 
+                        isLoading={isLoading}
                     />
                     <StatCard 
                         title="Total Income" 
                         value={userData.totalIncome || "$0.00"} 
                         icon={PiggyBank} 
+                        isLoading={isLoading}
                     />
                     <StatCard 
                         title="Subscription" 
                         value={userData.subscription || "$0.00"} 
                         icon={Star} 
+                        isLoading={isLoading}
                     />
                 </div>
                 <div className="flex justify-center">
@@ -116,16 +124,19 @@ export default function DashboardPage() {
                       title="One Year Income"
                       value={userData.oneYearIncome || "$0.00"}
                       icon={Rocket}
+                      isLoading={isLoading}
                   />
                   <StatCard 
                       title="Invest Wallet Premium"
                       value={userData.investWalletPremium || "$0.00"}
                       icon={Briefcase}
+                      isLoading={isLoading}
                   />
                   <StatCard 
                       title="Bonus Subscription"
                       value={userData.bonusSubscription || "$0.00"}
                       icon={Target}
+                      isLoading={isLoading}
                   />
               </div>
               <div className="flex justify-center">

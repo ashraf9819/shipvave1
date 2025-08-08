@@ -9,6 +9,7 @@ import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "./ui/sheet";
 import { Logo } from "./logo";
+import { AnimatedLogo } from "./animated-logo";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
