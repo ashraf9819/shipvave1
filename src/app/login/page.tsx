@@ -44,11 +44,11 @@ export default function LoginPage() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
        <Image
-        src="https://placehold.co/1920x1080.png"
-        alt="Container ship background"
+        src="https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png"
+        alt="Logistics background with train, truck, and cargo ship"
         fill
         className="object-cover -z-20"
-        data-ai-hint="container ship"
+        data-ai-hint="logistics transportation"
       />
       <div className="absolute inset-0 bg-black/60 -z-10" />
       <div className="w-full max-w-sm">
