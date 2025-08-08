@@ -97,7 +97,6 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                                 </>
                             ) : (
                                 <>
-                                    <SelectItem value="Invest Wallet Premium">Invest Wallet Premium ({currentUser?.investWalletPremium || '$0.00'})</SelectItem>
                                     <SelectItem value="Monthly Income">Monthly Income ({currentUser?.monthlyIncome || '$0.00'})</SelectItem>
                                     <SelectItem value="Invest Wallet">Invest Wallet ({currentUser?.investWallet || '$0.00'})</SelectItem>
                                 </>
