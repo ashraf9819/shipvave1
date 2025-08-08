@@ -38,6 +38,21 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
     const [amount, setAmount] = useState("");
     const [wallet, setWallet] = useState("");
     const [recipientId, setRecipientId] = useState("");
+    const [recipientName, setRecipientName] = useState("");
+
+    useEffect(() => {
+        if (recipientId && recipientId.length > 3) {
+            const allUsers: UserData[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+            const foundUser = allUsers.find(u => u.id === recipientId);
+            if (foundUser) {
+                setRecipientName(foundUser.name);
+            } else {
+                setRecipientName("User not found");
+            }
+        } else {
+            setRecipientName("");
+        }
+    }, [recipientId]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -46,6 +61,15 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                 variant: "destructive",
                 title: "Incomplete Form",
                 description: "Please fill out all fields.",
+            });
+            return;
+        }
+
+        if (recipientName === "User not found") {
+             toast({
+                variant: "destructive",
+                title: "Invalid Recipient",
+                description: "Please enter a valid User ID.",
             });
             return;
         }
@@ -78,6 +102,7 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
         setAmount("");
         setWallet("");
         setRecipientId("");
+        setRecipientName("");
     };
     
     return (
@@ -114,6 +139,11 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                         onChange={(e) => setRecipientId(e.target.value)}
                         required
                     />
+                    {recipientName && (
+                        <p className={`text-sm mt-2 px-2 ${recipientName === 'User not found' ? 'text-destructive' : 'text-muted-foreground'}`}>
+                            {recipientName}
+                        </p>
+                    )}
                 </div>
             </div>
             <div className="space-y-2">
