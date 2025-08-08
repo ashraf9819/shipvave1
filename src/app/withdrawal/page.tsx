@@ -2,7 +2,7 @@
 "use client";
 
 import { UserLayout } from "@/components/user-layout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -57,7 +57,13 @@ export default function WithdrawalPage() {
         
         const storedWithdrawals = localStorage.getItem('next-trade-withdrawals');
         if (storedWithdrawals) {
-            setWithdrawalHistory(JSON.parse(storedWithdrawals));
+            const allWithdrawals = JSON.parse(storedWithdrawals);
+            if (storedUser) {
+                const userId = JSON.parse(storedUser).id;
+                setWithdrawalHistory(allWithdrawals.filter((w: WithdrawalRequest) => w.userId === userId));
+            } else {
+                 setWithdrawalHistory(allWithdrawals);
+            }
         }
     }, []);
 
@@ -79,7 +85,7 @@ export default function WithdrawalPage() {
         const newRequest: WithdrawalRequest = {
             id: allWithdrawals.length > 0 ? Math.max(...allWithdrawals.map((w: any) => w.id)) + 1 : 1,
             userId: userData.id,
-            amount: `$${receivedAmount}`,
+            amount: `$${amount}`,
             wallet: wallet,
             address: walletAddress,
             status: 'Pending',
@@ -88,7 +94,10 @@ export default function WithdrawalPage() {
 
         const updatedHistory = [...allWithdrawals, newRequest];
         localStorage.setItem('next-trade-withdrawals', JSON.stringify(updatedHistory));
-        setWithdrawalHistory(updatedHistory);
+        
+        if(userData.id){
+            setWithdrawalHistory(updatedHistory.filter((w: WithdrawalRequest) => w.userId === userData.id));
+        }
 
         toast({
             title: "Withdrawal Request Submitted",
@@ -101,31 +110,30 @@ export default function WithdrawalPage() {
         setWallet("");
     };
 
-    const userWithdrawalHistory = withdrawalHistory.filter(w => w.userId === userData.id);
-
     return (
         <UserLayout>
             <div className="space-y-8">
                 <header>
-                    <h1 className="text-2xl md:text-3xl font-bold font-headline">Withdrawal / <span className="text-muted-foreground">Fund</span></h1>
+                    <h1 className="text-xl font-semibold text-muted-foreground">Withdrawal Fund (Crypto)</h1>
+                    <p className="text-2xl md:text-3xl font-bold font-headline">Withdrawal / <span className="text-muted-foreground">Fund</span></p>
                 </header>
 
                 <div className="grid lg:grid-cols-3 gap-8 items-start">
                     <div className="lg:col-span-1 space-y-8">
-                        <Card>
+                        <Card className="text-center">
                             <CardHeader>
-                                <CardTitle className="text-lg">Monthly Income Wallet</CardTitle>
+                                <CardTitle className="text-xl">Monthly Income Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyIncome || '$0.00'}</p>
+                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyIncome || '$0'}</p>
                             </CardContent>
                         </Card>
-                         <Card>
+                         <Card className="text-center">
                             <CardHeader>
-                                <CardTitle className="text-lg">ONE YEAR INCOME Wallet</CardTitle>
+                                <CardTitle className="text-xl">ONE YEAR INCOME Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-3xl md:text-4xl font-bold">{userData.oneYearIncome || '$0.00'}</p>
+                                <p className="text-3xl md:text-4xl font-bold">{userData.oneYearIncome || '$0'}</p>
                             </CardContent>
                         </Card>
                         <Card>
@@ -134,11 +142,11 @@ export default function WithdrawalPage() {
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="flex justify-between items-center text-sm">
-                                    <span className="text-muted-foreground">Amount to be withdrawal :</span>
+                                    <span className="text-muted-foreground">Amount to be withdrawal:</span>
                                     <span className="font-semibold">{parseFloat(amount || "0").toFixed(2)} USD</span>
                                 </div>
                                 <div className="flex justify-between items-center text-sm">
-                                    <span className="text-muted-foreground">Amount to be received :</span>
+                                    <span className="text-muted-foreground">Amount to be received:</span>
                                     <span className="font-semibold">{receivedAmount} USD</span>
                                 </div>
                             </CardContent>
@@ -154,8 +162,8 @@ export default function WithdrawalPage() {
                                 <form onSubmit={handleSubmit} className="space-y-6">
                                     <div className="space-y-2">
                                         <Label htmlFor="wallet">Select Wallet</Label>
-                                        <Select onValueChange={setWallet} value={wallet}>
-                                            <SelectTrigger id="wallet">
+                                        <Select onValueChange={setWallet} value={wallet} required>
+                                            <SelectTrigger id="wallet" className="h-12 rounded-full">
                                                 <SelectValue placeholder="Monthly Income / one year Income" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -166,8 +174,8 @@ export default function WithdrawalPage() {
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="wallet-address">Select Wallet Address</Label>
-                                        <Select onValueChange={setWalletAddress} value={walletAddress}>
-                                            <SelectTrigger id="wallet-address">
+                                        <Select onValueChange={setWalletAddress} value={walletAddress} required>
+                                            <SelectTrigger id="wallet-address" className="h-12 rounded-full">
                                                 <SelectValue placeholder="Select Address" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -183,6 +191,7 @@ export default function WithdrawalPage() {
                                             id="amount"
                                             type="number"
                                             placeholder="Enter amount"
+                                            className="h-12 rounded-full"
                                             value={amount}
                                             onChange={(e) => setAmount(e.target.value)}
                                             min="0"
@@ -190,19 +199,16 @@ export default function WithdrawalPage() {
                                         />
                                     </div>
 
-                                    <div className="bg-yellow-100/50 border border-yellow-200/60 text-yellow-800 p-4 rounded-lg text-sm flex gap-3">
-                                        <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5 shrink-0" />
-                                        <div>
-                                            <p className="font-semibold mb-2">Withdrawal Notice:</p>
-                                            <ul className="list-disc list-inside space-y-1 text-xs">
-                                                <li>Withdrawals are processed within 24-48 hours during business days</li>
-                                                <li>Please ensure your wallet address is correct as transactions cannot be reversed</li>
-                                                <li>A small processing fee may be deducted from your withdrawal amount</li>
-                                            </ul>
-                                        </div>
+                                    <div className="text-sm space-y-2">
+                                        <p className="font-semibold flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500" /> Withdrawal Notice:</p>
+                                        <ul className="list-disc list-inside space-y-1 text-xs pl-4 text-muted-foreground">
+                                            <li>Withdrawals are processed within 24-48 hours during business days</li>
+                                            <li>Please ensure your wallet address is correct as transactions cannot be reversed</li>
+                                            <li>A small processing fee may be deducted from your withdrawal amount</li>
+                                        </ul>
                                     </div>
                                     
-                                    <Button type="submit" className="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold text-lg py-6 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300">
+                                    <Button type="submit" className="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold text-lg py-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
                                         Submit Withdrawal Request
                                     </Button>
                                 </form>
@@ -227,7 +233,7 @@ export default function WithdrawalPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {userWithdrawalHistory.length > 0 ? userWithdrawalHistory.map((item) => (
+                                {withdrawalHistory.length > 0 ? withdrawalHistory.map((item) => (
                                     <TableRow key={item.id}>
                                         <TableCell>{item.amount}</TableCell>
                                         <TableCell>{item.wallet}</TableCell>
