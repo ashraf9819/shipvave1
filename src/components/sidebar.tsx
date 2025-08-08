@@ -48,25 +48,12 @@ const NavHeader = ({ isCollapsed, isMobile=false }: { isCollapsed: boolean, isMo
     </div>
 );
 
-const MobileNavHeader = ({ onClick }: { onClick: () => void }) => (
-    <div className="flex items-center justify-between gap-2 px-4 h-16 border-b">
-        <Logo className="text-primary" />
-        <Button variant="ghost" size="icon" onClick={onClick}>
-          <Menu className="h-6 w-6" />
-        </Button>
-    </div>
-);
-
-
-const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: () => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
+export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: () => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
   const router = useRouter();
 
   return (
     <div className="flex flex-col h-full bg-background">
-      {isMobile ? 
-        <MobileNavHeader onClick={onLinkClick ? onLinkClick : () => {}} /> 
-        : <NavHeader isCollapsed={isCollapsed && !isMobile} />
-      }
+      <NavHeader isCollapsed={isCollapsed && !isMobile} />
       <nav className="flex-grow flex flex-col gap-2 p-4">
           {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed && !isMobile} />)}
       </nav>
@@ -90,33 +77,13 @@ const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse
 
 
 export function Sidebar() {
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   
   const toggleCollapse = () => setIsCollapsed(!isCollapsed);
 
   return (
-    <>
-      <div className={cn("hidden md:flex md:flex-col border-r transition-all duration-300 ease-in-out", isCollapsed ? "w-20" : "w-64")}>
-          <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
-      </div>
-
-      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm border-b h-16">
-         <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon">
-              <Menu className="h-6 w-6" />
-              <span className="sr-only">Open Menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-72 p-0 bg-background" closeIcon={false}>
-            <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
-          </SheetContent>
-        </Sheet>
-        <div className="pr-2">
-            <Logo className="text-primary" />
-        </div>
-      </header>
-    </>
+    <div className={cn("hidden md:flex md:flex-col border-r transition-all duration-300 ease-in-out", isCollapsed ? "w-20" : "w-64")}>
+        <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
+    </div>
   );
 }

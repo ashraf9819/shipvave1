@@ -1,12 +1,46 @@
+
+"use client";
+
 import { Sidebar } from "./sidebar";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { LogOut, Menu } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { NavContent } from "./sidebar";
+
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
+    const router = useRouter();
+
   return (
     <div className="flex min-h-screen bg-muted/30">
-      <div className="md:flex">
+      <div className="hidden md:flex">
         <Sidebar />
       </div>
-      <main className="flex-1 flex flex-col">
+       <main className="flex-1 flex flex-col">
+         <header className="md:hidden sticky top-0 z-40 flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm border-b h-16">
+             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                    <Menu className="h-6 w-6" />
+                    <span className="sr-only">Open Menu</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-72 p-0 bg-background" closeIcon={false}>
+                    <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
+                </SheetContent>
+            </Sheet>
+            <Button variant="ghost" size="sm" onClick={() => {
+                localStorage.removeItem('next-trade-logged-in-user');
+                router.push('/login');
+            }}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+            </Button>
+        </header>
+
         <div className="flex-grow p-4 md:p-8 overflow-y-auto">
           <div 
             className="fixed top-0 right-0 w-1/2 h-full bg-gradient-to-br from-red-200 via-orange-200 to-yellow-200 opacity-20 blur-3xl -z-10"
