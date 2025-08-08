@@ -5,14 +5,34 @@ import { Sidebar } from "./sidebar";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { LogOut, Menu } from "lucide-react";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { NavContent } from "./sidebar";
 
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
     const [isSheetOpen, setIsSheetOpen] = useState(false);
     const router = useRouter();
+    const pathname = usePathname();
+    const [isLoading, setIsLoading] = useState(true);
+
+
+    useEffect(() => {
+        const isMaintenanceMode = localStorage.getItem('next-trade-maintenance-mode') === 'true';
+        if (isMaintenanceMode) {
+            router.replace('/maintenance');
+        } else {
+            setIsLoading(false);
+        }
+    }, [pathname, router]);
+
+    if (isLoading) {
+      return (
+        <div className="flex h-screen items-center justify-center bg-background">
+          <p>Loading...</p>
+        </div>
+      );
+    }
 
   return (
     <div className="flex min-h-screen bg-muted/30">
