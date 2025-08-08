@@ -128,7 +128,7 @@ export default function UserDepositPage() {
                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 text-sm">
                                 <div><span className="font-semibold text-muted-foreground">user : name:</span><br/> {user.name}</div>
                                 <div><span className="font-semibold text-muted-foreground">Email address:</span><br/> {user.email}</div>
-                                <div><span className="font-semibold text-muted-foreground">User ID:</span><br/> {user.id}</div>
+                                <div><span className="font-semibold text-muted-foreground">User ID:</span><br/> <span className="text-xs break-all">{user.id}</span></div>
                                 <div className="flex items-center">
                                     <span className="font-semibold text-muted-foreground">password:&nbsp;</span>
                                     <span>{visiblePasswords[user.id] ? (user.password || 'N/A') : '••••••••'}</span>
@@ -140,23 +140,23 @@ export default function UserDepositPage() {
                             </div>
                         </CardHeader>
                         <CardContent className="p-0">
-                           {deposits.filter(d => d.type === 'Regular').map((deposit, index, array) => (
+                           {deposits.filter(d => d.type === 'Regular').length > 0 && deposits.filter(d => d.type === 'Regular').map((deposit, index, array) => (
                                 <div key={deposit.id}>
                                     <div className="p-6">
                                         {index === 0 && <h3 className="font-bold text-lg mb-4">Deposit</h3>}
                                         <div className="space-y-4">
-                                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
                                                 <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
                                                 <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
-                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all">{deposit.address}</span></div>
+                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all text-xs">{deposit.address}</span></div>
                                                 <div>
                                                     <span className="text-muted-foreground">Status:</span><br/>
                                                     <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
                                                 </div>
                                                 <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
                                             </div>
-                                             <div className="flex items-start gap-4">
-                                                <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
+                                             <div className="flex items-start gap-4 mt-4">
+                                                <p className="text-sm font-medium text-muted-foreground w-28 shrink-0">Browse Slip:</p>
                                                 <Dialog>
                                                     <DialogTrigger asChild>
                                                         <Image 
@@ -164,7 +164,7 @@ export default function UserDepositPage() {
                                                             alt="Deposit slip" 
                                                             width={150} 
                                                             height={80} 
-                                                            className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity" 
+                                                            className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity object-cover" 
                                                             data-ai-hint="receipt document"
                                                         />
                                                     </DialogTrigger>
@@ -220,18 +220,18 @@ export default function UserDepositPage() {
                                         <div className="p-6">
                                             {index === 0 && <h3 className="font-bold text-lg mb-4">Premium Deposit</h3>}
                                             <div className="space-y-4">
-                                                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
                                                     <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
                                                     <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
-                                                    <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all">{deposit.address}</span></div>
+                                                    <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all text-xs">{deposit.address}</span></div>
                                                     <div>
                                                         <span className="text-muted-foreground">Status:</span><br/>
                                                         <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
                                                     </div>
                                                     <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
                                                 </div>
-                                                <div className="flex items-start gap-4">
-                                                    <p className="text-sm font-medium text-muted-foreground w-28">Browse Slip:</p>
+                                                <div className="flex items-start gap-4 mt-4">
+                                                    <p className="text-sm font-medium text-muted-foreground w-28 shrink-0">Browse Slip:</p>
                                                     <Dialog>
                                                         <DialogTrigger asChild>
                                                             <Image 
@@ -239,7 +239,7 @@ export default function UserDepositPage() {
                                                                 alt="Deposit slip" 
                                                                 width={150} 
                                                                 height={80} 
-                                                                className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity" 
+                                                                className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity object-cover" 
                                                                 data-ai-hint="receipt document"
                                                             />
                                                         </DialogTrigger>

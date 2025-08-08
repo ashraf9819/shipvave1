@@ -112,10 +112,10 @@ export default function UserWithdrawalPage() {
                         <CardContent className="p-6">
                             {withdrawal.user ? (
                                 <>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 text-sm mb-4 items-center">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-4 items-center">
                                         <div><span className="font-semibold">user : name:</span> {withdrawal.user.name}</div>
-                                        <div><span className="font-semibold">Email address:</span> {withdrawal.user.email}</div>
-                                        <div><span className="font-semibold">User ID:</span> {withdrawal.user.id}</div>
+                                        <div className="break-all"><span className="font-semibold">Email address:</span> {withdrawal.user.email}</div>
+                                        <div className="break-all"><span className="font-semibold">User ID:</span> {withdrawal.user.id}</div>
                                         <div className="flex items-center">
                                             <span className="font-semibold mr-2">password:</span>
                                             <span>
@@ -128,10 +128,10 @@ export default function UserWithdrawalPage() {
                                         <div><span className="font-semibold">country:</span> {withdrawal.user.country || 'N/A'}</div>
                                     </div>
                                     <hr className="my-4" />
-                                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
                                        <div><span className="text-muted-foreground">Amount:</span><br/>{withdrawal.amount}</div>
                                        <div><span className="text-muted-foreground">Wallet:</span><br/>{withdrawal.wallet}</div>
-                                       <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/>{withdrawal.address}</div>
+                                       <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono text-xs break-all">{withdrawal.address}</span></div>
                                        <div>
                                             <span className="text-muted-foreground">Status:</span><br/>
                                             <Badge variant={withdrawal.status === 'Completed' ? 'default' : withdrawal.status === 'Pending' ? 'secondary' : 'destructive'}>

@@ -69,7 +69,7 @@ export default function UserAuthenticationPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold">User Authentication</h1>
                 <div className="relative w-full max-w-sm">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -77,7 +77,7 @@ export default function UserAuthenticationPage() {
                     <Mic className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 </div>
             </div>
-            <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
+            <div className="rounded-lg border bg-card text-card-foreground shadow-sm overflow-x-auto">
                 <Table>
                     <TableHeader>
                         <TableRow>
@@ -95,11 +95,11 @@ export default function UserAuthenticationPage() {
                         {authUsers.map((user, index) => (
                             <TableRow key={user.id}>
                                 <TableCell>{index + 1}</TableCell>
-                                <TableCell className="font-mono">{user.id}</TableCell>
+                                <TableCell className="font-mono text-xs">{user.id}</TableCell>
                                 <TableCell className="font-medium">{user.name}</TableCell>
                                 <TableCell>
                                     <div className="flex items-center gap-2">
-                                        <span>
+                                        <span className="min-w-[80px]">
                                             {visiblePasswords[user.id] ? (user.password || 'N/A') : '••••••••'}
                                         </span>
                                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => togglePasswordVisibility(user.id)}>
@@ -137,7 +137,7 @@ export default function UserAuthenticationPage() {
                             </TableRow>
                         ))}
                          {authUsers.length < 10 && [...Array(10 - authUsers.length)].map((_, index) => (
-                            <TableRow key={`empty-${index}`}>
+                            <TableRow key={`empty-${index}`} className="h-[69px]">
                                 <TableCell>{authUsers.length + index + 1}</TableCell>
                                 <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>

@@ -115,7 +115,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             </Avatar>
             <span className="font-semibold text-foreground">user: {user.name}</span>
           </div>
-          <span>Email address: {user.email}</span>
+          <span className="break-all">Email address: {user.email}</span>
           <span>mobile number: {user.mobile}</span>
           <div className="flex items-center gap-2">
             <span>password: {isPasswordVisible ? user.password : "••••••••"}</span>
@@ -225,7 +225,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">User Dashboard</h1>
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />

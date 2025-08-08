@@ -57,7 +57,7 @@ export default function WalletPage() {
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={handleAddAddress} className="flex flex-col md:flex-row items-end gap-4">
-                        <div className="space-y-2 w-full md:w-1/3">
+                        <div className="space-y-2 w-full md:w-auto md:flex-1">
                             <Label htmlFor="walletType">Select Wallet</Label>
                             <Select name="walletType" required>
                                 <SelectTrigger id="walletType">
@@ -83,7 +83,7 @@ export default function WalletPage() {
                 <CardHeader>
                     <CardTitle>Saved Addresses</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="overflow-x-auto">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -97,10 +97,10 @@ export default function WalletPage() {
                             {addresses.map((addr) => (
                                 <TableRow key={addr.id}>
                                     <TableCell>{addr.walletType}</TableCell>
-                                    <TableCell className="font-code">{addr.address}</TableCell>
+                                    <TableCell className="font-code text-xs break-all">{addr.address}</TableCell>
                                     <TableCell>{addr.createdAt}</TableCell>
                                     <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon">
+                                        <Button variant="ghost" size="icon" onClick={() => navigator.clipboard.writeText(addr.address)}>
                                             <Copy className="h-4 w-4" />
                                         </Button>
                                         <Button variant="ghost" size="icon" onClick={() => handleDeleteAddress(addr.id)} className="text-destructive hover:text-destructive">

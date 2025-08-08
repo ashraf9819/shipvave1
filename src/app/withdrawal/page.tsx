@@ -107,7 +107,7 @@ export default function WithdrawalPage() {
         <UserLayout>
             <div className="space-y-8">
                 <header>
-                    <h1 className="text-3xl font-bold font-headline">Withdrawal / <span className="text-muted-foreground">Fund</span></h1>
+                    <h1 className="text-2xl md:text-3xl font-bold font-headline">Withdrawal / <span className="text-muted-foreground">Fund</span></h1>
                 </header>
 
                 <div className="grid lg:grid-cols-3 gap-8 items-start">
@@ -117,7 +117,7 @@ export default function WithdrawalPage() {
                                 <CardTitle className="text-lg">Monthly Income Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-4xl font-bold">{userData.monthlyIncome || '$0.00'}</p>
+                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyIncome || '$0.00'}</p>
                             </CardContent>
                         </Card>
                          <Card>
@@ -125,7 +125,7 @@ export default function WithdrawalPage() {
                                 <CardTitle className="text-lg">ONE YEAR INCOME Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-4xl font-bold">{userData.oneYearIncome || '$0.00'}</p>
+                                <p className="text-3xl md:text-4xl font-bold">{userData.oneYearIncome || '$0.00'}</p>
                             </CardContent>
                         </Card>
                         <Card>
@@ -133,11 +133,11 @@ export default function WithdrawalPage() {
                                 <CardTitle className="text-lg">Withdrawal Calculator</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                <div className="flex justify-between items-center">
+                                <div className="flex justify-between items-center text-sm">
                                     <span className="text-muted-foreground">Amount to be withdrawal :</span>
                                     <span className="font-semibold">{parseFloat(amount || "0").toFixed(2)} USD</span>
                                 </div>
-                                <div className="flex justify-between items-center">
+                                <div className="flex justify-between items-center text-sm">
                                     <span className="text-muted-foreground">Amount to be received :</span>
                                     <span className="font-semibold">{receivedAmount} USD</span>
                                 </div>
@@ -191,7 +191,7 @@ export default function WithdrawalPage() {
                                     </div>
 
                                     <div className="bg-yellow-100/50 border border-yellow-200/60 text-yellow-800 p-4 rounded-lg text-sm flex gap-3">
-                                        <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5" />
+                                        <AlertTriangle className="h-5 w-5 text-yellow-500 mt-0.5 shrink-0" />
                                         <div>
                                             <p className="font-semibold mb-2">Withdrawal Notice:</p>
                                             <ul className="list-disc list-inside space-y-1 text-xs">
@@ -215,7 +215,7 @@ export default function WithdrawalPage() {
                     <CardHeader>
                         <CardTitle>Withdrawal History</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -231,7 +231,7 @@ export default function WithdrawalPage() {
                                     <TableRow key={item.id}>
                                         <TableCell>{item.amount}</TableCell>
                                         <TableCell>{item.wallet}</TableCell>
-                                        <TableCell className="font-mono">{item.address}</TableCell>
+                                        <TableCell className="font-mono text-xs break-all">{item.address}</TableCell>
                                         <TableCell>
                                             <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : item.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
                                                 {item.status}
