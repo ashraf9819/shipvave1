@@ -7,14 +7,14 @@ import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, Ch
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState } from "react";
-import { SheetClose } from "./ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "./ui/sheet";
 import { Logo } from "./logo";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/deposit", icon: Landmark, label: "Deposit" },
   { href: "/withdrawal", icon: CircleDollarSign, label: "Withdrawal" },
-  { href: "/premium-deposit", icon: Lock, label: "Year Deposit" },
+  { href: "/premium-deposit", icon: Lock, label: "Premium Deposit" },
   { href: "/wallet", icon: Wallet, label: "Wallet Address" },
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
@@ -58,7 +58,7 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
             <header className="flex items-center justify-between p-4 border-b">
                 <Logo />
                  <SheetClose asChild>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" className="active:bg-primary/20">
                         <X className="h-6 w-6" />
                     </Button>
                 </SheetClose>
