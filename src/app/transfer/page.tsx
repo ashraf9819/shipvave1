@@ -227,7 +227,7 @@ export default function TransferPage() {
                     <TabsContent value="premium">
                         <Card>
                             <CardHeader>
-                                <CardTitle>Premium Transfer Details</CardTitle>
+                                <CardTitle>Transfer Fund to Premium Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <TransferForm type="Premium" currentUser={currentUser} onTransferSuccess={handleTransferSuccess} />
