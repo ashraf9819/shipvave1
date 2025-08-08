@@ -28,7 +28,7 @@ interface User {
 }
 
 const initialUsers: User[] = [
-  { id: "1", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "password123", referralId: "REF-ABC1" },
+  { id: "SIP57579190", name: "John Doe", email: "john.doe@example.com", country: "USA", mobile: "+1234567890", password: "password123", referralId: "REF-ABC1" },
   { id: "2", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "password456", referralId: "REF-ABC2" },
   { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "password789", referralId: "REF-ABC3" },
 ];
