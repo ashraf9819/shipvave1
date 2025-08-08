@@ -14,8 +14,9 @@ import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
 import { countries } from "@/lib/countries";
 import React, { useState, useEffect } from "react";
-import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff } from "lucide-react";
+import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const IMAGE_STORAGE_KEY = 'next-trade-uploaded-images';
 const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png";
@@ -50,6 +51,16 @@ export default function SignupPage() {
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirm-password') as string;
     const referralId = formData.get('referral') as string;
+
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    if (!passwordRegex.test(password)) {
+        toast({
+            variant: "destructive",
+            title: "Invalid Password",
+            description: "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.",
+        });
+        return;
+    }
 
     if (password !== confirmPassword) {
       toast({
@@ -189,7 +200,25 @@ export default function SignupPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Password</Label>
+                   <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="h-4 w-4 text-gray-400 cursor-pointer" />
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-xs bg-gray-900 text-white border-gray-700">
+                        <ul className="list-disc list-inside text-xs space-y-1">
+                          <li>Minimum 8 characters</li>
+                          <li>At least 1 uppercase letter (A-Z)</li>
+                          <li>At least 1 lowercase letter (a-z)</li>
+                          <li>At least 1 number (0-9)</li>
+                          <li>At least 1 special character (@,$,!,%,*,?,&)</li>
+                        </ul>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
                  <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                     <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Password" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 pr-12 text-white placeholder-gray-400" />
