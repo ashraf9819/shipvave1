@@ -28,6 +28,7 @@ export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [backgroundImage, setBackgroundImage] = useState(FALLBACK_IMAGE_URL);
+  const [contactNumber, setContactNumber] = useState("");
 
   useEffect(() => {
     const storedImages = localStorage.getItem(IMAGE_STORAGE_KEY);
@@ -39,6 +40,12 @@ export default function SignupPage() {
     }
   }, []);
 
+  const handleCountryChange = (countryValue: string) => {
+    const selectedCountry = countries.find(c => c.value === countryValue);
+    if (selectedCountry) {
+        setContactNumber(selectedCountry.code + " ");
+    }
+  };
 
   const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -46,7 +53,6 @@ export default function SignupPage() {
     const formData = new FormData(form);
     const fullname = formData.get('fullname') as string;
     const email = formData.get('email') as string;
-    const contact = formData.get('contact') as string;
     const countryValue = formData.get('country') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirm-password') as string;
@@ -84,7 +90,7 @@ export default function SignupPage() {
         return;
     }
 
-    const contactExists = users.some((user: any) => user.mobile === contact);
+    const contactExists = users.some((user: any) => user.mobile === contactNumber);
     if (contactExists) {
         toast({
             variant: "destructive",
@@ -98,7 +104,7 @@ export default function SignupPage() {
       id: `SIP${Math.floor(10000000 + Math.random() * 90000000)}`,
       name: fullname,
       email: email,
-      mobile: contact,
+      mobile: contactNumber,
       country: countries.find(c => c.value === countryValue)?.label || countryValue,
       password: password,
       investWallet: "$0.00",
@@ -134,6 +140,7 @@ export default function SignupPage() {
       description: "successful send to email",
     });
     form.reset();
+    setContactNumber("");
   };
 
   return (
@@ -167,7 +174,7 @@ export default function SignupPage() {
                 <Label htmlFor="country">Country</Label>
                  <div className="relative">
                     <Globe className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
-                    <Select name="country" required>
+                    <Select name="country" required onValueChange={handleCountryChange}>
                       <SelectTrigger id="country" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400">
                         <SelectValue placeholder="Select your country" />
                       </SelectTrigger>
@@ -186,7 +193,16 @@ export default function SignupPage() {
                 <Label htmlFor="contact">Contact Number</Label>
                  <div className="relative">
                     <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="contact" name="contact" type="tel" placeholder="+1 234 567 890" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Input 
+                        id="contact" 
+                        name="contact" 
+                        type="tel" 
+                        placeholder="Contact number" 
+                        required 
+                        className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400"
+                        value={contactNumber}
+                        onChange={(e) => setContactNumber(e.target.value)}
+                     />
                 </div>
               </div>
 
