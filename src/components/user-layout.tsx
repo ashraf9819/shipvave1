@@ -8,6 +8,7 @@ import { LogOut, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { NavContent } from "./sidebar";
+import { AnimatedLogo } from "./animated-logo";
 
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
@@ -29,7 +30,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     if (isLoading) {
       return (
         <div className="flex h-screen items-center justify-center bg-background">
-          <p>Loading...</p>
+          <AnimatedLogo />
         </div>
       );
     }

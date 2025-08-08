@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { useToast } from '@/hooks/use-toast';
 import { Power } from 'lucide-react';
 import Link from 'next/link';
+import { AnimatedLogo } from '@/components/animated-logo';
 
 const MAINTENANCE_KEY = 'next-trade-maintenance-mode';
 
@@ -33,7 +34,7 @@ export default function SiteSettingsPage() {
     };
     
     if (isLoading) {
-        return <div className="flex h-screen items-center justify-center">Loading...</div>
+        return <div className="flex h-screen items-center justify-center"><AnimatedLogo /></div>
     }
 
     return (
