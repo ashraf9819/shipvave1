@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Eye, EyeOff, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Trash2, Search } from "lucide-react";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -18,6 +18,7 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
 
 interface WithdrawalRequest {
     id: number;
@@ -42,7 +43,9 @@ interface WithdrawalDetails extends WithdrawalRequest {
 }
 
 export default function UserWithdrawalPage() {
-    const [withdrawals, setWithdrawals] = useState<WithdrawalDetails[]>([]);
+    const [allWithdrawals, setAllWithdrawals] = useState<WithdrawalDetails[]>([]);
+    const [filteredWithdrawals, setFilteredWithdrawals] = useState<WithdrawalDetails[]>([]);
+    const [searchQuery, setSearchQuery] = useState('');
     const [visiblePasswords, setVisiblePasswords] = useState<Record<number, boolean>>({});
     const { toast } = useToast();
 
@@ -59,11 +62,24 @@ export default function UserWithdrawalPage() {
             user: users.find(u => u.id === withdrawal.userId) || null
         }));
 
-        setWithdrawals(withdrawalsWithUserDetails);
+        setAllWithdrawals(withdrawalsWithUserDetails);
+        setFilteredWithdrawals(withdrawalsWithUserDetails);
     }, []);
 
+     useEffect(() => {
+        const lowercasedQuery = searchQuery.toLowerCase();
+        const filtered = allWithdrawals.filter(w => 
+            w.user && (
+                w.user.name.toLowerCase().includes(lowercasedQuery) ||
+                w.user.email.toLowerCase().includes(lowercasedQuery) ||
+                w.user.id.toLowerCase().includes(lowercasedQuery)
+            )
+        );
+        setFilteredWithdrawals(filtered);
+    }, [searchQuery, allWithdrawals]);
+
     const handleStatusChange = (id: number, newStatus: 'Completed' | 'Rejected') => {
-        const updatedWithdrawals = withdrawals.map(w => {
+        const updatedWithdrawals = allWithdrawals.map(w => {
             if (w.id === id) {
                 return { ...w, status: newStatus };
             }
@@ -72,15 +88,15 @@ export default function UserWithdrawalPage() {
 
         const rawWithdrawals = updatedWithdrawals.map(({ user, ...rest }) => rest);
         localStorage.setItem('next-trade-withdrawals', JSON.stringify(rawWithdrawals));
-        setWithdrawals(updatedWithdrawals);
+        setAllWithdrawals(updatedWithdrawals);
     };
 
     const handleDeleteWithdrawal = (id: number) => {
-        const updatedWithdrawals = withdrawals.filter(w => w.id !== id);
+        const updatedWithdrawals = allWithdrawals.filter(w => w.id !== id);
         const rawWithdrawals = updatedWithdrawals.map(({ user, ...rest }) => rest);
 
         localStorage.setItem('next-trade-withdrawals', JSON.stringify(rawWithdrawals));
-        setWithdrawals(updatedWithdrawals);
+        setAllWithdrawals(updatedWithdrawals);
 
         toast({
             variant: "destructive",
@@ -96,87 +112,98 @@ export default function UserWithdrawalPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-2xl font-semibold">User Withdrawal</h1>
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <h1 className="text-2xl font-semibold">User Withdrawal</h1>
+                <div className="relative w-full max-w-sm">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search by name, email, or ID..." 
+                        className="h-12 rounded-full bg-background pl-10"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+            </div>
             
-            {withdrawals.length === 0 && (
+            {filteredWithdrawals.length === 0 ? (
                 <Card>
                     <CardContent className="p-6 text-center text-muted-foreground">
-                        No withdrawal requests found.
+                        {searchQuery ? `No withdrawal requests found for "${searchQuery}".` : "No withdrawal requests found."}
                     </CardContent>
                 </Card>
-            )}
-
-            <div className="space-y-4">
-                {withdrawals.map((withdrawal) => (
-                    <Card key={withdrawal.id} className="shadow-sm">
-                        <CardContent className="p-6">
-                            {withdrawal.user ? (
-                                <>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-4 items-center">
-                                        <div><span className="font-semibold">user : name:</span> {withdrawal.user.name}</div>
-                                        <div className="break-all"><span className="font-semibold">Email address:</span> {withdrawal.user.email}</div>
-                                        <div className="break-all"><span className="font-semibold">User ID:</span> {withdrawal.user.id}</div>
-                                        <div className="flex items-center">
-                                            <span className="font-semibold mr-2">password:</span>
-                                            <span>
-                                                {visiblePasswords[withdrawal.id] ? withdrawal.user.password || 'N/A' : '••••••••'}
-                                            </span>
-                                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => togglePasswordVisibility(withdrawal.id)}>
-                                                {visiblePasswords[withdrawal.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                            </Button>
-                                        </div>
-                                        <div><span className="font-semibold">country:</span> {withdrawal.user.country || 'N/A'}</div>
-                                    </div>
-                                    <hr className="my-4" />
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
-                                       <div><span className="text-muted-foreground">Amount:</span><br/>{withdrawal.amount}</div>
-                                       <div><span className="text-muted-foreground">Wallet:</span><br/>{withdrawal.wallet}</div>
-                                       <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono text-xs break-all">{withdrawal.address}</span></div>
-                                       <div>
-                                            <span className="text-muted-foreground">Status:</span><br/>
-                                            <Badge variant={withdrawal.status === 'Completed' ? 'default' : withdrawal.status === 'Pending' ? 'secondary' : 'destructive'}>
-                                                {withdrawal.status}
-                                            </Badge>
-                                       </div>
-                                       <div><span className="text-muted-foreground">Request Date:</span><br/>{withdrawal.requestDate}</div>
-                                    </div>
-                                     <div className="flex justify-end gap-2 mt-4">
-                                         {withdrawal.status === 'Pending' && (
-                                            <>
-                                                <Button size="sm" variant="outline" onClick={() => handleStatusChange(withdrawal.id, 'Rejected')}>Reject</Button>
-                                                <Button size="sm" onClick={() => handleStatusChange(withdrawal.id, 'Completed')}>Approve</Button>
-                                            </>
-                                        )}
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                                    <Trash2 className="h-4 w-4" />
+            ) : (
+                <div className="space-y-4">
+                    {filteredWithdrawals.map((withdrawal) => (
+                        <Card key={withdrawal.id} className="shadow-sm">
+                            <CardContent className="p-6">
+                                {withdrawal.user ? (
+                                    <>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm mb-4 items-center">
+                                            <div><span className="font-semibold">user : name:</span> {withdrawal.user.name}</div>
+                                            <div className="break-all"><span className="font-semibold">Email address:</span> {withdrawal.user.email}</div>
+                                            <div className="break-all"><span className="font-semibold">User ID:</span> {withdrawal.user.id}</div>
+                                            <div className="flex items-center">
+                                                <span className="font-semibold mr-2">password:</span>
+                                                <span>
+                                                    {visiblePasswords[withdrawal.id] ? withdrawal.user.password || 'N/A' : '••••••••'}
+                                                </span>
+                                                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => togglePasswordVisibility(withdrawal.id)}>
+                                                    {visiblePasswords[withdrawal.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                                 </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        This will permanently delete this withdrawal request. This action cannot be undone.
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => handleDeleteWithdrawal(withdrawal.id)}>
-                                                        Delete
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                    </div>
-                                </>
-                            ) : (
-                                <p className="text-muted-foreground">User data not found for this withdrawal.</p>
-                            )}
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
+                                            </div>
+                                            <div><span className="font-semibold">country:</span> {withdrawal.user.country || 'N/A'}</div>
+                                        </div>
+                                        <hr className="my-4" />
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                           <div><span className="text-muted-foreground">Amount:</span><br/>{withdrawal.amount}</div>
+                                           <div><span className="text-muted-foreground">Wallet:</span><br/>{withdrawal.wallet}</div>
+                                           <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono text-xs break-all">{withdrawal.address}</span></div>
+                                           <div>
+                                                <span className="text-muted-foreground">Status:</span><br/>
+                                                <Badge variant={withdrawal.status === 'Completed' ? 'default' : withdrawal.status === 'Pending' ? 'secondary' : 'destructive'}>
+                                                    {withdrawal.status}
+                                                </Badge>
+                                           </div>
+                                           <div><span className="text-muted-foreground">Request Date:</span><br/>{withdrawal.requestDate}</div>
+                                        </div>
+                                         <div className="flex justify-end gap-2 mt-4">
+                                             {withdrawal.status === 'Pending' && (
+                                                <>
+                                                    <Button size="sm" variant="outline" onClick={() => handleStatusChange(withdrawal.id, 'Rejected')}>Reject</Button>
+                                                    <Button size="sm" onClick={() => handleStatusChange(withdrawal.id, 'Completed')}>Approve</Button>
+                                                </>
+                                            )}
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will permanently delete this withdrawal request. This action cannot be undone.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleDeleteWithdrawal(withdrawal.id)}>
+                                                            Delete
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <p className="text-muted-foreground">User data not found for this withdrawal.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

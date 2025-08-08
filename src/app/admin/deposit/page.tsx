@@ -9,8 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Trash2, Eye, EyeOff } from "lucide-react";
+import { Trash2, Eye, EyeOff, Search } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
 
 interface DepositRequest {
     id: number;
@@ -38,7 +39,9 @@ interface UserDeposits {
 }
 
 export default function UserDepositPage() {
-    const [userDeposits, setUserDeposits] = useState<UserDeposits[]>([]);
+    const [allUserDeposits, setAllUserDeposits] = useState<UserDeposits[]>([]);
+    const [filteredUserDeposits, setFilteredUserDeposits] = useState<UserDeposits[]>([]);
+    const [searchQuery, setSearchQuery] = useState('');
     const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
     const { toast } = useToast();
 
@@ -62,29 +65,40 @@ export default function UserDepositPage() {
             return user ? { user, deposits: depositsByUser[userId] } : null;
         }).filter(Boolean) as UserDeposits[];
         
-        setUserDeposits(depositsWithUserDetails);
+        setAllUserDeposits(depositsWithUserDetails);
+        setFilteredUserDeposits(depositsWithUserDetails);
     }, []);
 
+    useEffect(() => {
+        const lowercasedQuery = searchQuery.toLowerCase();
+        const filtered = allUserDeposits.filter(({ user }) => 
+            user.name.toLowerCase().includes(lowercasedQuery) ||
+            user.email.toLowerCase().includes(lowercasedQuery) ||
+            user.id.toLowerCase().includes(lowercasedQuery)
+        );
+        setFilteredUserDeposits(filtered);
+    }, [searchQuery, allUserDeposits]);
+
     const handleStatusChange = (id: number, newStatus: 'Completed' | 'Rejected') => {
-        const updatedUserDeposits = userDeposits.map(ud => ({
+        const updatedUserDeposits = allUserDeposits.map(ud => ({
             ...ud,
             deposits: ud.deposits.map(d => 
                 d.id === id ? { ...d, status: newStatus } : d
             )
         }));
-        setUserDeposits(updatedUserDeposits);
+        setAllUserDeposits(updatedUserDeposits);
 
         const allDeposits = updatedUserDeposits.flatMap(ud => ud.deposits);
         localStorage.setItem('next-trade-deposits', JSON.stringify(allDeposits));
     };
 
     const handleDeleteDeposit = (depositId: number) => {
-        const updatedUserDeposits = userDeposits.map(ud => ({
+        const updatedUserDeposits = allUserDeposits.map(ud => ({
             ...ud,
             deposits: ud.deposits.filter(d => d.id !== depositId)
         })).filter(ud => ud.deposits.length > 0);
 
-        setUserDeposits(updatedUserDeposits);
+        setAllUserDeposits(updatedUserDeposits);
 
         const allDeposits = updatedUserDeposits.flatMap(ud => ud.deposits);
         localStorage.setItem('next-trade-deposits', JSON.stringify(allDeposits));
@@ -111,114 +125,49 @@ export default function UserDepositPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-2xl font-semibold">User Deposit</h1>
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                <h1 className="text-2xl font-semibold">User Deposit</h1>
+                <div className="relative w-full max-w-sm">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                        placeholder="Search by name, email, or ID..." 
+                        className="h-12 rounded-full bg-background pl-10"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                </div>
+            </div>
             
-            {userDeposits.length === 0 && (
+            {filteredUserDeposits.length === 0 ? (
                 <Card>
                     <CardContent className="p-6 text-center text-muted-foreground">
-                        No deposit requests found.
+                        {searchQuery ? `No deposit requests found for "${searchQuery}".` : "No deposit requests found."}
                     </CardContent>
                 </Card>
-            )}
-
-            <div className="space-y-6">
-                {userDeposits.map(({ user, deposits }) => (
-                    <Card key={user.id} className="shadow-md overflow-hidden">
-                        <CardHeader className="bg-muted/50 p-6">
-                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 text-sm">
-                                <div><span className="font-semibold text-muted-foreground">user : name:</span><br/> {user.name}</div>
-                                <div><span className="font-semibold text-muted-foreground">Email address:</span><br/> {user.email}</div>
-                                <div><span className="font-semibold text-muted-foreground">User ID:</span><br/> <span className="text-xs break-all">{user.id}</span></div>
-                                <div className="flex items-center">
-                                    <span className="font-semibold text-muted-foreground">password:&nbsp;</span>
-                                    <span>{visiblePasswords[user.id] ? (user.password || 'N/A') : '••••••••'}</span>
-                                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => togglePasswordVisibility(user.id)}>
-                                        {visiblePasswords[user.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                    </Button>
-                                </div>
-                                <div><span className="font-semibold text-muted-foreground">country:</span><br/> {user.country || 'N/A'}</div>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="p-0">
-                           {deposits.filter(d => d.type === 'Regular').length > 0 && deposits.filter(d => d.type === 'Regular').map((deposit, index, array) => (
-                                <div key={deposit.id}>
-                                    <div className="p-6">
-                                        {index === 0 && <h3 className="font-bold text-lg mb-4">Deposit</h3>}
-                                        <div className="space-y-4">
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
-                                                <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
-                                                <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
-                                                <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all text-xs">{deposit.address}</span></div>
-                                                <div>
-                                                    <span className="text-muted-foreground">Status:</span><br/>
-                                                    <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
-                                                </div>
-                                                <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
-                                            </div>
-                                             <div className="flex items-start gap-4 mt-4">
-                                                <p className="text-sm font-medium text-muted-foreground w-28 shrink-0">Browse Slip:</p>
-                                                <Dialog>
-                                                    <DialogTrigger asChild>
-                                                        <Image 
-                                                            src={deposit.slip || "https://placehold.co/150x80.png"} 
-                                                            alt="Deposit slip" 
-                                                            width={150} 
-                                                            height={80} 
-                                                            className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity object-cover" 
-                                                            data-ai-hint="receipt document"
-                                                        />
-                                                    </DialogTrigger>
-                                                    <DialogContent className="max-w-3xl">
-                                                        <Image 
-                                                            src={deposit.slip || "https://placehold.co/600x400.png"}
-                                                            alt="Deposit slip" 
-                                                            width={800} 
-                                                            height={600} 
-                                                            className="rounded-lg object-contain w-full h-full" 
-                                                        />
-                                                    </DialogContent>
-                                                </Dialog>
-                                            </div>
-                                            <div className="flex justify-end items-center gap-2">
-                                                {deposit.status === 'Pending' && (
-                                                    <>
-                                                        <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
-                                                        <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
-                                                    </>
-                                                )}
-                                                <AlertDialog>
-                                                    <AlertDialogTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
-                                                            <Trash2 className="h-4 w-4" />
-                                                        </Button>
-                                                    </AlertDialogTrigger>
-                                                    <AlertDialogContent>
-                                                        <AlertDialogHeader>
-                                                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                                            <AlertDialogDescription>
-                                                                This action cannot be undone. This will permanently delete this deposit request.
-                                                            </AlertDialogDescription>
-                                                        </AlertDialogHeader>
-                                                        <AlertDialogFooter>
-                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                            <AlertDialogAction onClick={() => handleDeleteDeposit(deposit.id)}>Delete</AlertDialogAction>
-                                                        </AlertDialogFooter>
-                                                    </AlertDialogContent>
-                                                </AlertDialog>
-                                            </div>
-                                        </div>
+            ) : (
+                <div className="space-y-6">
+                    {filteredUserDeposits.map(({ user, deposits }) => (
+                        <Card key={user.id} className="shadow-md overflow-hidden">
+                            <CardHeader className="bg-muted/50 p-6">
+                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2 text-sm">
+                                    <div><span className="font-semibold text-muted-foreground">user : name:</span><br/> {user.name}</div>
+                                    <div><span className="font-semibold text-muted-foreground">Email address:</span><br/> {user.email}</div>
+                                    <div><span className="font-semibold text-muted-foreground">User ID:</span><br/> <span className="text-xs break-all">{user.id}</span></div>
+                                    <div className="flex items-center">
+                                        <span className="font-semibold text-muted-foreground">password:&nbsp;</span>
+                                        <span>{visiblePasswords[user.id] ? (user.password || 'N/A') : '••••••••'}</span>
+                                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => togglePasswordVisibility(user.id)}>
+                                            {visiblePasswords[user.id] ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                        </Button>
                                     </div>
-                                    {index < array.length - 1 && <Separator />}
+                                    <div><span className="font-semibold text-muted-foreground">country:</span><br/> {user.country || 'N/A'}</div>
                                 </div>
-                            ))}
-
-                           {deposits.some(d => d.type === 'Premium') && (
-                                <>
-                                <Separator />
-                                {deposits.filter(d => d.type === 'Premium').map((deposit, index, array) => (
+                            </CardHeader>
+                            <CardContent className="p-0">
+                               {deposits.filter(d => d.type === 'Regular').length > 0 && deposits.filter(d => d.type === 'Regular').map((deposit, index, array) => (
                                     <div key={deposit.id}>
                                         <div className="p-6">
-                                            {index === 0 && <h3 className="font-bold text-lg mb-4">Premium Deposit</h3>}
+                                            {index === 0 && <h3 className="font-bold text-lg mb-4">Deposit</h3>}
                                             <div className="space-y-4">
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
                                                     <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
@@ -230,7 +179,7 @@ export default function UserDepositPage() {
                                                     </div>
                                                     <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
                                                 </div>
-                                                <div className="flex items-start gap-4 mt-4">
+                                                 <div className="flex items-start gap-4 mt-4">
                                                     <p className="text-sm font-medium text-muted-foreground w-28 shrink-0">Browse Slip:</p>
                                                     <Dialog>
                                                         <DialogTrigger asChild>
@@ -286,12 +235,88 @@ export default function UserDepositPage() {
                                         {index < array.length - 1 && <Separator />}
                                     </div>
                                 ))}
-                                </>
-                            )}
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
+
+                               {deposits.some(d => d.type === 'Premium') && (
+                                    <>
+                                    <Separator />
+                                    {deposits.filter(d => d.type === 'Premium').map((deposit, index, array) => (
+                                        <div key={deposit.id}>
+                                            <div className="p-6">
+                                                {index === 0 && <h3 className="font-bold text-lg mb-4">Premium Deposit</h3>}
+                                                <div className="space-y-4">
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                                        <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
+                                                        <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
+                                                        <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all text-xs">{deposit.address}</span></div>
+                                                        <div>
+                                                            <span className="text-muted-foreground">Status:</span><br/>
+                                                            <Badge variant={getStatusVariant(deposit.status)}>{deposit.status}</Badge>
+                                                        </div>
+                                                        <div><span className="text-muted-foreground">Request Date:</span><br/>{deposit.requestDate}</div>
+                                                    </div>
+                                                    <div className="flex items-start gap-4 mt-4">
+                                                        <p className="text-sm font-medium text-muted-foreground w-28 shrink-0">Browse Slip:</p>
+                                                        <Dialog>
+                                                            <DialogTrigger asChild>
+                                                                <Image 
+                                                                    src={deposit.slip || "https://placehold.co/150x80.png"} 
+                                                                    alt="Deposit slip" 
+                                                                    width={150} 
+                                                                    height={80} 
+                                                                    className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity object-cover" 
+                                                                    data-ai-hint="receipt document"
+                                                                />
+                                                            </DialogTrigger>
+                                                            <DialogContent className="max-w-3xl">
+                                                                <Image 
+                                                                    src={deposit.slip || "https://placehold.co/600x400.png"}
+                                                                    alt="Deposit slip" 
+                                                                    width={800} 
+                                                                    height={600} 
+                                                                    className="rounded-lg object-contain w-full h-full" 
+                                                                />
+                                                            </DialogContent>
+                                                        </Dialog>
+                                                    </div>
+                                                    <div className="flex justify-end items-center gap-2">
+                                                        {deposit.status === 'Pending' && (
+                                                            <>
+                                                                <Button size="sm" variant="outline" onClick={() => handleStatusChange(deposit.id, 'Rejected')}>Reject</Button>
+                                                                <Button size="sm" onClick={() => handleStatusChange(deposit.id, 'Completed')}>Approve</Button>
+                                                            </>
+                                                        )}
+                                                        <AlertDialog>
+                                                            <AlertDialogTrigger asChild>
+                                                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </Button>
+                                                            </AlertDialogTrigger>
+                                                            <AlertDialogContent>
+                                                                <AlertDialogHeader>
+                                                                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                                    <AlertDialogDescription>
+                                                                        This action cannot be undone. This will permanently delete this deposit request.
+                                                                    </AlertDialogDescription>
+                                                                </AlertDialogHeader>
+                                                                <AlertDialogFooter>
+                                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                    <AlertDialogAction onClick={() => handleDeleteDeposit(deposit.id)}>Delete</AlertDialogAction>
+                                                                </AlertDialogFooter>
+                                                            </AlertDialogContent>
+                                                        </AlertDialog>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {index < array.length - 1 && <Separator />}
+                                        </div>
+                                    ))}
+                                    </>
+                                )}
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
