@@ -45,7 +45,7 @@ export default function LoginPage() {
     <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
        <Image
         src="https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png"
-        alt="Logistics background with train, truck, and cargo ship"
+        alt="Logistics background with container ship, train, and truck"
         fill
         className="object-cover -z-20"
         data-ai-hint="logistics transportation"
