@@ -218,7 +218,7 @@ export default function TransferPage() {
                      const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
                      const userIndex = allUsers.findIndex((u: UserData) => u.id === currentUser.id);
                      if (userIndex !== -1) {
-                         allUsers[userIndex] = updatedUser;
+                         allUsers[userIndex][walletKey] = updatedUser[walletKey];
                          localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
                      }
                  }
