@@ -20,7 +20,7 @@ const DepositInfo = ({ network, address }: { network: string; address: string; }
                 <div className="w-2 h-4 bg-green-500 rounded-sm" />
                 Scan QR Code({network})
             </h2>
-            <Image src="https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png" alt={`${network} QR Code`} width={256} height={256} className="rounded-2xl" data-ai-hint="qr code" />
+            <Image src="https://storage.googleapis.com/studioprompt-hosting-apps-pub/image_0.png" alt={`${network} QR Code`} width={256} height={256} className="rounded-2xl" data-ai-hint="qr code" />
             <div className="w-full max-w-sm p-3 rounded-lg bg-muted/50">
                 <p className="font-mono text-sm break-all">{address}</p>
             </div>
