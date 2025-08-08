@@ -203,9 +203,9 @@ export default function TransferPage() {
             };
             const walletKey = walletKeyMap[newRequest.wallet];
             if (walletKey) {
-                 const currentBalanceStr = (currentUser[walletKey] || '$0.00').replace('$', '');
-                 const currentBalance = parseFloat(currentBalanceStr.replace(/,/g, ''));
-                 const transferAmount = parseFloat(newRequest.amount.replace('$', ''));
+                 const currentBalanceStr = (currentUser[walletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';
+                 const currentBalance = parseFloat(currentBalanceStr);
+                 const transferAmount = parseFloat(newRequest.amount.replace('$', '').replace(/,/g, ''));
 
                  if (!isNaN(currentBalance) && !isNaN(transferAmount)) {
                      const newBalance = currentBalance - transferAmount;
