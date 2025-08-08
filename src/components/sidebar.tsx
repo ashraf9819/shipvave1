@@ -7,7 +7,7 @@ import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, Ch
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState } from "react";
-import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
+import { SheetClose } from "./ui/sheet";
 import { Logo } from "./logo";
 
 const navItems = [
