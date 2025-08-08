@@ -12,10 +12,26 @@ import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
 import { User, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
+
+const IMAGE_STORAGE_KEY = 'next-trade-uploaded-images';
+const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png";
+
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [backgroundImage, setBackgroundImage] = useState(FALLBACK_IMAGE_URL);
+
+  useEffect(() => {
+    const storedImages = localStorage.getItem(IMAGE_STORAGE_KEY);
+    if (storedImages) {
+      const images = JSON.parse(storedImages);
+      if (images.length > 0 && images[0].url) {
+        setBackgroundImage(images[0].url);
+      }
+    }
+  }, []);
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,7 +60,7 @@ export default function LoginPage() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
        <Image
-        src="https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png"
+        src={backgroundImage}
         alt="Logistics background with container ship, train, and truck"
         fill
         className="object-cover -z-20"
