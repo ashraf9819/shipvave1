@@ -90,16 +90,23 @@ export default function SignupPage() {
       mobile: contact,
       country: countries.find(c => c.value === countryValue)?.label || countryValue,
       password: password,
-      investAmount: "$0.00",
+      investWallet: "$0.00",
+      investWalletPremium: "$0.00",
       referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
       totalReferrals: 0,
-      referralEarnings: "$0"
+      referralEarnings: "$0",
+      referredBy: referralId || undefined,
     };
 
     if (referralId) {
         const referringUserIndex = users.findIndex((user: any) => user.referralId === referralId);
-        if (referringUserIndex !== -1) {
-            users[referringUserIndex].totalReferrals = (users[referringUserIndex].totalReferrals || 0) + 1;
+        if (referringUserIndex === -1) {
+            toast({
+                variant: "destructive",
+                title: "Invalid Referral ID",
+                description: "The provided referral ID does not exist.",
+            });
+            return;
         }
     }
 
