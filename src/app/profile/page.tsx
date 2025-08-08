@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, Copy, Users } from "lucide-react";
+import { LogOut, Copy, Users, Eye } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 interface UserProfile {
@@ -118,9 +119,14 @@ export default function ProfilePage() {
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <div className="rounded-lg bg-muted/50 p-4 text-center">
+                            <div className="rounded-lg bg-muted/50 p-4 text-center space-y-2">
                                 <p className="text-2xl font-bold">{user.totalReferrals || 0}</p>
                                 <p className="text-sm text-muted-foreground">Total Referrals</p>
+                                <Button asChild variant="link" size="sm">
+                                    <Link href="/referrals">
+                                        <Eye className="mr-2 h-4 w-4" /> View
+                                    </Link>
+                                </Button>
                             </div>
                             <div className="rounded-lg bg-muted/50 p-4 text-center">
                                 <p className="text-2xl font-bold">{user.referralEarnings || "$0.00"}</p>

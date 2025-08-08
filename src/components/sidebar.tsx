@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X, ArrowRightLeft, Rocket } from "lucide-react";
+import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X, ArrowRightLeft, Rocket, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
@@ -18,6 +18,7 @@ const navItems = [
   { href: "/transfer", icon: ArrowRightLeft, label: "Transfer" },
   { href: "/premium-deposit", icon: Lock, label: "Premium Deposit" },
   { href: "/wallet", icon: Wallet, label: "Wallet Address" },
+  { href: "/referrals", icon: Users, label: "My Referrals" },
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
 
