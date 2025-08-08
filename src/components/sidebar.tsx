@@ -3,11 +3,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, X, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign } from "lucide-react";
+import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
+import { Logo } from "./logo";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -28,9 +29,9 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
       title={isCollapsed ? item.label : undefined}
       className={cn(
         "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
-        isActive 
-          ? "bg-primary text-primary-foreground font-semibold shadow-md" 
-          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground",
+        isActive
+          ? "bg-primary text-primary-foreground font-semibold shadow-md"
+          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
         isMobile ? "text-lg" : "text-base",
         isCollapsed && "justify-center"
       )}
@@ -42,11 +43,8 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
 }
 
 const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
-    <div className={cn("flex items-center gap-2 px-4 h-16", isCollapsed && "justify-center")}>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-8 w-8 text-primary">
-            <path d="M12 2L1 9l4 2.18v6.32l7 4.5 7-4.5v-6.32L23 9l-11-7zm-7.01 9.32L12 15.69l7.01-4.37-4.01-2.18-3 1.8-3-1.8-4.01 2.18z"/>
-        </svg>
-        <h1 className={cn("text-xl font-bold text-foreground whitespace-nowrap", isCollapsed && "hidden")}>NexTrade</h1>
+    <div className={cn("flex items-center gap-2 px-4 h-16 border-b", isCollapsed ? "justify-center" : "justify-start")}>
+        <Logo className={cn("text-primary", isCollapsed && "[&>h1]:hidden")}/>
     </div>
 );
 
@@ -55,14 +53,14 @@ const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse
   const router = useRouter();
 
   return (
-    <div className="flex flex-col h-full bg-muted/40">
+    <div className="flex flex-col h-full bg-background">
       <NavHeader isCollapsed={isCollapsed && !isMobile} />
-      <nav className="flex flex-col gap-2 p-2">
+      <nav className="flex-grow flex flex-col gap-2 p-2">
           {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed && !isMobile} />)}
       </nav>
-      <div className="mt-auto p-2">
+      <div className="p-2 border-t">
          {!isMobile && (
-          <Button variant="ghost" size="icon" className="w-full justify-center text-muted-foreground hover:text-foreground mb-2" onClick={toggleCollapse} title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
+          <Button variant="ghost" className="w-full justify-center text-muted-foreground hover:text-foreground mb-2" onClick={toggleCollapse} title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
               {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
           </Button>
         )}
@@ -88,7 +86,7 @@ export function Sidebar() {
           <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} />
       </div>
 
-      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm border-b">
+      <header className="md:hidden sticky top-0 z-40 flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm border-b h-16">
          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon">
@@ -96,15 +94,12 @@ export function Sidebar() {
               <span className="sr-only">Open Menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-3/4 p-0 bg-transparent border-none">
+          <SheetContent side="left" className="w-64 p-0 bg-transparent border-none">
             <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
           </SheetContent>
         </Sheet>
-        <div className="flex items-center gap-2 pr-2">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6 text-primary">
-                <path d="M12 2L1 9l4 2.18v6.32l7 4.5 7-4.5v-6.32L23 9l-11-7zm-7.01 9.32L12 15.69l7.01-4.37-4.01-2.18-3 1.8-3-1.8-4.01 2.18z"/>
-            </svg>
-            <h1 className="text-xl font-bold text-foreground">NexTrade</h1>
+        <div className="pr-2">
+            <Logo className="text-primary" />
         </div>
       </header>
     </>
