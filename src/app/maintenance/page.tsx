@@ -1,7 +1,24 @@
 
+"use client";
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Wrench, Annoyed } from 'lucide-react';
 
 export default function MaintenancePage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const isMaintenanceMode = localStorage.getItem('next-trade-maintenance-mode') === 'true';
+      if (!isMaintenanceMode) {
+        router.replace('/dashboard');
+      }
+    }, 2000); // Check every 2 seconds
+
+    return () => clearInterval(interval);
+  }, [router]);
+
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gray-900 text-white p-4 text-center">
       <div className="absolute inset-0 z-0 opacity-10">
