@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign } from "lucide-react";
+import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState } from "react";
@@ -42,9 +42,18 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
   );
 }
 
-const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
+const NavHeader = ({ isCollapsed, isMobile=false }: { isCollapsed: boolean, isMobile?: boolean }) => (
     <div className={cn("flex items-center gap-2 px-4 h-16 border-b", isCollapsed ? "justify-center" : "justify-start")}>
-        <Logo className={cn("text-primary", isCollapsed && "[&>h1]:hidden")}/>
+        <Logo className={cn("text-primary", isCollapsed && !isMobile && "[&>h1]:hidden")}/>
+    </div>
+);
+
+const MobileNavHeader = ({ onClick }: { onClick: () => void }) => (
+    <div className="flex items-center justify-between gap-2 px-4 h-16 border-b">
+        <Logo className="text-primary" />
+        <Button variant="ghost" size="icon" onClick={onClick}>
+          <Menu className="h-6 w-6" />
+        </Button>
     </div>
 );
 
@@ -54,8 +63,11 @@ const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <NavHeader isCollapsed={isCollapsed && !isMobile} />
-      <nav className="flex-grow flex flex-col gap-2 p-2">
+      {isMobile ? 
+        <MobileNavHeader onClick={onLinkClick ? onLinkClick : () => {}} /> 
+        : <NavHeader isCollapsed={isCollapsed && !isMobile} />
+      }
+      <nav className="flex-grow flex flex-col gap-2 p-4">
           {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed && !isMobile} />)}
       </nav>
       <div className="p-2 border-t">
@@ -64,7 +76,10 @@ const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse
               {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
           </Button>
         )}
-        <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && !isMobile && "justify-center")} onClick={() => router.push('/login')} title="Log Out">
+        <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && !isMobile && "justify-center")} onClick={() => {
+            localStorage.removeItem('next-trade-logged-in-user');
+            router.push('/login');
+          }} title="Log Out">
             <LogOut className="h-5 w-5" />
             <span className={cn(isMobile ? "text-lg" : "text-base", isCollapsed && !isMobile && "hidden")}>Log Out</span>
         </Button>
@@ -94,7 +109,7 @@ export function Sidebar() {
               <span className="sr-only">Open Menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0 bg-background">
+          <SheetContent side="left" className="w-72 p-0 bg-background" closeIcon={false}>
             <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
           </SheetContent>
         </Sheet>
