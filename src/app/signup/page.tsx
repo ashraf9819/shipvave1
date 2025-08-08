@@ -84,7 +84,7 @@ export default function SignupPage() {
     }
     
     const newUser = {
-      id: `USR-${new Date().getTime()}`,
+      id: `SIP${new Date().getTime()}`,
       name: fullname,
       email: email,
       mobile: contact,
