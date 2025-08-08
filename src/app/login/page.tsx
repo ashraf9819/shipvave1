@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,7 +42,15 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-gradient-to-br from-gray-900 via-gray-800 to-black">
+    <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
+       <Image
+        src="https://placehold.co/1920x1080.png"
+        alt="Container ship background"
+        fill
+        className="object-cover -z-20"
+        data-ai-hint="container ship"
+      />
+      <div className="absolute inset-0 bg-black/60 -z-10" />
       <div className="w-full max-w-sm">
         <Logo className="justify-center mb-8 text-white" />
         <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700 text-white">
