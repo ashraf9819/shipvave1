@@ -3,13 +3,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X, ArrowLeft } from "lucide-react";
+import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import { Logo } from "./logo";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -31,8 +30,8 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
       className={cn(
         "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
         isActive
-          ? (isMobile ? "bg-black/10 text-accent-foreground font-semibold" : "bg-primary text-primary-foreground font-semibold shadow-md")
-          : (isMobile ? "text-accent-foreground/80 hover:bg-black/5 hover:text-accent-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"),
+          ? (isMobile ? "bg-primary/10 text-primary" : "bg-primary text-primary-foreground font-semibold shadow-md")
+          : (isMobile ? "text-muted-foreground hover:bg-muted/50" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"),
         isMobile ? "text-lg" : "text-base",
         isCollapsed && "justify-center"
       )}
@@ -43,43 +42,11 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
   );
 }
 
-const NavHeader = ({ isCollapsed, isMobile=false }: { isCollapsed: boolean, isMobile?: boolean }) => (
+const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
     <div className={cn("flex items-center gap-2 px-4 h-16 border-b", isCollapsed ? "justify-center" : "justify-start")}>
-        <Logo className={cn("text-primary", isCollapsed && !isMobile && "[&>h1]:hidden")}/>
+        <Logo className={cn("text-primary", isCollapsed && "[&>h1]:hidden")}/>
     </div>
 );
-
-interface UserProfile {
-    name?: string;
-    email?: string;
-}
-
-const UserProfileCard = () => {
-    const [user, setUser] = useState<UserProfile>({});
-
-    useEffect(() => {
-        const storedUser = localStorage.getItem('next-trade-logged-in-user');
-        if (storedUser) {
-            setUser(JSON.parse(storedUser));
-        }
-    }, []);
-
-    return (
-        <div className="p-4">
-            <div className="rounded-lg bg-accent-foreground/10 p-4 space-y-2">
-                <Avatar className="h-12 w-12">
-                    <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
-                    <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
-                </Avatar>
-                <div>
-                    <p className="text-sm text-accent-foreground/80">Hi, Mohammad</p>
-                    <h3 className="font-bold text-accent-foreground">{user.name || "User"}</h3>
-                    <p className="text-xs text-accent-foreground/60">{user.email || "user@example.com"}</p>
-                </div>
-            </div>
-        </div>
-    );
-}
 
 
 export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: () => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
@@ -87,18 +54,20 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
 
   if (isMobile) {
     return (
-        <div className="flex flex-col h-full bg-accent text-accent-foreground">
-            <header className="flex items-center justify-end p-4">
-                <Button variant="ghost" size="icon" onClick={onLinkClick}>
-                    <ArrowLeft className="h-6 w-6" />
-                </Button>
+        <div className="flex flex-col h-full">
+            <header className="flex items-center justify-between p-4 border-b">
+                <Logo />
+                 <SheetClose asChild>
+                    <Button variant="ghost" size="icon">
+                        <X className="h-6 w-6" />
+                    </Button>
+                </SheetClose>
             </header>
-            <UserProfileCard />
             <nav className="flex-grow flex flex-col gap-2 p-4">
                 {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />)}
             </nav>
-            <div className="p-4 border-t border-accent-foreground/20">
-                <Button variant="ghost" className={cn("w-full justify-start gap-3 text-accent-foreground/80 hover:bg-black/5 hover:text-accent-foreground", isMobile && "text-lg")} onClick={() => {
+            <div className="p-4 border-t">
+                <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={() => {
                     localStorage.removeItem('next-trade-logged-in-user');
                     router.push('/login');
                 }}>

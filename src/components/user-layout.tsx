@@ -16,9 +16,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-muted/30">
-      <div className="hidden md:flex">
-        <Sidebar />
-      </div>
+      <Sidebar />
        <main className="flex-1 flex flex-col">
          <header className="md:hidden sticky top-0 z-40 flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm border-b h-16">
              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
@@ -28,7 +26,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
                     <span className="sr-only">Open Menu</span>
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-72 p-0 bg-background" closeIcon={false}>
+                <SheetContent side="left" className="w-72 p-0 bg-background">
                     <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
                 </SheetContent>
             </Sheet>
