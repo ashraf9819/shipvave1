@@ -29,6 +29,7 @@ interface UserData {
     monthlyIncome?: string;
     oneYearIncome?: string;
     investWalletPremium?: string;
+    [key: string]: any; 
 }
 
 const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular' | 'Premium', currentUser: UserData | null, onTransferSuccess: (newRequest: TransferRequest) => void }) => {
@@ -191,6 +192,37 @@ export default function TransferPage() {
             setRegularHistory(prev => [newRequest, ...prev]);
         } else {
             setPremiumHistory(prev => [newRequest, ...prev]);
+        }
+
+        // Update user's balance
+        if (currentUser) {
+            const walletKeyMap: { [key: string]: string } = {
+                'Monthly Income': 'monthlyIncome',
+                'One Year Income': 'oneYearIncome',
+                'Invest Wallet Premium': 'investWalletPremium',
+            };
+            const walletKey = walletKeyMap[newRequest.wallet];
+            if (walletKey) {
+                 const currentBalanceStr = (currentUser[walletKey] || '$0.00').replace('$', '');
+                 const currentBalance = parseFloat(currentBalanceStr.replace(/,/g, ''));
+                 const transferAmount = parseFloat(newRequest.amount.replace('$', ''));
+
+                 if (!isNaN(currentBalance) && !isNaN(transferAmount)) {
+                     const newBalance = currentBalance - transferAmount;
+                     const updatedUser = { ...currentUser, [walletKey]: `$${newBalance.toFixed(2)}` };
+                     
+                     setCurrentUser(updatedUser);
+                     localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
+                     
+                     // Also update the main users list
+                     const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+                     const userIndex = allUsers.findIndex((u: UserData) => u.id === currentUser.id);
+                     if (userIndex !== -1) {
+                         allUsers[userIndex] = updatedUser;
+                         localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+                     }
+                 }
+            }
         }
     }
 
