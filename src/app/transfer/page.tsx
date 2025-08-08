@@ -28,6 +28,7 @@ interface UserData {
     id?: string;
     monthlyIncome?: string;
     oneYearIncome?: string;
+    investWallet?: string;
     investWalletPremium?: string;
     [key: string]: any; 
 }
@@ -172,6 +173,7 @@ export default function TransferPage() {
     const [currentUser, setCurrentUser] = useState<UserData | null>(null);
     const [regularHistory, setRegularHistory] = useState<TransferRequest[]>([]);
     const [premiumHistory, setPremiumHistory] = useState<TransferRequest[]>([]);
+    const { toast } = useToast();
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
@@ -194,7 +196,7 @@ export default function TransferPage() {
             setPremiumHistory(prev => [newRequest, ...prev]);
         }
 
-        // Update user's balance
+        // Update sender's balance
         if (currentUser) {
             const walletKeyMap: { [key: string]: string } = {
                 'Monthly Income': 'monthlyIncome',
@@ -214,7 +216,6 @@ export default function TransferPage() {
                      setCurrentUser(updatedUser);
                      localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
                      
-                     // Also update the main users list
                      const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
                      const userIndex = allUsers.findIndex((u: UserData) => u.id === currentUser.id);
                      if (userIndex !== -1) {
@@ -222,6 +223,41 @@ export default function TransferPage() {
                          localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
                      }
                  }
+            }
+        }
+        
+        // Update recipient's balance
+        const allUsers: UserData[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+        const recipientIndex = allUsers.findIndex(u => u.id === newRequest.toUserId);
+
+        if (recipientIndex === -1) {
+            toast({
+                variant: 'destructive',
+                title: 'Recipient Not Found',
+                description: `User with ID ${newRequest.toUserId} does not exist.`
+            });
+            return;
+        }
+        
+        const transferAmount = parseFloat(newRequest.amount.replace('$', '').replace(/,/g, ''));
+        const recipient = allUsers[recipientIndex];
+
+        const recipientWalletKey = newRequest.type === 'Premium' ? 'investWalletPremium' : 'investWallet';
+
+        const currentRecipientBalanceStr = (recipient[recipientWalletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';
+        const currentRecipientBalance = parseFloat(currentRecipientBalanceStr);
+
+        if (!isNaN(transferAmount) && !isNaN(currentRecipientBalance)) {
+            const newRecipientBalance = currentRecipientBalance + transferAmount;
+            allUsers[recipientIndex][recipientWalletKey] = `$${newRecipientBalance.toFixed(2)}`;
+
+            localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+
+            // If the recipient is the currently logged-in user, update their local state too
+            if (currentUser && currentUser.id === newRequest.toUserId) {
+                const updatedCurrentUser = { ...currentUser, [recipientWalletKey]: `$${newRecipientBalance.toFixed(2)}`};
+                setCurrentUser(updatedCurrentUser);
+                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedCurrentUser));
             }
         }
     }
@@ -292,3 +328,5 @@ export default function TransferPage() {
         </UserLayout>
     );
 }
+
+    
