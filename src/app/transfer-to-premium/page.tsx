@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -10,7 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { Rocket, User, Wallet, DollarSign } from "lucide-react";
+import { ArrowRightLeft, User, Wallet, DollarSign, Rocket } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface TransferRequest {
     id: number;
@@ -20,33 +20,21 @@ interface TransferRequest {
     wallet: string;
     status: 'Completed' | 'Failed';
     requestDate: string;
+    type: 'Regular' | 'Premium';
 }
 
 interface UserData {
     id?: string;
+    monthlyIncome?: string;
+    oneYearIncome?: string;
     investWalletPremium?: string;
 }
 
-export default function TransferToPremiumPage() {
+const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular' | 'Premium', currentUser: UserData | null, onTransferSuccess: (newRequest: TransferRequest) => void }) => {
     const { toast } = useToast();
     const [amount, setAmount] = useState("");
     const [wallet, setWallet] = useState("");
     const [recipientId, setRecipientId] = useState("");
-    const [currentUser, setCurrentUser] = useState<UserData | null>(null);
-    const [transferHistory, setTransferHistory] = useState<TransferRequest[]>([]);
-
-    useEffect(() => {
-        const storedUser = localStorage.getItem('next-trade-logged-in-user');
-        if (storedUser) {
-            setCurrentUser(JSON.parse(storedUser));
-        }
-
-        const allTransfers: TransferRequest[] = JSON.parse(localStorage.getItem('next-trade-premium-transfers') || '[]');
-        if (storedUser) {
-            const userId = JSON.parse(storedUser).id;
-            setTransferHistory(allTransfers.filter(t => t.fromUserId === userId));
-        }
-    }, []);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -58,8 +46,9 @@ export default function TransferToPremiumPage() {
             });
             return;
         }
-
-        const allTransfers: TransferRequest[] = JSON.parse(localStorage.getItem('next-trade-premium-transfers') || '[]');
+        
+        const storageKey = type === 'Regular' ? 'next-trade-transfers' : 'next-trade-premium-transfers';
+        const allTransfers: TransferRequest[] = JSON.parse(localStorage.getItem(storageKey) || '[]');
         
         const newRequest: TransferRequest = {
             id: allTransfers.length > 0 ? Math.max(...allTransfers.map(req => req.id)) + 1 : 1,
@@ -69,11 +58,13 @@ export default function TransferToPremiumPage() {
             wallet: wallet,
             status: 'Completed', // Simplified for now
             requestDate: new Date().toLocaleDateString('en-CA'),
+            type: type
         };
 
         const updatedTransfers = [...allTransfers, newRequest];
-        localStorage.setItem('next-trade-premium-transfers', JSON.stringify(updatedTransfers));
-        setTransferHistory(prev => [newRequest, ...prev]);
+        localStorage.setItem(storageKey, JSON.stringify(updatedTransfers));
+        
+        onTransferSuccess(newRequest);
 
         toast({
             title: "Transfer Successful",
@@ -85,103 +76,183 @@ export default function TransferToPremiumPage() {
         setWallet("");
         setRecipientId("");
     };
+    
+    return (
+        <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                    <Label htmlFor={`wallet-${type}`} className="flex items-center gap-2"><Wallet size={16}/>Select Wallet</Label>
+                    <Select onValueChange={setWallet} value={wallet} required>
+                        <SelectTrigger id={`wallet-${type}`} className="h-12 rounded-lg">
+                            <SelectValue placeholder="Select wallet to transfer from" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {type === 'Regular' ? (
+                                <>
+                                    <SelectItem value="Monthly Income">Monthly Income ({currentUser?.monthlyIncome || '$0.00'})</SelectItem>
+                                    <SelectItem value="One Year Income">One Year Income ({currentUser?.oneYearIncome || '$0.00'})</SelectItem>
+                                </>
+                            ) : (
+                                <SelectItem value="Invest Wallet Premium">Invest Wallet Premium ({currentUser?.investWalletPremium || '$0.00'})</SelectItem>
+                            )}
+                        </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor={`recipientId-${type}`} className="flex items-center gap-2"><User size={16}/>Recipient User ID</Label>
+                    <Input
+                        id={`recipientId-${type}`}
+                        placeholder="Enter recipient's User ID"
+                        className="h-12 rounded-lg"
+                        value={recipientId}
+                        onChange={(e) => setRecipientId(e.target.value)}
+                        required
+                    />
+                </div>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor={`amount-${type}`} className="flex items-center gap-2"><DollarSign size={16}/>Amount to Transfer</Label>
+                <Input
+                    id={`amount-${type}`}
+                    type="number"
+                    placeholder="Enter amount"
+                    className="h-12 rounded-lg"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    min="1"
+                    required
+                />
+            </div>
+            <Button type="submit" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                Submit {type} Transfer
+            </Button>
+        </form>
+    )
+}
+
+const HistoryTable = ({ history }: { history: TransferRequest[] }) => (
+    <div className="overflow-x-auto">
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Amount</TableHead>
+                    <TableHead>Recipient ID</TableHead>
+                    <TableHead>From Wallet</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Date</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {history.length > 0 ? history.map((item) => (
+                    <TableRow key={item.id}>
+                        <TableCell>{item.amount}</TableCell>
+                        <TableCell className="font-mono text-xs">{item.toUserId}</TableCell>
+                        <TableCell>{item.wallet}</TableCell>
+                        <TableCell>
+                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                {item.status}
+                            </span>
+                        </TableCell>
+                        <TableCell>{item.requestDate}</TableCell>
+                    </TableRow>
+                )) : (
+                    <TableRow>
+                        <TableCell colSpan={5} className="text-center text-muted-foreground">No transfer history found.</TableCell>
+                    </TableRow>
+                )}
+            </TableBody>
+        </Table>
+    </div>
+);
+
+
+export default function TransferPage() {
+    const [currentUser, setCurrentUser] = useState<UserData | null>(null);
+    const [regularHistory, setRegularHistory] = useState<TransferRequest[]>([]);
+    const [premiumHistory, setPremiumHistory] = useState<TransferRequest[]>([]);
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('next-trade-logged-in-user');
+        if (storedUser) {
+            const userData = JSON.parse(storedUser);
+            setCurrentUser(userData);
+
+            const allRegularTransfers: TransferRequest[] = JSON.parse(localStorage.getItem('next-trade-transfers') || '[]');
+            setRegularHistory(allRegularTransfers.filter(t => t.fromUserId === userData.id));
+
+            const allPremiumTransfers: TransferRequest[] = JSON.parse(localStorage.getItem('next-trade-premium-transfers') || '[]');
+            setPremiumHistory(allPremiumTransfers.filter(t => t.fromUserId === userData.id));
+        }
+    }, []);
+    
+    const handleTransferSuccess = (newRequest: TransferRequest) => {
+        if(newRequest.type === 'Regular') {
+            setRegularHistory(prev => [newRequest, ...prev]);
+        } else {
+            setPremiumHistory(prev => [newRequest, ...prev]);
+        }
+    }
 
     return (
         <UserLayout>
             <div className="max-w-4xl mx-auto space-y-8">
                 <header>
                     <h1 className="text-3xl font-bold font-headline flex items-center gap-3">
-                        <Rocket className="text-primary" />
-                        Transfer to Premium
+                        <ArrowRightLeft className="text-primary" />
+                        Fund Transfer
                     </h1>
-                    <p className="text-muted-foreground mt-1">Transfer funds to another user's premium wallet.</p>
+                    <p className="text-muted-foreground mt-1">Transfer funds to another user's wallet.</p>
                 </header>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Premium Transfer Details</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <div className="grid md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
-                                    <Label htmlFor="wallet" className="flex items-center gap-2"><Wallet size={16}/>Select Wallet</Label>
-                                    <Select onValueChange={setWallet} value={wallet} required>
-                                        <SelectTrigger id="wallet" className="h-12 rounded-lg">
-                                            <SelectValue placeholder="Select wallet to transfer from" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="Invest Wallet Premium">Invest Wallet Premium ({currentUser?.investWalletPremium || '$0.00'})</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="recipientId" className="flex items-center gap-2"><User size={16}/>Recipient User ID</Label>
-                                    <Input
-                                        id="recipientId"
-                                        placeholder="Enter recipient's User ID"
-                                        className="h-12 rounded-lg"
-                                        value={recipientId}
-                                        onChange={(e) => setRecipientId(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="amount" className="flex items-center gap-2"><DollarSign size={16}/>Amount to Transfer</Label>
-                                <Input
-                                    id="amount"
-                                    type="number"
-                                    placeholder="Enter amount"
-                                    className="h-12 rounded-lg"
-                                    value={amount}
-                                    onChange={(e) => setAmount(e.target.value)}
-                                    min="1"
-                                    required
-                                />
-                            </div>
-                            <Button type="submit" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
-                                Submit Premium Transfer
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
+                <Tabs defaultValue="regular" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                        <TabsTrigger value="regular">
+                            <ArrowRightLeft className="mr-2 h-4 w-4" /> Fund Transfer
+                        </TabsTrigger>
+                        <TabsTrigger value="premium">
+                            <Rocket className="mr-2 h-4 w-4" /> Premium Transfer
+                        </TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="regular">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Transfer Details</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <TransferForm type="Regular" currentUser={currentUser} onTransferSuccess={handleTransferSuccess} />
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                    <TabsContent value="premium">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Premium Transfer Details</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <TransferForm type="Premium" currentUser={currentUser} onTransferSuccess={handleTransferSuccess} />
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+                </Tabs>
+
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Premium Transfer History</CardTitle>
+                        <CardTitle>Transfer History</CardTitle>
                     </CardHeader>
-                    <CardContent className="overflow-x-auto">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Amount</TableHead>
-                                    <TableHead>Recipient ID</TableHead>
-                                    <TableHead>From Wallet</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Date</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {transferHistory.length > 0 ? transferHistory.map((item) => (
-                                    <TableRow key={item.id}>
-                                        <TableCell>{item.amount}</TableCell>
-                                        <TableCell className="font-mono text-xs">{item.toUserId}</TableCell>
-                                        <TableCell>{item.wallet}</TableCell>
-                                        <TableCell>
-                                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${item.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                                                {item.status}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell>{item.requestDate}</TableCell>
-                                    </TableRow>
-                                )) : (
-                                    <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No premium transfer history found.</TableCell>
-                                    </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
+                    <CardContent>
+                        <Tabs defaultValue="regular-history" className="w-full">
+                             <TabsList className="grid w-full grid-cols-2 mb-4">
+                                <TabsTrigger value="regular-history">Regular History</TabsTrigger>
+                                <TabsTrigger value="premium-history">Premium History</TabsTrigger>
+                            </TabsList>
+                             <TabsContent value="regular-history">
+                                <HistoryTable history={regularHistory} />
+                            </TabsContent>
+                            <TabsContent value="premium-history">
+                                <HistoryTable history={premiumHistory} />
+                            </TabsContent>
+                        </Tabs>
                     </CardContent>
                 </Card>
             </div>

@@ -16,7 +16,6 @@ const navItems = [
   { href: "/withdrawal", icon: CircleDollarSign, label: "Withdrawal" },
   { href: "/transfer", icon: ArrowRightLeft, label: "Transfer" },
   { href: "/premium-deposit", icon: Lock, label: "Premium Deposit" },
-  { href: "/transfer-to-premium", icon: Rocket, label: "Transfer to Premium" },
   { href: "/wallet", icon: Wallet, label: "Wallet Address" },
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
