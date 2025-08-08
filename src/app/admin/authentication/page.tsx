@@ -27,14 +27,15 @@ interface AuthUser {
     password?: string;
     investWallet?: string;
     investAmount?: string;
+    investWalletPremium?: string;
 }
 
 const initialAuthUsers: AuthUser[] = [
-    { id: "1", name: "John Doe", email: "john.doe@example.com", mobile: "+1234567890", password: "password123", investAmount: "$5,000" },
-    { id: "2", name: "Jane Smith", email: "jane.smith@example.com", mobile: "+1987654321", password: "password456", investAmount: "$12,300" },
-    { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", mobile: "+44123456789", password: "password789", investAmount: "$8,750" },
-    { id: "4", name: "Alice Johnson", email: "alice.j@example.com", mobile: "+61987654321", password: "passwordabc", investAmount: "$25,000" },
-    { id: "5", name: "Raj Patel", email: "raj.patel@example.com", mobile: "+919876543210", password: "passworddef", investAmount: "$2,100" },
+    { id: "1", name: "John Doe", email: "john.doe@example.com", mobile: "+1234567890", password: "password123", investAmount: "$5,000", investWalletPremium: "$1,000" },
+    { id: "2", name: "Jane Smith", email: "jane.smith@example.com", mobile: "+1987654321", password: "password456", investAmount: "$12,300", investWalletPremium: "$2,500" },
+    { id: "3", name: "Sam Wilson", email: "sam.wilson@example.com", mobile: "+44123456789", password: "password789", investAmount: "$8,750", investWalletPremium: "$500" },
+    { id: "4", name: "Alice Johnson", email: "alice.j@example.com", mobile: "+61987654321", password: "passwordabc", investAmount: "$25,000", investWalletPremium: "$10,000" },
+    { id: "5", name: "Raj Patel", email: "raj.patel@example.com", mobile: "+919876543210", password: "passworddef", investAmount: "$2,100", investWalletPremium: "$0" },
 ];
 
 export default function UserAuthenticationPage() {
@@ -88,6 +89,7 @@ export default function UserAuthenticationPage() {
                             <TableHead>Email address:</TableHead>
                             <TableHead>mobile number</TableHead>
                             <TableHead>Invest wallet amount</TableHead>
+                            <TableHead>Invest Wallet Premium</TableHead>
                             <TableHead className="text-right">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -110,6 +112,7 @@ export default function UserAuthenticationPage() {
                                 <TableCell>{user.email}</TableCell>
                                 <TableCell>{user.mobile}</TableCell>
                                 <TableCell>{user.investAmount || user.investWallet || "$0.00"}</TableCell>
+                                <TableCell>{user.investWalletPremium || "$0.00"}</TableCell>
                                 <TableCell className="text-right">
                                      <AlertDialog>
                                         <AlertDialogTrigger asChild>
@@ -139,6 +142,7 @@ export default function UserAuthenticationPage() {
                          {authUsers.length < 10 && [...Array(10 - authUsers.length)].map((_, index) => (
                             <TableRow key={`empty-${index}`} className="h-[69px]">
                                 <TableCell>{authUsers.length + index + 1}</TableCell>
+                                <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
                                 <TableCell>&nbsp;</TableCell>
