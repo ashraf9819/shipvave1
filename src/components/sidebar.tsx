@@ -94,7 +94,7 @@ export function Sidebar() {
               <span className="sr-only">Open Menu</span>
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-64 p-0 bg-transparent border-none">
+          <SheetContent side="left" className="w-64 p-0">
             <NavContent isMobile onLinkClick={() => setIsSheetOpen(false)} isCollapsed={false} toggleCollapse={() => {}}/>
           </SheetContent>
         </Sheet>
