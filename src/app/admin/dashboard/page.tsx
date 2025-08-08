@@ -193,24 +193,36 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
 
 export default function AdminDashboardPage() {
   const [users, setUsers] = useState<User[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const storedUsers = localStorage.getItem('next-trade-users');
+    let usersData: User[] = [];
     if (storedUsers) {
-      setUsers(JSON.parse(storedUsers));
+      usersData = JSON.parse(storedUsers);
     } else {
-      const defaultUsers = initialUsers;
-      setUsers(defaultUsers);
-      localStorage.setItem('next-trade-users', JSON.stringify(defaultUsers));
+      usersData = initialUsers;
+      localStorage.setItem('next-trade-users', JSON.stringify(initialUsers));
     }
+    setUsers(usersData);
+    setFilteredUsers(usersData);
   }, []);
+
+  useEffect(() => {
+    const lowercasedQuery = searchQuery.toLowerCase();
+    const filtered = users.filter(user =>
+        user.name.toLowerCase().includes(lowercasedQuery) ||
+        user.id.toLowerCase().includes(lowercasedQuery)
+    );
+    setFilteredUsers(filtered);
+  }, [searchQuery, users]);
 
   const handleUpdateUser = (updatedUser: User) => {
     setUsers(currentUsers => {
         const updatedUsers = currentUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
         localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
         
-        // Also update the logged-in user's data if they are the one being edited
         const loggedInUserStr = localStorage.getItem('next-trade-logged-in-user');
         if (loggedInUserStr) {
             const loggedInUser = JSON.parse(loggedInUserStr);
@@ -229,14 +241,27 @@ export default function AdminDashboardPage() {
         <h1 className="text-2xl font-semibold">User Dashboard</h1>
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <Input placeholder="Search..." className="h-12 rounded-full bg-muted pl-10 pr-10" />
+          <Input 
+            placeholder="Search by name or user ID..." 
+            className="h-12 rounded-full bg-muted pl-10 pr-10" 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
           <Mic className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         </div>
       </div>
       <div className="space-y-6">
-        {users.map((user) => (
-          <UserCard key={user.id} user={user} onUpdateUser={handleUpdateUser} />
-        ))}
+        {filteredUsers.length > 0 ? (
+          filteredUsers.map((user) => (
+            <UserCard key={user.id} user={user} onUpdateUser={handleUpdateUser} />
+          ))
+        ) : (
+          <Card>
+            <CardContent className="p-6 text-center text-muted-foreground">
+                {searchQuery ? `No users found for "${searchQuery}".` : "No users to display."}
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
