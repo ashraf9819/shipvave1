@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,15 +13,30 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
 import { countries } from "@/lib/countries";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+const IMAGE_STORAGE_KEY = 'next-trade-uploaded-images';
+const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png";
+
 
 export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [backgroundImage, setBackgroundImage] = useState(FALLBACK_IMAGE_URL);
+
+  useEffect(() => {
+    const storedImages = localStorage.getItem(IMAGE_STORAGE_KEY);
+    if (storedImages) {
+      const images = JSON.parse(storedImages);
+      if (images.length > 0 && images[0].url) {
+        setBackgroundImage(images[0].url);
+      }
+    }
+  }, []);
 
 
   const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
@@ -99,8 +115,16 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 bg-gradient-to-br from-gray-900 via-gray-800 to-black">
-      <div className="w-full max-w-md">
+    <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
+        <Image
+            src={backgroundImage}
+            alt="Logistics background with container ship, train, and truck"
+            fill
+            className="object-cover -z-20"
+            data-ai-hint="logistics transportation"
+        />
+        <div className="absolute inset-0 bg-black/60 -z-10" />
+      <div className="w-full max-w-md py-8">
         <Logo className="justify-center mb-8 text-white" />
         <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700 text-white">
           <CardHeader className="text-center">
