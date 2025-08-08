@@ -84,7 +84,7 @@ export default function SignupPage() {
     }
     
     const newUser = {
-      id: `SIP${new Date().getTime()}`,
+      id: `SIP${Math.floor(10000000 + Math.random() * 90000000)}`,
       name: fullname,
       email: email,
       mobile: contact,
