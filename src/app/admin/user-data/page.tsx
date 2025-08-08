@@ -2,11 +2,24 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, EyeOff, Users, ArrowRightLeft } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Eye, EyeOff, Users, ArrowRightLeft, Trash2 } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
+
 
 interface User {
     id: string;
@@ -46,6 +59,7 @@ interface UserData extends User {
 export default function UserDataPage() {
     const [userData, setUserData] = useState<UserData[]>([]);
     const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
+    const { toast } = useToast();
 
     useEffect(() => {
         const allUsers: User[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
@@ -66,6 +80,21 @@ export default function UserDataPage() {
 
         setUserData(usersWithDetails);
     }, []);
+    
+    const handleDeleteUser = (userId: string) => {
+        const updatedUsers = userData.filter(user => user.id !== userId);
+        setUserData(updatedUsers);
+
+        // We only need the core user properties for the 'next-trade-users' storage
+        const usersToStore = updatedUsers.map(({ transfersMade, referredUsers, ...user }) => user);
+        localStorage.setItem('next-trade-users', JSON.stringify(usersToStore));
+        
+        toast({
+            variant: "destructive",
+            title: "User Deleted",
+            description: "The user has been permanently removed.",
+        });
+    };
 
     const togglePasswordVisibility = (userId: string) => {
         setVisiblePasswords(prev => ({ ...prev, [userId]: !prev[userId] }));
@@ -86,8 +115,30 @@ export default function UserDataPage() {
             <div className="space-y-6">
                 {userData.map((user) => (
                     <Card key={user.id} className="shadow-md">
-                        <CardHeader>
+                        <CardHeader className="flex flex-row items-start justify-between">
                             <CardTitle>{user.name}</CardTitle>
+                             <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="destructive" size="sm">
+                                        <Trash2 className="mr-2 h-4 w-4" /> Delete User
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete the user
+                                            and remove their data from our servers.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteUser(user.id)}>
+                                            Delete
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
                         </CardHeader>
                         <CardContent className="space-y-6">
                             {/* Basic Info */}
@@ -173,13 +224,19 @@ export default function UserDataPage() {
                                     <div><span className="font-medium text-muted-foreground">Total Referrals:</span> {user.referredUsers.length}</div>
                                 </div>
                                 {user.referredUsers.length > 0 && (
-                                    <div>
+                                    <div className="space-y-2">
                                         <h4 className="font-medium mt-2 mb-1">Referred Users:</h4>
-                                        <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
+                                        <div className="grid gap-2">
                                             {user.referredUsers.map(referredUser => (
-                                                <li key={referredUser.id}>{referredUser.name} ({referredUser.id})</li>
+                                                <div key={referredUser.id} className="text-xs text-muted-foreground p-3 border rounded-lg bg-muted/50">
+                                                    <p className="font-semibold text-foreground">{referredUser.name} <span className="font-mono">({referredUser.id})</span></p>
+                                                    <div className="grid grid-cols-2 gap-x-4 mt-1">
+                                                        <p>Invest Wallet: <span className="font-medium text-foreground">{referredUser.investWallet || '$0.00'}</span></p>
+                                                        <p>Invest Wallet Premium: <span className="font-medium text-foreground">{referredUser.investWalletPremium || '$0.00'}</span></p>
+                                                    </div>
+                                                </div>
                                             ))}
-                                        </ul>
+                                        </div>
                                     </div>
                                 )}
                             </div>
