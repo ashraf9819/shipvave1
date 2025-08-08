@@ -12,14 +12,21 @@ import { Calendar as CalendarIcon, Trash2, Upload, Link as LinkIcon, DollarSign,
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
 
-const DepositInfo = ({ network, address }: { network: string; address: string; }) => (
+const DEPOSIT_SETTINGS_KEY = 'next-trade-deposit-settings';
+
+interface DepositSettings {
+    qrCodeUrl: string;
+    bep20Address: string;
+}
+
+const DepositInfo = ({ network, address, qrCodeUrl }: { network: string; address: string; qrCodeUrl: string; }) => (
     <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">
         <CardContent className="pt-6 flex flex-col items-center gap-4 text-center">
             <h2 className="font-semibold text-lg flex items-center gap-2">
                  <div className="w-2 h-4 bg-green-500 rounded-sm" />
                 Scan QR Code({network})
             </h2>
-            <Image src="https://storage.googleapis.com/studioprompt-hosting-apps-pub/image_0.png" alt={`${network} QR Code`} width={256} height={256} className="rounded-2xl border-2 border-muted" data-ai-hint="qr code" />
+            <Image src={qrCodeUrl} alt={`${network} QR Code`} width={256} height={256} className="rounded-2xl border-2 border-muted" data-ai-hint="qr code" />
             <div className="w-full max-w-sm p-3 rounded-lg bg-muted/50">
                 <p className="font-mono text-sm break-all">{address}</p>
             </div>
@@ -52,8 +59,17 @@ export default function DepositPage() {
     const [paymentDate, setPaymentDate] = useState('');
     const [currentUser, setCurrentUser] = useState<User | null>(null);
     const [history, setHistory] = useState<DepositRequest[]>([]);
+    const [depositSettings, setDepositSettings] = useState<DepositSettings>({
+        qrCodeUrl: 'https://storage.googleapis.com/studioprompt-hosting-apps-pub/qr-code-new.png',
+        bep20Address: '0x342983ca91ab06a31847282e1a477d4416d0cedb',
+    });
 
     useEffect(() => {
+        const storedSettings = localStorage.getItem(DEPOSIT_SETTINGS_KEY);
+        if (storedSettings) {
+            setDepositSettings(JSON.parse(storedSettings));
+        }
+
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
             setCurrentUser(JSON.parse(storedUser));
@@ -155,7 +171,11 @@ export default function DepositPage() {
 
             <div className="grid md:grid-cols-2 gap-8 items-start">
                 <div>
-                    <DepositInfo network="USDT-BEP20" address="0x342983ca91ab06a31847282e1a477d4416d0cedb" />
+                    <DepositInfo 
+                        network="USDT-BEP20" 
+                        address={depositSettings.bep20Address}
+                        qrCodeUrl={depositSettings.qrCodeUrl} 
+                    />
                 </div>
                 
                 <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">

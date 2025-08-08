@@ -32,6 +32,8 @@ export default function DepositQrCodePage() {
             const parsedSettings = JSON.parse(storedSettings);
             setSettings(parsedSettings);
             setQrPreview(parsedSettings.qrCodeUrl);
+        } else {
+             localStorage.setItem(DEPOSIT_SETTINGS_KEY, JSON.stringify(settings));
         }
     }, []);
 
