@@ -35,6 +35,10 @@ export default function ProfilePage() {
             // To ensure data is up-to-date (e.g., referral count), we get the latest from the full user list.
             const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
             const latestUserData = allUsers.find((u: UserProfile) => u.id === loggedInUser.id) || loggedInUser;
+            
+            const referredUsers = allUsers.filter((u: any) => u.referredBy === latestUserData.referralId);
+            latestUserData.totalReferrals = referredUsers.length;
+
             setUser(latestUserData);
         } else {
              // Fallback for direct access without being logged in
@@ -42,7 +46,10 @@ export default function ProfilePage() {
             if (storedUsers) {
                 const users = JSON.parse(storedUsers);
                 if (users.length > 0) {
-                    setUser(users[users.length - 1]); // Default to the last registered user as a fallback
+                    const fallbackUser = users[users.length - 1]; // Default to the last registered user as a fallback
+                    const referredUsers = users.filter((u: any) => u.referredBy === fallbackUser.referralId);
+                    fallbackUser.totalReferrals = referredUsers.length;
+                    setUser(fallbackUser);
                 }
             }
         }

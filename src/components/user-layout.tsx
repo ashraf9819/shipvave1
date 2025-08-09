@@ -62,7 +62,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
                     <span className="sr-only">Open Menu</span>
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-72 p-0 bg-background" closeIcon={false}>
+                <SheetContent side="left" className="w-72 p-0 bg-background" withCloseButton={false}>
                     <NavContent isMobile onLinkClick={(href) => handleLinkClick(href)} isCollapsed={false} toggleCollapse={() => {}}/>
                 </SheetContent>
             </Sheet>
