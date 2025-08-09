@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { RotatingMessages } from "@/components/rotating-messages";
 
 interface UserData {
     investWallet?: string;
@@ -89,6 +90,8 @@ export default function DashboardPage() {
           </h1>
           <p className="text-muted-foreground mt-1">Here's your financial summary for today.</p>
         </header>
+        
+        <RotatingMessages />
 
         <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
             <CardHeader>
