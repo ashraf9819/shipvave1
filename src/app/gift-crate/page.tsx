@@ -21,7 +21,7 @@ export default function GiftCratePage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Your Gifts</CardTitle>
+                        <CardTitle>container</CardTitle>
                     </CardHeader>
                     <CardContent>
                        <div className="flex flex-col items-center justify-center p-12 bg-muted/50 rounded-lg border-2 border-dashed border-muted-foreground/20">
