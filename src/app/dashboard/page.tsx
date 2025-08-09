@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 interface UserData {
     investWallet?: string;
@@ -21,8 +22,8 @@ interface UserData {
     name?: string;
 }
 
-const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string; value: string; icon: React.ElementType; isLoading?: boolean; }) => (
-    <Card className="bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none">
+const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName }: { title: string; value: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string }) => (
+    <Card className={cn("bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none", className)}>
       <CardContent className="pt-6">
         <div className="flex items-center gap-4">
             <div className="p-3 bg-primary/10 rounded-xl">
@@ -30,7 +31,7 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string; valu
             </div>
             <div>
                 <p className="text-sm text-muted-foreground uppercase tracking-wider">{title}</p>
-                {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : <p className="text-2xl font-bold mt-1">{value}</p>}
+                {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : <p className={cn("text-2xl font-bold mt-1", valueClassName)}>{value}</p>}
             </div>
         </div>
       </CardContent>
@@ -57,6 +58,9 @@ export default function DashboardPage() {
         }
         setIsLoading(false);
     }, []);
+
+    const subscriptionValue = userData.subscription || "$0.00";
+    const isFreeSubscription = subscriptionValue === "$0.00";
 
 
   return (
@@ -96,9 +100,11 @@ export default function DashboardPage() {
                     />
                     <StatCard 
                         title="Subscription" 
-                        value={userData.subscription || "$0.00"} 
+                        value={isFreeSubscription ? "FREE" : subscriptionValue} 
                         icon={Star} 
                         isLoading={isLoading}
+                        className={isFreeSubscription ? "relative overflow-hidden" : ""}
+                        valueClassName={isFreeSubscription ? "animate-pulse text-primary" : ""}
                     />
                 </div>
                 <div className="flex justify-center">
