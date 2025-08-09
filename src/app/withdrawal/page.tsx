@@ -33,6 +33,7 @@ interface UserData {
     monthlyIncome?: string;
     oneYearIncome?: string;
     id?: string;
+    [key: string]: any;
 }
 
 const initialAddresses: WalletAddress[] = [
@@ -79,6 +80,25 @@ export default function WithdrawalPage() {
             });
             return;
         }
+
+        const walletKeyMap: { [key: string]: string } = {
+            'Monthly Income': 'monthlyIncome',
+            'One Year Income': 'oneYearIncome',
+        };
+        const walletKey = walletKeyMap[wallet];
+        const currentBalanceStr = (userData[walletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';
+        const currentBalance = parseFloat(currentBalanceStr);
+        const withdrawalAmount = parseFloat(amount);
+
+        if (isNaN(withdrawalAmount) || withdrawalAmount <= 0) {
+            toast({ variant: "destructive", title: "Invalid Amount", description: "Please enter a valid withdrawal amount." });
+            return;
+        }
+
+        if (currentBalance < withdrawalAmount) {
+            toast({ variant: "destructive", title: "Insufficient Funds", description: "The selected wallet does not have enough funds for this withdrawal." });
+            return;
+        }
         
         const allWithdrawals = JSON.parse(localStorage.getItem('next-trade-withdrawals') || '[]');
 
@@ -91,17 +111,32 @@ export default function WithdrawalPage() {
             status: 'Pending',
             requestDate: new Date().toLocaleDateString('en-CA'),
         };
-
+        
         const updatedHistory = [...allWithdrawals, newRequest];
         localStorage.setItem('next-trade-withdrawals', JSON.stringify(updatedHistory));
         
+        // Deduct from balance
+        const newBalance = currentBalance - withdrawalAmount;
+        const updatedUserData = { ...userData, [walletKey]: `$${newBalance.toFixed(2)}`};
+        
+        setUserData(updatedUserData);
+        localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUserData));
+
+        // Update the main user list as well
+        const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+        const userIndex = allUsers.findIndex((u: UserData) => u.id === userData.id);
+        if (userIndex !== -1) {
+            allUsers[userIndex] = updatedUserData;
+            localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+        }
+        
         if(userData.id){
-            setWithdrawalHistory(updatedHistory.filter((w: WithdrawalRequest) => w.userId === userData.id));
+            setWithdrawalHistory(prev => [newRequest, ...prev]);
         }
 
         toast({
             title: "Withdrawal Request Submitted",
-            description: `Successfully requested withdrawal of $${amount}.`,
+            description: `Successfully requested withdrawal of $${amount}. Your balance has been updated.`,
         });
 
         // Reset form fields
@@ -125,7 +160,7 @@ export default function WithdrawalPage() {
                                 <CardTitle className="text-xl">Monthly Income Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyIncome || '$0'}</p>
+                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyIncome || '$0.00'}</p>
                             </CardContent>
                         </Card>
                          <Card className="text-center">
@@ -133,7 +168,7 @@ export default function WithdrawalPage() {
                                 <CardTitle className="text-xl">ONE YEAR INCOME Wallet</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-3xl md:text-4xl font-bold">{userData.oneYearIncome || '$0'}</p>
+                                <p className="text-3xl md:text-4xl font-bold">{userData.oneYearIncome || '$0.00'}</p>
                             </CardContent>
                         </Card>
                         <Card>
