@@ -118,13 +118,13 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
               {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
           </Button>
         )}
+        <div className="mb-2">
+            <AnimatedFooter isCollapsed={isCollapsed} />
+        </div>
         <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && "justify-center")} onClick={handleLogout} title="Log Out">
             <LogOut className="h-5 w-5" />
             <span className={cn(isCollapsed && "hidden")}>Log Out</span>
         </Button>
-        <div className="border-t mt-2">
-            <AnimatedFooter isCollapsed={isCollapsed} />
-        </div>
       </div>
     </div>
   )
