@@ -17,6 +17,7 @@ interface DepositRequest {
     id: number;
     userId: string;
     amount: string;
+    usdtAmount?: string;
     wallet: string;
     address: string;
     status: 'Pending' | 'Completed' | 'Rejected';
@@ -221,7 +222,8 @@ export default function UserDepositPage() {
                                         <div className="p-6">
                                             {index === 0 && <h3 className="font-bold text-lg mb-4">Deposit</h3>}
                                             <div className="space-y-4">
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 text-sm items-center">
+                                                    <div><span className="text-muted-foreground">USDT Sent:</span><br/>{deposit.usdtAmount || 'N/A'}</div>
                                                     <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
                                                     <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
                                                     <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all text-xs">{deposit.address}</span></div>
@@ -296,7 +298,8 @@ export default function UserDepositPage() {
                                             <div className="p-6">
                                                 {index === 0 && <h3 className="font-bold text-lg mb-4">Premium Deposit</h3>}
                                                 <div className="space-y-4">
-                                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 text-sm items-center">
+                                                        <div><span className="text-muted-foreground">USDT Sent:</span><br/>{deposit.usdtAmount || 'N/A'}</div>
                                                         <div><span className="text-muted-foreground">Amount:</span><br/>{deposit.amount}</div>
                                                         <div><span className="text-muted-foreground">Wallet:</span><br/>{deposit.wallet}</div>
                                                         <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono break-all text-xs">{deposit.address}</span></div>

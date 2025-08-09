@@ -38,6 +38,7 @@ interface DepositRequest {
     id: number;
     userId: string;
     amount: string;
+    usdtAmount?: string;
     wallet: string;
     address: string;
     status: 'Pending' | 'Completed' | 'Rejected';
@@ -131,6 +132,7 @@ export default function DepositPage() {
         const newRequest: DepositRequest = {
             id: allDeposits.length > 0 ? Math.max(...allDeposits.map(req => req.id)) + 1 : 1,
             userId: currentUser.id,
+            usdtAmount: `$${usdtAmount}`,
             amount: `$${calculatedAmount}`,
             wallet: 'Invest Wallet',
             address: txHash,
@@ -274,6 +276,7 @@ export default function DepositPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
+                                <TableHead>USDT Sent</TableHead>
                                 <TableHead>Amount</TableHead>
                                 <TableHead>Wallet</TableHead>
                                 <TableHead>Address</TableHead>
@@ -285,6 +288,7 @@ export default function DepositPage() {
                         <TableBody>
                             {history.length > 0 ? history.map((item) => (
                                 <TableRow key={item.id}>
+                                    <TableCell>{item.usdtAmount}</TableCell>
                                     <TableCell>{item.amount}</TableCell>
                                     <TableCell>{item.wallet}</TableCell>
                                     <TableCell className="font-mono">{item.address}</TableCell>
@@ -300,7 +304,7 @@ export default function DepositPage() {
                                 </TableRow>
                             )) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center text-muted-foreground">No deposit history found.</TableCell>
+                                    <TableCell colSpan={7} className="text-center text-muted-foreground">No deposit history found.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
@@ -311,5 +315,3 @@ export default function DepositPage() {
     </UserLayout>
   );
 }
-
-    
