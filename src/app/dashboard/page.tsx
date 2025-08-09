@@ -91,7 +91,7 @@ export default function DashboardPage() {
                     <StatCard 
                         title="Total Income" 
                         value={userData.totalIncome || "$0.00"} 
-                        icon={PiggyBank} 
+                        icon={DollarSign} 
                         isLoading={isLoading}
                     />
                     <StatCard 
