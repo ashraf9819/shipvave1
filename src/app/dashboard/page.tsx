@@ -60,18 +60,34 @@ export default function DashboardPage() {
             const hasSpoken = sessionStorage.getItem('welcome-spoken');
             if (!hasSpoken && parsedUser.name) {
                 const welcomeMessage = `Welcome back, ${formattedUserName(parsedUser.name)}`;
-                textToSpeech(welcomeMessage).then(response => {
-                    const audio = new Audio(response.media);
-                    audio.play().catch(e => console.error("Audio playback failed:", e));
-                    sessionStorage.setItem('welcome-spoken', 'true');
-                }).catch(error => {
-                    console.error("Text-to-speech failed:", error);
-                    toast({
-                        variant: "destructive",
-                        title: "Audio Error",
-                        description: "Could not play welcome message.",
-                    });
-                });
+                
+                const playAudio = async () => {
+                    try {
+                        const response = await textToSpeech(welcomeMessage);
+                        const audio = new Audio(response.media);
+                        await audio.play();
+                        sessionStorage.setItem('welcome-spoken', 'true');
+                    } catch (error) {
+                         console.error("Audio playback failed:", error);
+                         toast({
+                            variant: "destructive",
+                            title: "Audio Error",
+                            description: "Could not play welcome message.",
+                        });
+                    }
+                };
+
+                // Browsers may block autoplay, so we try to play on the first user interaction
+                const handleInteraction = () => {
+                    if (!sessionStorage.getItem('welcome-spoken')) {
+                         playAudio();
+                    }
+                    window.removeEventListener('click', handleInteraction);
+                    window.removeEventListener('keydown', handleInteraction);
+                };
+                
+                window.addEventListener('click', handleInteraction);
+                window.addEventListener('keydown', handleInteraction);
             }
         } else {
             // Fallback for when no user is logged in, or direct access
