@@ -64,7 +64,9 @@ export default function DashboardPage() {
 
     const formattedUserName = (name: string) => {
         if (!name) return 'User';
-        return name.charAt(0).toUpperCase() + name.slice(1);
+        const firstLetter = name.charAt(0).toUpperCase();
+        const rest = name.slice(1);
+        return `${firstLetter}${rest}`;
     }
 
 
@@ -72,7 +74,7 @@ export default function DashboardPage() {
     <UserLayout>
       <div className="space-y-8">
         <header>
-          <h1 className="text-3xl font-bold text-foreground font-headline">
+          <h1 className="text-3xl font-bold font-headline">
             Welcome back,{' '}
             {isLoading ? (
               <Skeleton className="h-9 w-32 inline-block" />
