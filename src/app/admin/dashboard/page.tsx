@@ -140,14 +140,11 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
 const calculateContainerWallet = (user: User): User => {
     const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.-]+/g,""));
     
-    if (investAmount >= 999 && investAmount <= 2999) {
-        user.containerWallet = '1000C';
-    } else if (investAmount >= 3999 && investAmount <= 5999) {
-        user.containerWallet = '2500C';
-    } else if (investAmount >= 7999 && investAmount <= 9999) {
-        user.containerWallet = '5000C';
+    if (investAmount > 0) {
+        const containerAmount = Math.floor(investAmount * 0.025);
+        user.containerWallet = `${containerAmount}C`;
     } else {
-        user.containerWallet = user.containerWallet || '0C';
+        user.containerWallet = '0C';
     }
     return user;
 };
