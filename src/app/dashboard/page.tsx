@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserLayout } from "@/components/user-layout";
-import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Briefcase, Target, Sparkles, HandCoins, ReceiptText, Award } from "lucide-react";
+import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Briefcase, Target, Sparkles, HandCoins, ReceiptText, Award, Users, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -218,6 +218,31 @@ export default function DashboardPage() {
                     <p className="text-sm">24-Month Plan</p>
                     <p className="text-2xl font-bold text-foreground">$100,000 &rarr; $1,200,000</p>
                   </div>
+                </div>
+            </CardContent>
+        </Card>
+
+        <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
+            <CardHeader className="text-center">
+                <CardTitle className="text-lg md:text-xl font-semibold uppercase tracking-wider text-muted-foreground">
+                   Trusted Worldwide
+                </CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div className="flex flex-col items-center gap-2">
+                    <Users className="h-10 w-10 text-primary/80 mb-2"/>
+                    <p className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">100M+</p>
+                    <p className="text-sm font-medium text-muted-foreground">ACTIVE USERS</p>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                    <Briefcase className="h-10 w-10 text-primary/80 mb-2"/>
+                    <p className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">250K+</p>
+                    <p className="text-sm font-medium text-muted-foreground">POWERED BUSINESSES</p>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                    <Heart className="h-10 w-10 text-primary/80 mb-2"/>
+                    <p className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">500M+</p>
+                    <p className="text-sm font-medium text-muted-foreground">SATISFIED CUSTOMERS</p>
                 </div>
             </CardContent>
         </Card>
