@@ -155,7 +155,8 @@ export default function DepositPage() {
         setPaymentDate('');
         setFileName("No file chosen");
         setFileDataUrl(null);
-        (e.target as HTMLFormElement).reset();
+        const fileInput = document.getElementById('slip-file') as HTMLInputElement;
+        if (fileInput) fileInput.value = '';
     };
 
 
