@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, ImageUp, Database, Settings } from "lucide-react";
+import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, ImageUp, Database, Settings, Headset } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { useState } from "react";
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/admin/authentication", icon: Shield, label: "User Authentication" },
   { href: "/admin/deposit", icon: Landmark, label: "User Deposit" },
   { href: "/admin/withdrawal", icon: User, label: "User Withdrawal" },
+  { href: "/admin/customer-report", icon: Headset, label: "Customer Report" },
   { href: "/admin/deposit-qr-code", icon: QrCode, label: "Deposit QR Code" },
   { href: "/admin/image-upload", icon: ImageUp, label: "Image Upload" },
   { href: "/admin/user-data", icon: Database, label: "User Data" },
