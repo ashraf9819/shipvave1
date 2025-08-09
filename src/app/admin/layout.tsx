@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, ImageUp, Database, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -20,11 +20,12 @@ const navItems = [
   { href: "/admin/settings", icon: Settings, label: "Site Settings" },
 ];
 
-function NavLink({ href, icon: Icon, label, pathname }: { href: string; icon: React.ElementType; label: string; pathname: string; }) {
+function NavLink({ href, icon: Icon, label, pathname, onClick }: { href: string; icon: React.ElementType; label: string; pathname: string; onClick?: () => void }) {
   const isActive = pathname.startsWith(href);
   return (
     <Link
       href={href}
+      onClick={onClick}
       className={cn(
         "flex items-center gap-3 rounded-lg px-4 py-3 text-lg transition-all",
         isActive ? "bg-white/10 text-white" : "text-gray-300 hover:bg-white/5 hover:text-white"
@@ -37,7 +38,7 @@ function NavLink({ href, icon: Icon, label, pathname }: { href: string; icon: Re
 }
 
 
-function SidebarContent() {
+function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -45,18 +46,23 @@ function SidebarContent() {
     <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
       <div className="flex items-center justify-between p-4 mb-8">
         <InfinityIcon className="h-10 w-10 text-white" />
-        <Button variant="ghost" size="icon" className="md:hidden">
-          <Menu className="h-6 w-6" />
-        </Button>
+        <SheetClose asChild>
+            <Button variant="ghost" size="icon" className="md:hidden text-white hover:text-white hover:bg-white/10">
+              <X className="h-6 w-6" />
+            </Button>
+        </SheetClose>
       </div>
       <nav className="flex flex-col gap-2">
         {navItems.map((item) => (
-          <NavLink key={item.href} {...item} pathname={pathname} />
+          <NavLink key={item.href} {...item} pathname={pathname} onClick={onLinkClick} />
         ))}
       </nav>
       <div className="mt-auto">
         <Button
-          onClick={() => router.push('/admin/login')}
+          onClick={() => {
+            if (onLinkClick) onLinkClick();
+            router.push('/admin/login');
+          }}
           variant="ghost"
           className="flex w-full items-center justify-start gap-3 rounded-lg px-4 py-3 text-lg text-gray-300 hover:bg-white/5 hover:text-white"
         >
@@ -91,8 +97,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0">
-              <SidebarContent />
+            <SheetContent side="left" className="w-72 p-0 border-none">
+              <SidebarContent onLinkClick={() => setSheetOpen(false)} />
             </SheetContent>
           </Sheet>
           <div className="flex items-center gap-4">
