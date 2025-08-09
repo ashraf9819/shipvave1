@@ -31,6 +31,8 @@ interface User {
     email: string;
     password?: string;
     country?: string;
+    investWallet?: string;
+    investWalletPremium?: string;
 }
 
 interface UserDeposits {
@@ -79,17 +81,57 @@ export default function UserDepositPage() {
         setFilteredUserDeposits(filtered);
     }, [searchQuery, allUserDeposits]);
 
-    const handleStatusChange = (id: number, newStatus: 'Completed' | 'Rejected') => {
+    const handleStatusChange = (depositId: number, newStatus: 'Completed' | 'Rejected') => {
+        let depositToUpdate: DepositRequest | null = null;
+        
         const updatedUserDeposits = allUserDeposits.map(ud => ({
             ...ud,
-            deposits: ud.deposits.map(d => 
-                d.id === id ? { ...d, status: newStatus } : d
-            )
+            deposits: ud.deposits.map(d => {
+                if (d.id === depositId) {
+                    depositToUpdate = { ...d, status: newStatus };
+                    return depositToUpdate;
+                }
+                return d;
+            })
         }));
+
         setAllUserDeposits(updatedUserDeposits);
 
         const allDeposits = updatedUserDeposits.flatMap(ud => ud.deposits);
         localStorage.setItem('next-trade-deposits', JSON.stringify(allDeposits));
+        
+        if (newStatus === 'Completed' && depositToUpdate) {
+            const allUsers: User[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+            const userIndex = allUsers.findIndex(u => u.id === depositToUpdate!.userId);
+
+            if (userIndex !== -1) {
+                const userToUpdate = { ...allUsers[userIndex] };
+                const depositAmount = parseFloat(depositToUpdate.amount.replace('$', '').replace(/,/g, ''));
+
+                if (!isNaN(depositAmount)) {
+                    if (depositToUpdate.type === 'Regular') {
+                        const currentBalance = parseFloat(userToUpdate.investWallet?.replace('$', '').replace(/,/g, '') || '0');
+                        userToUpdate.investWallet = `$${(currentBalance + depositAmount).toFixed(2)}`;
+                    } else if (depositToUpdate.type === 'Premium') {
+                        const currentBalance = parseFloat(userToUpdate.investWalletPremium?.replace('$', '').replace(/,/g, '') || '0');
+                        userToUpdate.investWalletPremium = `$${(currentBalance + depositAmount).toFixed(2)}`;
+                    }
+
+                    allUsers[userIndex] = userToUpdate;
+                    localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+                    toast({
+                        title: "Deposit Approved",
+                        description: `User ${userToUpdate.name}'s wallet has been updated.`,
+                    });
+                }
+            }
+        } else if (newStatus === 'Rejected') {
+            toast({
+                variant: 'destructive',
+                title: "Deposit Rejected",
+                description: "The deposit request has been marked as rejected.",
+            });
+        }
     };
 
     const handleDeleteDeposit = (depositId: number) => {
