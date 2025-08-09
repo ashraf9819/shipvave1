@@ -92,7 +92,6 @@ export default function ReferralsPage() {
                                     <TableHead>#</TableHead>
                                     <TableHead>Name</TableHead>
                                     <TableHead>Email</TableHead>
-                                    <TableHead>Contact Number</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -102,12 +101,11 @@ export default function ReferralsPage() {
                                             <TableCell>{index + 1}</TableCell>
                                             <TableCell className="font-medium">{user.name}</TableCell>
                                             <TableCell>{user.email}</TableCell>
-                                            <TableCell>{user.mobile}</TableCell>
                                         </TableRow>
                                     ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={4} className="text-center text-muted-foreground">
+                                        <TableCell colSpan={3} className="text-center text-muted-foreground">
                                             You haven't referred any users yet.
                                         </TableCell>
                                     </TableRow>
