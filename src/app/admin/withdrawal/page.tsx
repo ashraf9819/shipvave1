@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Eye, EyeOff, Trash2, Search } from "lucide-react";
+import { Eye, EyeOff, Trash2, Search, Copy } from "lucide-react";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -110,6 +110,14 @@ export default function UserWithdrawalPage() {
         setVisiblePasswords(prev => ({ ...prev, [id]: !prev[id] }));
     };
 
+    const handleCopy = (text: string) => {
+        navigator.clipboard.writeText(text);
+        toast({
+            title: "Copied!",
+            description: "The address has been copied to your clipboard.",
+        });
+    };
+
 
     return (
         <div className="space-y-6">
@@ -159,7 +167,15 @@ export default function UserWithdrawalPage() {
                                            <div><span className="text-muted-foreground">Amount:</span><br/>{withdrawal.amount}</div>
                                            <div><span className="text-muted-foreground">Amount Received:</span><br/>{withdrawal.amountReceived || 'N/A'}</div>
                                            <div><span className="text-muted-foreground">Wallet:</span><br/>{withdrawal.wallet}</div>
-                                           <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono text-xs break-all">{withdrawal.address}</span></div>
+                                           <div className="col-span-2 md:col-span-1">
+                                               <span className="text-muted-foreground">Address:</span><br/>
+                                               <div className="flex items-center gap-1">
+                                                   <span className="font-mono text-xs break-all">{withdrawal.address}</span>
+                                                   <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => handleCopy(withdrawal.address)}>
+                                                       <Copy className="h-3 w-3" />
+                                                   </Button>
+                                               </div>
+                                           </div>
                                            <div>
                                                 <span className="text-muted-foreground">Status:</span><br/>
                                                 <Badge variant={withdrawal.status === 'Completed' ? 'default' : withdrawal.status === 'Pending' ? 'secondary' : 'destructive'}>
