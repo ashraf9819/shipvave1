@@ -137,6 +137,21 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
   );
 }
 
+const calculateContainerWallet = (user: User): User => {
+    const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.-]+/g,""));
+    
+    if (investAmount >= 999 && investAmount <= 2999) {
+        user.containerWallet = '1000C';
+    } else if (investAmount >= 3999 && investAmount <= 5999) {
+        user.containerWallet = '2500C';
+    } else if (investAmount >= 7999 && investAmount <= 9999) {
+        user.containerWallet = '5000C';
+    } else {
+        user.containerWallet = user.containerWallet || '0C';
+    }
+    return user;
+};
+
 
 export default function AdminDashboardPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -150,10 +165,14 @@ export default function AdminDashboardPage() {
       usersData = JSON.parse(storedUsers);
     } else {
       usersData = initialUsers;
-      localStorage.setItem('next-trade-users', JSON.stringify(initialUsers));
     }
-    setUsers(usersData);
-    setFilteredUsers(usersData);
+    
+    // Calculate container wallet for all users on load
+    const usersWithContainerWallet = usersData.map(calculateContainerWallet);
+    
+    setUsers(usersWithContainerWallet);
+    setFilteredUsers(usersWithContainerWallet);
+    localStorage.setItem('next-trade-users', JSON.stringify(usersWithContainerWallet));
   }, []);
 
   useEffect(() => {
@@ -166,25 +185,17 @@ export default function AdminDashboardPage() {
   }, [searchQuery, users]);
 
   const handleUpdateUser = (updatedUser: User) => {
-    const investAmount = parseFloat((updatedUser.investWallet || '0').replace(/[^0-9.-]+/g,""));
+    const userWithCalculatedWallet = calculateContainerWallet(updatedUser);
     
-    if (investAmount >= 999 && investAmount <= 2999) {
-        updatedUser.containerWallet = '1000C';
-    } else if (investAmount >= 3999 && investAmount <= 5999) {
-        updatedUser.containerWallet = '2500C';
-    } else if (investAmount >= 7999 && investAmount <= 9999) {
-        updatedUser.containerWallet = '5000C';
-    }
-
     setUsers(currentUsers => {
-        const updatedUsers = currentUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
+        const updatedUsers = currentUsers.map(u => u.id === userWithCalculatedWallet.id ? userWithCalculatedWallet : u);
         localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
         
         const loggedInUserStr = localStorage.getItem('next-trade-logged-in-user');
         if (loggedInUserStr) {
             const loggedInUser = JSON.parse(loggedInUserStr);
-            if (loggedInUser.id === updatedUser.id) {
-                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
+            if (loggedInUser.id === userWithCalculatedWallet.id) {
+                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(userWithCalculatedWallet));
             }
         }
         
