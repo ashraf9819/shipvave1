@@ -104,7 +104,7 @@ export default function DashboardPage() {
                         icon={Star} 
                         isLoading={isLoading}
                         className={isFreeSubscription ? "relative overflow-hidden" : ""}
-                        valueClassName={isFreeSubscription ? "animate-pulse text-primary" : ""}
+                        valueClassName={isFreeSubscription ? "bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]" : ""}
                     />
                 </div>
                 <div className="flex justify-center">
