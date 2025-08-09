@@ -69,7 +69,7 @@ export default function DashboardPage() {
             }
         }
         setIsLoading(false);
-    }, [toast]);
+    }, []);
 
     const isSubscriptionActive = () => {
         if (!userData.createdAt) {
