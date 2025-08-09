@@ -9,6 +9,7 @@ import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { NavContent } from "./sidebar";
 import { AnimatedLogo } from "./animated-logo";
+import { Card } from "./ui/card";
 
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
@@ -53,7 +54,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-muted/30">
       <Sidebar />
-       <main className="flex-1 flex flex-col">
+       <div className="flex-1 flex flex-col">
          <header className="md:hidden sticky top-0 z-40 flex items-center justify-between p-2 bg-background/80 backdrop-blur-sm border-b h-16">
              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
@@ -76,7 +77,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
             </Button>
         </header>
 
-        <div className="flex-grow p-4 md:p-8 overflow-y-auto">
+        <main className="flex-grow p-4 md:p-8 overflow-y-auto">
           <div 
             className="fixed top-0 right-0 w-1/2 h-full bg-gradient-to-br from-red-200 via-orange-200 to-yellow-200 opacity-20 blur-3xl -z-10"
             style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 80% 100%)' }}
@@ -86,8 +87,13 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
             style={{ clipPath: 'polygon(0 0, 80% 0, 20% 100%, 0% 100%)' }}
           />
           {children}
-        </div>
-      </main>
+        </main>
+         <footer className="p-4 md:p-6">
+            <Card className="bg-gray-900 text-gray-300 p-6 rounded-lg text-xs">
+                <p>Copyright © 2016- 2025 ShipVave Operating Company, LLC. All Rights Reserved. The ShipVave word mark is a registered trademark of ShipVave Operating Company, LLC in the US and other countries. The ShipVave Company International Transport is a registered trademark of , LLC in the US.</p>
+            </Card>
+        </footer>
+      </div>
     </div>
   );
 }

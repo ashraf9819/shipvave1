@@ -59,14 +59,6 @@ const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
     </div>
 );
 
-const AnimatedFooter = ({ isCollapsed }: { isCollapsed: boolean }) => (
-  <div className={cn("text-center text-xs text-muted-foreground animate-gradient-shine p-2", isCollapsed && "hidden")}>
-      <p className="font-bold">SHIPVAVE.COM</p>
-      <p>A INTERNATIONAL CARGO</p>
-      <p>© 2025 All Rights Reserved</p>
-  </div>
-);
-
 
 export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: (href: string) => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
   const router = useRouter();
@@ -99,9 +91,6 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
                     <span>Log Out</span>
                 </Button>
             </div>
-            <div className="border-t">
-                <AnimatedFooter isCollapsed={false} />
-            </div>
         </div>
     )
   }
@@ -118,9 +107,6 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
               {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
           </Button>
         )}
-        <div className="mb-2">
-            <AnimatedFooter isCollapsed={isCollapsed} />
-        </div>
         <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && "justify-center")} onClick={handleLogout} title="Log Out">
             <LogOut className="h-5 w-5" />
             <span className={cn(isCollapsed && "hidden")}>Log Out</span>
