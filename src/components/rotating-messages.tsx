@@ -11,7 +11,9 @@ import {
 } from "@/components/ui/carousel";
 import { Megaphone } from "lucide-react";
 
-const messages = [
+const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
+
+const defaultMessages = [
   "Rahil just added $10,000 to his wallet.",
   "Jone completed a $7,500 investment.",
   "Samantha from Canada joined the Premium plan.",
@@ -21,9 +23,37 @@ const messages = [
 ];
 
 export function RotatingMessages() {
+  const [messages, setMessages] = React.useState<string[]>(defaultMessages);
+
+  React.useEffect(() => {
+    try {
+      const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
+      if (storedMessages) {
+        const parsedMessages = JSON.parse(storedMessages);
+        if (Array.isArray(parsedMessages) && parsedMessages.length > 0) {
+          setMessages(parsedMessages.map(m => m.content));
+        } else {
+          // If stored data is invalid or empty, set default and store them
+          localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(defaultMessages.map((msg, i) => ({ id: i + 1, content: msg }))));
+        }
+      } else {
+        // If no data, set default and store them
+        localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(defaultMessages.map((msg, i) => ({ id: i + 1, content: msg }))));
+      }
+    } catch (error) {
+      console.error("Failed to parse messages from localStorage", error);
+      // Fallback to default messages
+      setMessages(defaultMessages);
+    }
+  }, []);
+
   const plugin = React.useRef(
     Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true })
   );
+
+  if (messages.length === 0) {
+    return null;
+  }
 
   return (
     <Card className="bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none overflow-hidden">
