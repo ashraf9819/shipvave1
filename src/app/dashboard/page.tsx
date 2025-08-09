@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { textToSpeech } from "@/ai/flows/tts-flow";
 
 interface UserData {
     investWallet?: string;
@@ -56,39 +55,6 @@ export default function DashboardPage() {
         if (storedUser) {
             const parsedUser = JSON.parse(storedUser);
             setUserData(parsedUser);
-
-            const hasSpoken = sessionStorage.getItem('welcome-spoken');
-            if (!hasSpoken && parsedUser.name) {
-                const welcomeMessage = `Welcome back, ${formattedUserName(parsedUser.name)}`;
-                
-                const playAudio = async () => {
-                    try {
-                        const response = await textToSpeech(welcomeMessage);
-                        const audio = new Audio(response.media);
-                        await audio.play();
-                        sessionStorage.setItem('welcome-spoken', 'true');
-                    } catch (error) {
-                         console.error("Audio playback failed:", error);
-                         toast({
-                            variant: "destructive",
-                            title: "Audio Error",
-                            description: "Could not play welcome message.",
-                        });
-                    }
-                };
-
-                // Browsers may block autoplay, so we try to play on the first user interaction
-                const handleInteraction = () => {
-                    if (!sessionStorage.getItem('welcome-spoken')) {
-                         playAudio();
-                    }
-                    window.removeEventListener('click', handleInteraction);
-                    window.removeEventListener('keydown', handleInteraction);
-                };
-                
-                window.addEventListener('click', handleInteraction);
-                window.addEventListener('keydown', handleInteraction);
-            }
         } else {
             // Fallback for when no user is logged in, or direct access
             const storedUsers = localStorage.getItem('next-trade-users');
