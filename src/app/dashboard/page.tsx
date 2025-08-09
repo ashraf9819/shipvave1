@@ -67,7 +67,17 @@ export default function DashboardPage() {
     <UserLayout>
       <div className="space-y-8">
         <header>
-          <h1 className="text-3xl font-bold text-foreground">Welcome back, {isLoading ? <Skeleton className="h-9 w-32 inline-block" /> : (userData.name || 'User')}!</h1>
+          <h1 className="text-3xl font-bold text-foreground">
+            Welcome back,{' '}
+            {isLoading ? (
+              <Skeleton className="h-9 w-32 inline-block" />
+            ) : (
+              <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
+                {userData.name || 'User'}
+              </span>
+            )}
+            !
+          </h1>
           <p className="text-muted-foreground mt-1">Here's your financial summary for today.</p>
         </header>
 
