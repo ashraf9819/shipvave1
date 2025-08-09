@@ -34,7 +34,7 @@ export default function GiftCratePage() {
         }
     }, []);
 
-    const containerValue = (parseFloat(userData.containerWallet?.replace('C', '') || '0') * 0.5).toFixed(2);
+    const containerValue = (parseFloat(userData.containerWallet?.replace('C', '') || '0') * 1).toFixed(2);
 
 
     return (
@@ -42,7 +42,7 @@ export default function GiftCratePage() {
             <div className="max-w-4xl mx-auto space-y-8">
                 <header>
                     <h1 className="text-3xl font-bold font-headline flex items-center gap-3">
-                        <Gift className="text-primary" />
+                        <Gift className="text-primary animate-bounce" />
                         Gift Crate
                     </h1>
                     <p className="text-muted-foreground mt-1">
@@ -53,7 +53,7 @@ export default function GiftCratePage() {
                 <div className="grid gap-4 md:grid-cols-3">
                     <StatCard title="Monthly Rent" value={userData.monthlyRent || "$0.00"} icon={CalendarDays} />
                     <StatCard title="Container Wallet" value={userData.containerWallet || "0C"} icon={Wallet} />
-                    <StatCard title="Container Value" value={`$${containerValue}`} icon={Box} description="($5 = 10C)" />
+                    <StatCard title="Container Value" value={`$${containerValue}`} icon={Box} description="($10 = 10C)" />
                 </div>
 
                 <Card>
