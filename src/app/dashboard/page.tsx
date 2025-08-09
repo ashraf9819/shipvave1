@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { RotatingMessages } from "@/components/rotating-messages";
+import { differenceInDays } from 'date-fns';
 
 interface UserData {
     investWallet?: string;
@@ -21,6 +22,7 @@ interface UserData {
     oneYearIncome?: string;
     bonusSubscription?: string;
     name?: string;
+    createdAt?: string;
 }
 
 const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName }: { title: string; value: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string }) => (
@@ -69,8 +71,23 @@ export default function DashboardPage() {
         setIsLoading(false);
     }, [toast]);
 
-    const subscriptionValue = userData.subscription || "$0.00";
-    const isFreeSubscription = subscriptionValue === "$0.00";
+    const isSubscriptionActive = () => {
+        if (!userData.createdAt) {
+            // If no createdAt date, consider it a legacy account with a standard subscription value.
+            return userData.subscription !== "$0.00";
+        }
+        const accountAgeInDays = differenceInDays(new Date(), new Date(userData.createdAt));
+        return accountAgeInDays <= 90;
+    };
+
+    const getSubscriptionValue = () => {
+        if (isSubscriptionActive()) {
+            return "FREE";
+        }
+        return "Ended";
+    };
+
+    const subscriptionValue = getSubscriptionValue();
 
 
   return (
@@ -122,11 +139,11 @@ export default function DashboardPage() {
                     />
                     <StatCard 
                         title="Subscription" 
-                        value={isFreeSubscription ? "FREE" : subscriptionValue} 
+                        value={subscriptionValue} 
                         icon={Star} 
                         isLoading={isLoading}
-                        className={isFreeSubscription ? "relative overflow-hidden" : ""}
-                        valueClassName={isFreeSubscription ? "font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]" : ""}
+                        className={subscriptionValue === "FREE" ? "relative overflow-hidden" : ""}
+                        valueClassName={subscriptionValue === "FREE" ? "font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]" : ""}
                     />
                 </div>
                 <div className="flex justify-center">

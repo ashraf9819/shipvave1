@@ -109,10 +109,16 @@ export default function SignupPage() {
       password: password,
       investWallet: "$0.00",
       investWalletPremium: "$0.00",
+      monthlyIncome: "$0.00",
+      totalIncome: "$0.00",
+      subscription: "$0.00",
+      oneYearIncome: "$0.00",
+      bonusSubscription: "$0.00",
       referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
       totalReferrals: 0,
       referralEarnings: "$0",
       referredBy: referralId || undefined,
+      createdAt: new Date().toISOString(),
     };
 
     if (referralId) {
