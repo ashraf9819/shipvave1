@@ -34,74 +34,19 @@ const initialUsers: User[] = [
 ];
 
 function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUser: User) => void; }) {
-  const [expenseData, setExpenseData] = useState({
-    investWallet: user.investWallet || '',
-    monthlyIncome: user.monthlyIncome || '',
-    totalIncome: user.totalIncome || '',
-    subscription: user.subscription || '',
-  });
-
-  const [bonusData, setBonusData] = useState({
-    investWalletPremium: user.investWalletPremium || '',
-    oneYearIncome: user.oneYearIncome || '',
-    subscription: user.bonusSubscription || '',
-  });
-
-  const [referralData, setReferralData] = useState({
-    referralId: user.referralId || '',
-    referralEarnings: user.referralEarnings || '',
-  });
-  
+  const [localUser, setLocalUser] = useState(user);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const { toast } = useToast();
 
-  const handleExpenseChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDataChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setExpenseData(prev => ({ ...prev, [name]: value }));
+    setLocalUser(prev => ({ ...prev, [name]: value }));
   }
 
-  const handleBonusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setBonusData(prev => ({ ...prev, [name]: value }));
-  }
-
-  const handleReferralChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setReferralData(prev => ({ ...prev, [name]: value }));
-  }
-
-  const handleAddExpense = () => {
-    const updatedUser: User = { 
-        ...user, 
-        investWallet: expenseData.investWallet || user.investWallet,
-        monthlyIncome: expenseData.monthlyIncome || user.monthlyIncome,
-        totalIncome: expenseData.totalIncome || user.totalIncome,
-        subscription: expenseData.subscription || user.subscription
-    };
-    onUpdateUser(updatedUser);
-    toast({ title: "Success", description: `Expense data for ${user.name} updated.` });
-  }
-
-  const handleAddBonus = () => {
-    const updatedUser: User = { 
-        ...user, 
-        investWalletPremium: bonusData.investWalletPremium || user.investWalletPremium,
-        oneYearIncome: bonusData.oneYearIncome || user.oneYearIncome,
-        bonusSubscription: bonusData.subscription || user.bonusSubscription,
-    };
-    onUpdateUser(updatedUser);
-     toast({ title: "Success", description: `Bonus plan for ${user.name} updated.` });
-  }
-
-  const handleAddReferral = () => {
-    const updatedUser: User = {
-      ...user,
-      referralId: referralData.referralId || user.referralId,
-      referralEarnings: referralData.referralEarnings || user.referralEarnings,
-    };
-    onUpdateUser(updatedUser);
-    toast({ title: "Success", description: `Referral data for ${user.name} updated.` });
+  const handleSaveChanges = (section: 'expense' | 'bonus' | 'referral') => {
+    onUpdateUser(localUser);
+    toast({ title: "Success", description: `Data for ${user.name} has been updated.` });
   }
 
   return (
@@ -132,21 +77,21 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-5 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">INVEST WALLET</label>
-                <Input name="investWallet" value={expenseData.investWallet} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.investWallet || "$0.00"} />
+                <Input name="investWallet" value={localUser.investWallet || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00" />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">MONTHLY INCOME</label>
-                <Input name="monthlyIncome" value={expenseData.monthlyIncome} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.monthlyIncome || "$0.00"} />
+                <Input name="monthlyIncome" value={localUser.monthlyIncome || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00" />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">TOTAL INCOME</label>
-                <Input name="totalIncome" value={expenseData.totalIncome} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.totalIncome || "$0.00"}/>
+                <Input name="totalIncome" value={localUser.totalIncome || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00"/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">SUBSCRIPTION</label>
-                <Input name="subscription" value={expenseData.subscription} onChange={handleExpenseChange} className="h-12 rounded-xl" placeholder={user.subscription || "$0.00"}/>
+                <Input name="subscription" value={localUser.subscription || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00"/>
               </div>
-              <Button onClick={handleAddExpense} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
+              <Button onClick={() => handleSaveChanges('expense')} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
           </div>
           
@@ -155,17 +100,17 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Invest Wallet Premium</label>
-                <Input name="investWalletPremium" value={bonusData.investWalletPremium} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.investWalletPremium || "$0.00"}/>
+                <Input name="investWalletPremium" value={localUser.investWalletPremium || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00"/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">ONE YEAR INCOME</label>
-                <Input name="oneYearIncome" value={bonusData.oneYearIncome} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.oneYearIncome || "$0.00"} />
+                <Input name="oneYearIncome" value={localUser.oneYearIncome || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00" />
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">SUBSCRIPTION</label>
-                <Input name="subscription" value={bonusData.subscription} onChange={handleBonusChange} className="h-12 rounded-xl" placeholder={user.bonusSubscription || "$0.00"}/>
+                <Input name="bonusSubscription" value={localUser.bonusSubscription || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00"/>
               </div>
-              <Button onClick={handleAddBonus} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
+              <Button onClick={() => handleSaveChanges('bonus')} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
           </div>
 
@@ -174,13 +119,13 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 items-end">
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Referral ID</label>
-                <Input name="referralId" value={referralData.referralId} onChange={handleReferralChange} className="h-12 rounded-xl" placeholder={user.referralId || "N/A"} disabled/>
+                <Input name="referralId" value={localUser.referralId || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="N/A" disabled/>
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-muted-foreground">Referral Earnings</label>
-                <Input name="referralEarnings" value={referralData.referralEarnings} onChange={handleReferralChange} className="h-12 rounded-xl" placeholder={user.referralEarnings || "$0.00"} />
+                <Input name="referralEarnings" value={localUser.referralEarnings || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00" />
               </div>
-              <Button onClick={handleAddReferral} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
+              <Button onClick={() => handleSaveChanges('referral')} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
             </div>
           </div>
 
