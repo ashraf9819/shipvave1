@@ -201,28 +201,6 @@ export default function DashboardPage() {
         </Card>
         
         <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-3 text-xl font-semibold">
-                  <Gem className="h-6 w-6 text-primary" />
-                  <span>Investment Tiers</span>
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center space-y-4 text-muted-foreground">
-                <p>Deposit between $120 to $150000 to participate.</p>
-                <div className="flex justify-center gap-8 pt-4">
-                  <div className="p-4 rounded-lg">
-                    <p className="text-sm">12-Month Plan</p>
-                    <p className="text-2xl font-bold text-foreground">$1500 &rarr; $5500</p>
-                  </div>
-                   <div className="p-4 rounded-lg">
-                    <p className="text-sm">24-Month Plan</p>
-                    <p className="text-2xl font-bold text-foreground">$100,000 &rarr; $1,200,000</p>
-                  </div>
-                </div>
-            </CardContent>
-        </Card>
-
-        <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
             <CardHeader className="text-center">
                 <CardTitle className="text-lg md:text-xl font-semibold uppercase tracking-wider text-muted-foreground">
                    Trusted Worldwide
