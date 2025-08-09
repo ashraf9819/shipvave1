@@ -23,6 +23,7 @@ interface WithdrawalRequest {
     id: number;
     userId: string;
     amount: string;
+    amountReceived?: string;
     wallet: string;
     address: string;
     status: 'Pending' | 'Completed' | 'Rejected';
@@ -106,6 +107,7 @@ export default function WithdrawalPage() {
             id: allWithdrawals.length > 0 ? Math.max(...allWithdrawals.map((w: any) => w.id)) + 1 : 1,
             userId: userData.id,
             amount: `$${amount}`,
+            amountReceived: `$${receivedAmount}`,
             wallet: wallet,
             address: walletAddress,
             status: 'Pending',
@@ -261,6 +263,7 @@ export default function WithdrawalPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Amount</TableHead>
+                                    <TableHead>Amount Received</TableHead>
                                     <TableHead>Wallet</TableHead>
                                     <TableHead>Address</TableHead>
                                     <TableHead>Status</TableHead>
@@ -271,6 +274,7 @@ export default function WithdrawalPage() {
                                 {withdrawalHistory.length > 0 ? withdrawalHistory.map((item) => (
                                     <TableRow key={item.id}>
                                         <TableCell>{item.amount}</TableCell>
+                                        <TableCell>{item.amountReceived || 'N/A'}</TableCell>
                                         <TableCell>{item.wallet}</TableCell>
                                         <TableCell className="font-mono text-xs break-all">{item.address}</TableCell>
                                         <TableCell>
@@ -282,7 +286,7 @@ export default function WithdrawalPage() {
                                     </TableRow>
                                 )) : (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="text-center text-muted-foreground">No withdrawal history found.</TableCell>
+                                        <TableCell colSpan={6} className="text-center text-muted-foreground">No withdrawal history found.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
