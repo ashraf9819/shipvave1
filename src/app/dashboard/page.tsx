@@ -127,7 +127,10 @@ export default function DashboardPage() {
                 <div className="flex justify-center">
                     <Link href="/deposit">
                         <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                            <HandCoins className="mr-2" /> Deposit Now
+                            <HandCoins className="mr-2" /> 
+                            <span className="bg-gradient-to-r from-primary-foreground to-primary-foreground/60 bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
+                                Deposit Now
+                            </span>
                         </Button>
                     </Link>
                 </div>
@@ -165,7 +168,10 @@ export default function DashboardPage() {
               <div className="flex justify-center">
                 <Link href="/premium-deposit">
                   <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
-                      <Sparkles className="mr-2" /> Activate Premium
+                      <Sparkles className="mr-2" />
+                      <span className="bg-gradient-to-r from-primary-foreground to-primary-foreground/60 bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
+                        Activate Premium
+                      </span>
                   </Button>
                 </Link>
               </div>
