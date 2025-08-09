@@ -51,6 +51,10 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
     toast({ title: "Success", description: `Data for ${user.name} has been updated.` });
   }
 
+  useEffect(() => {
+    setLocalUser(user);
+  }, [user]);
+
   return (
     <Card className="rounded-2xl shadow-md">
       <CardContent className="p-6">
@@ -196,10 +200,13 @@ export default function AdminDashboardPage() {
     ];
 
     currencyFields.forEach(field => {
-        if (updatedUser[field] && !String(updatedUser[field]).startsWith('$')) {
-            const numericValue = String(updatedUser[field]).replace(/[^0-9.-]+/g, '');
+        const value = updatedUser[field];
+        if (value) {
+            const numericValue = String(value).replace(/[^0-9.]+/g, '');
             if (numericValue) {
                 (updatedUser as any)[field] = `$${numericValue}`;
+            } else {
+                (updatedUser as any)[field] = '$0.00';
             }
         }
     });
