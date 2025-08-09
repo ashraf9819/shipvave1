@@ -119,6 +119,16 @@ export default function UserDepositPage() {
 
                     allUsers[userIndex] = userToUpdate;
                     localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+                    
+                    // Also update logged-in user if it's them
+                    const loggedInUserStr = localStorage.getItem('next-trade-logged-in-user');
+                    if (loggedInUserStr) {
+                        const loggedInUser = JSON.parse(loggedInUserStr);
+                        if (loggedInUser.id === userToUpdate.id) {
+                            localStorage.setItem('next-trade-logged-in-user', JSON.stringify(userToUpdate));
+                        }
+                    }
+
                     toast({
                         title: "Deposit Approved",
                         description: `User ${userToUpdate.name}'s wallet has been updated.`,
