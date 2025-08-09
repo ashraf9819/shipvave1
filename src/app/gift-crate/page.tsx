@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 interface UserData {
     monthlyRent?: string;
     containerWallet?: string;
-    containerValue?: string; // This might be calculated or static
 }
 
 const StatCard = ({ title, value, icon: Icon, description }: { title: string; value: string; icon: React.ElementType; description?: string }) => (
