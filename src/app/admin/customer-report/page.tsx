@@ -183,7 +183,7 @@ export default function CustomerReportPage() {
                                                         data-ai-hint="receipt document"
                                                     />
                                                 </DialogTrigger>
-                                                <DialogContent className="max-w-3xl">
+                                                <DialogContent key={ticket.id} className="max-w-3xl">
                                                     <Image 
                                                         src={ticket.screenshot}
                                                         alt="User uploaded screenshot" 
