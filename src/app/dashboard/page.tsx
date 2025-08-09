@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { textToSpeech } from "@/ai/flows/tts-flow";
 
 interface UserData {
     investWallet?: string;
@@ -41,11 +42,37 @@ const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassNa
 export default function DashboardPage() {
     const [userData, setUserData] = useState<UserData>({});
     const [isLoading, setIsLoading] = useState(true);
+    const { toast } = useToast();
+
+    const formattedUserName = (name: string) => {
+        if (!name) return 'User';
+        const firstLetter = name.charAt(0).toUpperCase();
+        const rest = name.slice(1);
+        return `${firstLetter}${rest}`;
+    }
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
-            setUserData(JSON.parse(storedUser));
+            const parsedUser = JSON.parse(storedUser);
+            setUserData(parsedUser);
+
+            const hasSpoken = sessionStorage.getItem('welcome-spoken');
+            if (!hasSpoken && parsedUser.name) {
+                const welcomeMessage = `Welcome back, ${formattedUserName(parsedUser.name)}`;
+                textToSpeech(welcomeMessage).then(response => {
+                    const audio = new Audio(response.media);
+                    audio.play().catch(e => console.error("Audio playback failed:", e));
+                    sessionStorage.setItem('welcome-spoken', 'true');
+                }).catch(error => {
+                    console.error("Text-to-speech failed:", error);
+                    toast({
+                        variant: "destructive",
+                        title: "Audio Error",
+                        description: "Could not play welcome message.",
+                    });
+                });
+            }
         } else {
             // Fallback for when no user is logged in, or direct access
             const storedUsers = localStorage.getItem('next-trade-users');
@@ -57,17 +84,10 @@ export default function DashboardPage() {
             }
         }
         setIsLoading(false);
-    }, []);
+    }, [toast]);
 
     const subscriptionValue = userData.subscription || "$0.00";
     const isFreeSubscription = subscriptionValue === "$0.00";
-
-    const formattedUserName = (name: string) => {
-        if (!name) return 'User';
-        const firstLetter = name.charAt(0).toUpperCase();
-        const rest = name.slice(1);
-        return `${firstLetter}${rest}`;
-    }
 
 
   return (
