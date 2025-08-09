@@ -38,7 +38,7 @@ function NavLink({ href, icon: Icon, label, pathname, onClick }: { href: string;
 }
 
 
-function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
+function SidebarContent({ onLinkClick, isMobile = false }: { onLinkClick?: () => void, isMobile?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -46,11 +46,13 @@ function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
     <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
       <div className="flex items-center justify-between p-4 mb-8">
         <InfinityIcon className="h-10 w-10 text-white" />
-        <SheetClose asChild>
-            <Button variant="ghost" size="icon" className="md:hidden text-white hover:text-white hover:bg-white/10">
-              <X className="h-6 w-6" />
-            </Button>
-        </SheetClose>
+        {isMobile && (
+          <SheetClose asChild>
+              <Button variant="ghost" size="icon" className="text-white hover:text-white hover:bg-white/10">
+                <X className="h-6 w-6" />
+              </Button>
+          </SheetClose>
+        )}
       </div>
       <nav className="flex flex-col gap-2">
         {navItems.map((item) => (
@@ -98,7 +100,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-72 p-0 border-none">
-              <SidebarContent onLinkClick={() => setSheetOpen(false)} />
+              <SidebarContent isMobile onLinkClick={() => setSheetOpen(false)} />
             </SheetContent>
           </Sheet>
           <div className="flex items-center gap-4">
