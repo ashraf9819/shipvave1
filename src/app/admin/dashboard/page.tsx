@@ -169,7 +169,9 @@ export default function AdminDashboardPage() {
     
     setUsers(usersWithContainerWallet);
     setFilteredUsers(usersWithContainerWallet);
-    localStorage.setItem('next-trade-users', JSON.stringify(usersWithContainerWallet));
+    if (!storedUsers) {
+        localStorage.setItem('next-trade-users', JSON.stringify(usersWithContainerWallet));
+    }
   }, []);
 
   useEffect(() => {
@@ -182,6 +184,26 @@ export default function AdminDashboardPage() {
   }, [searchQuery, users]);
 
   const handleUpdateUser = (updatedUser: User) => {
+    const currencyFields: (keyof User)[] = [
+        'investWallet', 
+        'monthlyIncome', 
+        'totalIncome', 
+        'subscription', 
+        'investWalletPremium', 
+        'oneYearIncome', 
+        'bonusSubscription', 
+        'referralEarnings'
+    ];
+
+    currencyFields.forEach(field => {
+        if (updatedUser[field] && !String(updatedUser[field]).startsWith('$')) {
+            const numericValue = String(updatedUser[field]).replace(/[^0-9.-]+/g, '');
+            if (numericValue) {
+                (updatedUser as any)[field] = `$${numericValue}`;
+            }
+        }
+    });
+
     const userWithCalculatedWallet = calculateContainerWallet(updatedUser);
     
     setUsers(currentUsers => {
