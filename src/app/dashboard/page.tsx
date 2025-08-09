@@ -67,12 +67,12 @@ export default function DashboardPage() {
     <UserLayout>
       <div className="space-y-8">
         <header>
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="text-3xl font-bold text-foreground font-headline">
             Welcome back,{' '}
             {isLoading ? (
               <Skeleton className="h-9 w-32 inline-block" />
             ) : (
-              <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
+              <span className="font-code bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
                 {userData.name || 'User'}
               </span>
             )}
@@ -114,7 +114,7 @@ export default function DashboardPage() {
                         icon={Star} 
                         isLoading={isLoading}
                         className={isFreeSubscription ? "relative overflow-hidden" : ""}
-                        valueClassName={isFreeSubscription ? "bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]" : ""}
+                        valueClassName={isFreeSubscription ? "font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]" : ""}
                     />
                 </div>
                 <div className="flex justify-center">
