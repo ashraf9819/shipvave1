@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X, ArrowRightLeft, Rocket, Users, LifeBuoy, Trophy } from "lucide-react";
+import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X, ArrowRightLeft, Rocket, Users, LifeBuoy, Trophy, Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
@@ -20,6 +20,7 @@ const navItems = [
   { href: "/wallet", icon: Wallet, label: "Wallet Address" },
   { href: "/referrals", icon: Users, label: "My Referrals" },
   { href: "/rank-reward", icon: Trophy, label: "Rank Reward" },
+  { href: "/gift-crate", icon: Gift, label: "Gift Crate" },
   { href: "/support", icon: LifeBuoy, label: "Support" },
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
