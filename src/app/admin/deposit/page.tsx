@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Trash2, Eye, EyeOff, Search } from "lucide-react";
 import { useToast } from '@/hooks/use-toast';
@@ -247,6 +247,9 @@ export default function UserDepositPage() {
                                                             />
                                                         </DialogTrigger>
                                                         <DialogContent className="max-w-3xl">
+                                                            <DialogHeader>
+                                                                <DialogTitle>Deposit Slip</DialogTitle>
+                                                            </DialogHeader>
                                                             <Image 
                                                                 src={deposit.slip || "https://placehold.co/600x400.png"}
                                                                 alt="Deposit slip" 
@@ -323,6 +326,9 @@ export default function UserDepositPage() {
                                                                 />
                                                             </DialogTrigger>
                                                             <DialogContent className="max-w-3xl">
+                                                                <DialogHeader>
+                                                                    <DialogTitle>Premium Deposit Slip</DialogTitle>
+                                                                </DialogHeader>
                                                                 <Image 
                                                                     src={deposit.slip || "https://placehold.co/600x400.png"}
                                                                     alt="Deposit slip" 

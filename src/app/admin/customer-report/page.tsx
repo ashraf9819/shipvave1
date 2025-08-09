@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
@@ -183,7 +183,10 @@ export default function CustomerReportPage() {
                                                         data-ai-hint="receipt document"
                                                     />
                                                 </DialogTrigger>
-                                                <DialogContent key={ticket.id} className="max-w-3xl">
+                                                <DialogContent className="max-w-3xl">
+                                                    <DialogHeader>
+                                                        <DialogTitle>Screenshot</DialogTitle>
+                                                    </DialogHeader>
                                                     <Image 
                                                         src={ticket.screenshot}
                                                         alt="User uploaded screenshot" 
