@@ -59,10 +59,17 @@ const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
     </div>
 );
 
+const AnimatedFooter = ({ isCollapsed }: { isCollapsed: boolean }) => (
+  <div className={cn("text-center text-xs text-muted-foreground animate-gradient-shine p-2", isCollapsed && "hidden")}>
+      <p className="font-bold">SHIPVAVE.COM</p>
+      <p>A INTERNATIONAL CARGO</p>
+      <p>© 2025 All Rights Reserved</p>
+  </div>
+);
+
 
 export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: (href: string) => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
   const router = useRouter();
-  const pathname = usePathname();
 
   const handleLogout = () => {
       if (onLinkClick) {
@@ -87,10 +94,13 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
                 {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />)}
             </nav>
             <div className="p-4 border-t">
-                <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={handleLogout}>
+                 <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={handleLogout}>
                     <LogOut className="h-5 w-5" />
                     <span>Log Out</span>
                 </Button>
+            </div>
+            <div className="border-t">
+                <AnimatedFooter isCollapsed={false} />
             </div>
         </div>
     )
@@ -102,7 +112,7 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
       <nav className="flex-grow flex flex-col gap-2 p-4">
           {navItems.map((item) => <NavLink key={item.href} item={item} isCollapsed={isCollapsed} onClick={onLinkClick} />)}
       </nav>
-      <div className="p-2 border-t">
+      <div className="mt-auto p-2 border-t">
          {!isMobile && (
           <Button variant="ghost" className="w-full justify-center text-muted-foreground hover:text-foreground mb-2" onClick={toggleCollapse} title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
               {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
@@ -112,6 +122,9 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
             <LogOut className="h-5 w-5" />
             <span className={cn(isCollapsed && "hidden")}>Log Out</span>
         </Button>
+        <div className="border-t mt-2">
+            <AnimatedFooter isCollapsed={isCollapsed} />
+        </div>
       </div>
     </div>
   )

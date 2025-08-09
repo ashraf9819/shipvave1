@@ -87,9 +87,6 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
           />
           {children}
         </div>
-        <footer className="p-4 text-center text-sm text-muted-foreground border-t">
-          Copyright © Designed & Developed by SHIPVAVE.COM 2025
-        </footer>
       </main>
     </div>
   );
