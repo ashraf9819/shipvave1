@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { LifeBuoy, Mail, Send } from "lucide-react";
+import { LifeBuoy, Mail, Send, Upload, Paperclip } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
 
 const SUPPORT_TICKETS_KEY = 'next-trade-support-tickets';
 
@@ -25,11 +26,14 @@ interface SupportTicket {
     subject: string;
     message: string;
     createdAt: string;
+    screenshot?: string;
 }
 
 export default function SupportPage() {
     const { toast } = useToast();
     const [currentUser, setCurrentUser] = useState<User | null>(null);
+    const [fileName, setFileName] = useState("No file chosen");
+    const [fileDataUrl, setFileDataUrl] = useState<string | null>(null);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
@@ -37,6 +41,21 @@ export default function SupportPage() {
             setCurrentUser(JSON.parse(storedUser));
         }
     }, []);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+          const file = e.target.files[0];
+          setFileName(file.name);
+          const reader = new FileReader();
+          reader.onload = (loadEvent) => {
+              setFileDataUrl(loadEvent.target?.result as string);
+          };
+          reader.readAsDataURL(file);
+        } else {
+          setFileName("No file chosen");
+          setFileDataUrl(null);
+        }
+    };
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -60,6 +79,7 @@ export default function SupportPage() {
             subject,
             message,
             createdAt: new Date().toISOString(),
+            screenshot: fileDataUrl || undefined,
         };
 
         supportTickets.push(newTicket);
@@ -71,6 +91,8 @@ export default function SupportPage() {
         });
 
         e.currentTarget.reset();
+        setFileName("No file chosen");
+        setFileDataUrl(null);
     };
 
     return (
@@ -113,6 +135,26 @@ export default function SupportPage() {
                                 <Label htmlFor="message">Message</Label>
                                 <Textarea id="message" name="message" placeholder="Please describe your issue in detail..." rows={6} required />
                             </div>
+
+                             <div className="space-y-2">
+                                <Label htmlFor="slip-file-input" className="flex items-center gap-2 text-muted-foreground">
+                                    <Paperclip size={16} /> Upload Screenshot (Optional)
+                                </Label>
+                                 <div className="relative flex items-center h-12 w-full rounded-md border border-input bg-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+                                    <Button type="button" variant="ghost" className="h-full rounded-l-md rounded-r-none border-r" onClick={() => document.getElementById('slip-file')?.click()}>
+                                        <Upload size={16} className="mr-2" />
+                                        Choose file
+                                    </Button>
+                                    <span className="px-3 text-sm text-muted-foreground flex-1">{fileName}</span>
+                                    <input type="file" id="slip-file" className="hidden" onChange={handleFileChange} accept="image/*" />
+                                </div>
+                                {fileDataUrl && (
+                                    <div className="mt-4">
+                                        <Image src={fileDataUrl} alt="Screenshot preview" width={150} height={80} className="rounded-lg border object-cover" />
+                                    </div>
+                                )}
+                            </div>
+
                             <div className="flex justify-end">
                                 <Button type="submit">
                                     <Send className="mr-2 h-4 w-4" />

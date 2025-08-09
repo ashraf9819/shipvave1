@@ -16,10 +16,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 
 interface User {
     id: string;
@@ -34,6 +36,7 @@ interface SupportTicket {
     subject: string;
     message: string;
     createdAt: string;
+    screenshot?: string;
 }
 
 const SUPPORT_TICKETS_KEY = 'next-trade-support-tickets';
@@ -164,6 +167,35 @@ export default function CustomerReportPage() {
                                      <h4 className="font-semibold text-sm">Message:</h4>
                                      <p className="text-sm text-muted-foreground whitespace-pre-wrap p-4 bg-muted/30 rounded-lg">{ticket.message}</p>
                                 </div>
+                                {ticket.screenshot && (
+                                    <>
+                                        <Separator />
+                                        <div className="space-y-2">
+                                            <h4 className="font-semibold text-sm">Attached Screenshot:</h4>
+                                            <Dialog>
+                                                <DialogTrigger asChild>
+                                                    <Image 
+                                                        src={ticket.screenshot} 
+                                                        alt="User uploaded screenshot" 
+                                                        width={200} 
+                                                        height={120} 
+                                                        className="rounded-lg border cursor-pointer hover:opacity-80 transition-opacity object-cover" 
+                                                        data-ai-hint="receipt document"
+                                                    />
+                                                </DialogTrigger>
+                                                <DialogContent className="max-w-3xl">
+                                                    <Image 
+                                                        src={ticket.screenshot}
+                                                        alt="User uploaded screenshot" 
+                                                        width={800} 
+                                                        height={600} 
+                                                        className="rounded-lg object-contain w-full h-full" 
+                                                    />
+                                                </DialogContent>
+                                            </Dialog>
+                                        </div>
+                                    </>
+                                )}
                             </CardContent>
                         </Card>
                     ))}
@@ -178,4 +210,3 @@ export default function CustomerReportPage() {
         </div>
     );
 }
-
