@@ -24,6 +24,7 @@ interface WithdrawalRequest {
     id: number;
     userId: string;
     amount: string;
+    amountReceived?: string;
     wallet: string;
     address: string;
     status: 'Pending' | 'Completed' | 'Rejected';
@@ -154,8 +155,9 @@ export default function UserWithdrawalPage() {
                                             <div><span className="font-semibold">country:</span> {withdrawal.user.country || 'N/A'}</div>
                                         </div>
                                         <hr className="my-4" />
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 text-sm items-center">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-4 text-sm items-center">
                                            <div><span className="text-muted-foreground">Amount:</span><br/>{withdrawal.amount}</div>
+                                           <div><span className="text-muted-foreground">Amount Received:</span><br/>{withdrawal.amountReceived || 'N/A'}</div>
                                            <div><span className="text-muted-foreground">Wallet:</span><br/>{withdrawal.wallet}</div>
                                            <div className="col-span-2 md:col-span-1"><span className="text-muted-foreground">Address:</span><br/><span className="font-mono text-xs break-all">{withdrawal.address}</span></div>
                                            <div>
