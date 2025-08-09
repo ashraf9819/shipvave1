@@ -101,13 +101,13 @@ export default function UserDepositPage() {
         const allDeposits = updatedUserDeposits.flatMap(ud => ud.deposits);
         localStorage.setItem('next-trade-deposits', JSON.stringify(allDeposits));
         
-        if (newStatus === 'Completed' && depositToUpdate) {
+        if (newStatus === 'Completed' && depositToUpdate && depositToUpdate.usdtAmount) {
             const allUsers: User[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
             const userIndex = allUsers.findIndex(u => u.id === depositToUpdate!.userId);
 
             if (userIndex !== -1) {
                 const userToUpdate = { ...allUsers[userIndex] };
-                const depositAmount = parseFloat(depositToUpdate.amount.replace('$', '').replace(/,/g, ''));
+                const depositAmount = parseFloat(depositToUpdate.usdtAmount.replace('$', '').replace(/,/g, ''));
 
                 if (!isNaN(depositAmount)) {
                     if (depositToUpdate.type === 'Regular') {
