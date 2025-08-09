@@ -26,7 +26,7 @@ export default function GiftCratePage() {
                     <CardContent>
                        <div className="flex flex-col items-center justify-center p-12 bg-muted/50 rounded-lg border-2 border-dashed border-muted-foreground/20">
                             <div className="relative">
-                                <Gift className="h-24 w-24 text-primary/30 animate-bounce" style={{ animationDuration: '2s' }} />
+                                <Gift className="h-24 w-24 text-primary/30 animate-bounce [animation-duration:2s]" />
                                 <div className="absolute inset-0 flex items-center justify-center">
                                     <div className="h-20 w-20 bg-primary/20 rounded-full animate-ping" />
                                 </div>
