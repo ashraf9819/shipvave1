@@ -72,7 +72,7 @@ export default function DashboardPage() {
             {isLoading ? (
               <Skeleton className="h-9 w-32 inline-block" />
             ) : (
-              <span className="font-code bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
+              <span className="font-headline bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
                 {userData.name || 'User'}
               </span>
             )}
