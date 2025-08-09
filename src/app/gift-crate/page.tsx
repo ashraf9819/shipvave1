@@ -4,6 +4,13 @@
 import { UserLayout } from "@/components/user-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Gift, CalendarDays, Wallet, Box } from "lucide-react";
+import { useEffect, useState } from "react";
+
+interface UserData {
+    monthlyRent?: string;
+    containerWallet?: string;
+    containerValue?: string; // This might be calculated or static
+}
 
 const StatCard = ({ title, value, icon: Icon, description }: { title: string; value: string; icon: React.ElementType; description?: string }) => (
     <Card>
@@ -19,6 +26,18 @@ const StatCard = ({ title, value, icon: Icon, description }: { title: string; va
 );
 
 export default function GiftCratePage() {
+    const [userData, setUserData] = useState<UserData>({});
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('next-trade-logged-in-user');
+        if (storedUser) {
+            setUserData(JSON.parse(storedUser));
+        }
+    }, []);
+
+    const containerValue = (parseFloat(userData.containerWallet?.replace('C', '') || '0') / 10).toFixed(2);
+
+
     return (
         <UserLayout>
             <div className="max-w-4xl mx-auto space-y-8">
@@ -33,9 +52,9 @@ export default function GiftCratePage() {
                 </header>
 
                 <div className="grid gap-4 md:grid-cols-3">
-                    <StatCard title="Monthly Rent" value="$1,250.00" icon={CalendarDays} />
-                    <StatCard title="Container Wallet" value="$5,820.50" icon={Wallet} />
-                    <StatCard title="Container Value" value="$75,000.00" icon={Box} description="($1 = 10C)" />
+                    <StatCard title="Monthly Rent" value={userData.monthlyRent || "$0.00"} icon={CalendarDays} />
+                    <StatCard title="Container Wallet" value={userData.containerWallet || "0C"} icon={Wallet} />
+                    <StatCard title="Container Value" value={`$${containerValue}`} icon={Box} description="($1 = 10C)" />
                 </div>
 
                 <Card>

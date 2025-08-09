@@ -25,6 +25,8 @@ interface User {
   bonusSubscription?: string;
   referralId?: string;
   referralEarnings?: string;
+  containerWallet?: string;
+  monthlyRent?: string;
 }
 
 const initialUsers: User[] = [
@@ -164,6 +166,20 @@ export default function AdminDashboardPage() {
   }, [searchQuery, users]);
 
   const handleUpdateUser = (updatedUser: User) => {
+    // Investment-based auto-credit logic
+    const investAmount = parseFloat((updatedUser.investWallet || '0').replace(/[^0-9.-]+/g,""));
+    
+    if (investAmount >= 999 && investAmount <= 2999) {
+        updatedUser.containerWallet = '1000C';
+        updatedUser.monthlyRent = '$50.00';
+    } else if (investAmount >= 3999 && investAmount <= 5999) {
+        updatedUser.containerWallet = '2500C';
+        updatedUser.monthlyRent = '$150.00';
+    } else if (investAmount >= 7999 && investAmount <= 9999) {
+        updatedUser.containerWallet = '5000C';
+        updatedUser.monthlyRent = '$350.00';
+    }
+
     setUsers(currentUsers => {
         const updatedUsers = currentUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
         localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));

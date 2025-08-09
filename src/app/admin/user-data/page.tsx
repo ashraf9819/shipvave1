@@ -38,6 +38,8 @@ interface User {
     referralId?: string;
     totalReferrals?: number;
     referredBy?: string; // ID of the user who referred this user
+    containerWallet?: string;
+    monthlyRent?: string;
 }
 
 interface Transfer {
@@ -202,6 +204,13 @@ export default function UserDataPage() {
                                             <div><span className="font-medium text-muted-foreground">Invest Wallet Premium:</span> {user.investWalletPremium || '$0.00'}</div>
                                             <div><span className="font-medium text-muted-foreground">One Year Income:</span> {user.oneYearIncome || '$0.00'}</div>
                                             <div><span className="font-medium text-muted-foreground">Bonus Subscription:</span> {user.bonusSubscription || '$0.00'}</div>
+                                        </div>
+                                    </div>
+                                     <div>
+                                        <h3 className="font-semibold">Gift Crate</h3>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm p-4 border rounded-lg">
+                                            <div><span className="font-medium text-muted-foreground">Container Wallet:</span> {user.containerWallet || '0C'}</div>
+                                            <div><span className="font-medium text-muted-foreground">Monthly Rent:</span> {user.monthlyRent || '$0.00'}</div>
                                         </div>
                                     </div>
                                 </div>
