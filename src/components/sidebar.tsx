@@ -42,14 +42,14 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
       href={item.href}
       onClick={() => onLinkClick(item.href)}
       className={cn(
-        "flex flex-col items-center justify-center text-center gap-2 rounded-xl p-4 transition-all duration-300 ease-in-out transform hover:-translate-y-1 hover:shadow-2xl",
+        "flex items-center gap-4 rounded-lg p-3 transition-colors duration-200",
         isActive
-          ? "bg-white/20 text-white font-bold shadow-lg ring-2 ring-white/50"
-          : "bg-white/10 text-white/90 hover:bg-white/20 hover:text-white"
+          ? "bg-white/20 text-white font-bold shadow-md"
+          : "text-white/80 hover:bg-white/10 hover:text-white"
       )}
     >
-      <item.icon className="h-7 w-7 transition-transform duration-300 ease-in-out group-hover:scale-110" />
-      <span className="text-xs font-semibold">{item.label}</span>
+      <item.icon className="h-5 w-5" />
+      <span className="text-sm font-medium">{item.label}</span>
     </Link>
   );
 
@@ -57,7 +57,7 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
 };
 
 const UserProfileCard = ({ user }: { user: UserProfile }) => (
-    <div className="flex items-center gap-4 p-4">
+    <div className="flex items-center gap-4 p-4 border-b border-white/20">
         <Avatar className="h-12 w-12 border-2 border-white/50">
             <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
             <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
@@ -97,8 +97,8 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
   );
 
   return (
-    <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white animate-background-pan bg-[length:200%_200%]">
-        <header className="flex items-center justify-between pb-4">
+    <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 text-white animate-background-pan bg-[length:200%_200%]">
+        <header className="flex items-center justify-between p-4 border-b border-white/20">
              <h2 className="text-lg font-bold text-white">Menu</h2>
             {isMobile && (
                 <SheetClose asChild>
@@ -111,11 +111,11 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
 
         <UserProfileCard user={user} />
       
-        <nav className="flex-grow grid grid-cols-2 gap-3 p-2 overflow-y-auto">
+        <nav className="flex-grow space-y-2 p-4 overflow-y-auto">
           {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onLinkClick={onLinkClick} />)}
         </nav>
 
-        <div className="mt-auto pt-2">
+        <div className="mt-auto p-4 border-t border-white/20">
             {isMobile ? <SheetClose asChild>{logoutButton}</SheetClose> : logoutButton}
         </div>
     </div>
