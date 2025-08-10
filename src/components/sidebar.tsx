@@ -42,13 +42,13 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
       href={item.href}
       onClick={() => onLinkClick(item.href)}
       className={cn(
-        "flex items-center gap-4 rounded-lg px-4 py-3 transition-all text-base",
+        "flex items-center gap-4 rounded-lg px-4 py-3 transition-all text-base group",
         isActive
-          ? "bg-white/10 text-white font-bold"
-          : "text-white/80 hover:bg-white/5 hover:text-white"
+          ? "bg-white/20 text-white font-bold shadow-lg"
+          : "text-white/80 hover:bg-white/10 hover:text-white hover:-translate-x-1"
       )}
     >
-      <item.icon className="h-5 w-5" />
+      <item.icon className="h-5 w-5 transition-transform group-hover:scale-110" />
       <span>{item.label}</span>
     </Link>
   );
