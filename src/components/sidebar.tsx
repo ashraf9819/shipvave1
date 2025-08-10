@@ -44,8 +44,8 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
       className={cn(
         "flex items-center gap-4 rounded-lg px-4 py-3 transition-all text-base",
         isActive
-          ? "bg-white/20 text-white font-bold"
-          : "text-white/80 hover:bg-white/10 hover:text-white"
+          ? "bg-white/10 text-white font-bold"
+          : "text-white/80 hover:bg-white/5 hover:text-white"
       )}
     >
       <item.icon className="h-5 w-5" />
@@ -89,7 +89,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
   const logoutButton = (
     <button
         onClick={handleLogout}
-        className="flex w-full items-center gap-4 rounded-lg px-4 py-3 text-base text-white/80 hover:bg-white/10 hover:text-white"
+        className="flex w-full items-center gap-4 rounded-lg px-4 py-3 text-base text-white/80 hover:bg-white/5 hover:text-white"
     >
         <LogOut className="h-5 w-5" />
         <span>Log Out</span>
@@ -97,12 +97,12 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
   );
 
   return (
-    <div className="flex h-full flex-col bg-accent p-4">
+    <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
         <header className="flex items-center justify-between pb-4">
             <h2 className="text-lg font-bold text-white">Menu</h2>
             {isMobile && (
                 <SheetClose asChild>
-                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
                         <X className="h-6 w-6" />
                     </Button>
                 </SheetClose>
@@ -124,7 +124,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
 
 export function Sidebar({ onLinkClick }: { onLinkClick: (href: string) => void }) {
   return (
-    <div className="hidden md:block w-72 border-r">
+    <div className="hidden md:block w-72 border-r bg-background">
         <NavContent onLinkClick={onLinkClick} />
     </div>
   );
