@@ -48,7 +48,7 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
           : "text-white/80 hover:bg-white/10 hover:text-white hover:-translate-x-1"
       )}
     >
-      <item.icon className="h-5 w-5 transition-transform group-hover:scale-110" />
+      <item.icon className="h-5 w-5 transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:-rotate-6" />
       <span>{item.label}</span>
     </Link>
   );
@@ -124,7 +124,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
 
 export function Sidebar({ onLinkClick }: { onLinkClick: (href: string) => void }) {
   return (
-    <div className="hidden md:block w-72 border-r bg-background">
+    <div className="hidden md:block w-72 border-r">
         <NavContent onLinkClick={onLinkClick} />
     </div>
   );
