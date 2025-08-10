@@ -42,24 +42,6 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
     </>
   );
 
-  if (isMobile) {
-    return (
-      <SheetClose asChild>
-        <Link
-          href={item.href}
-          onClick={handleClick}
-          className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
-            isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50",
-            "text-lg"
-          )}
-        >
-          {linkContent}
-        </Link>
-      </SheetClose>
-    );
-  }
-
   return (
     <Link
       href={item.href}
@@ -70,7 +52,7 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
         isActive
           ? "bg-primary text-primary-foreground font-semibold shadow-md"
           : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-        "text-base",
+        isMobile ? "text-lg" : "text-base",
         isCollapsed && "justify-center"
       )}
     >
@@ -102,9 +84,18 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
         <div className="flex flex-col h-full">
             <header className="flex items-center justify-between p-4 border-b">
                 <Logo />
+                 <SheetClose asChild>
+                    <Button variant="ghost" size="icon" className="md:hidden">
+                        <X className="h-6 w-6" />
+                    </Button>
+                </SheetClose>
             </header>
             <nav className="flex-grow flex flex-col gap-2 p-4">
-                {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />)}
+                {navItems.map((item) => (
+                  <SheetClose asChild key={item.href}>
+                    <NavLink item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />
+                  </SheetClose>
+                ))}
             </nav>
             <div className="p-4 border-t">
                  <SheetClose asChild>
