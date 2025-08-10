@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, ImageUp, Database, Settings, Headset, Megaphone } from "lucide-react";
+import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, Database, Settings, Headset, Megaphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { useState } from "react";
@@ -18,28 +18,27 @@ const navItems = [
   { href: "/admin/customer-report", icon: Headset, label: "Customer Report" },
   { href: "/admin/messages", icon: Megaphone, label: "Messages" },
   { href: "/admin/deposit-qr-code", icon: QrCode, label: "Deposit QR Code" },
-  { href: "/admin/image-upload", icon: ImageUp, label: "Image Upload" },
   { href: "/admin/user-data", icon: Database, label: "User Data" },
   { href: "/admin/settings", icon: Settings, label: "Site Settings" },
 ];
 
-function NavLink({ href, icon: Icon, label, pathname, onClick }: { href: string; icon: React.ElementType; label: string; pathname: string; onClick?: () => void }) {
+function NavLink({ href, icon: Icon, label, pathname, onClick, isMobile }: { href: string; icon: React.ElementType; label: string; pathname: string; onClick?: () => void; isMobile?: boolean }) {
   const isActive = pathname.startsWith(href);
-  return (
-    <SheetClose asChild>
-      <Link
-        href={href}
-        onClick={onClick}
-        className={cn(
-          "flex items-center gap-3 rounded-lg px-4 py-3 text-lg transition-all",
-          isActive ? "bg-white/10 text-white" : "text-gray-300 hover:bg-white/5 hover:text-white"
-        )}
-      >
-        <Icon className="h-6 w-6" />
-        {label}
-      </Link>
-    </SheetClose>
+  const linkContent = (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={cn(
+        "flex items-center gap-3 rounded-lg px-4 py-3 text-lg transition-all",
+        isActive ? "bg-white/10 text-white" : "text-gray-300 hover:bg-white/5 hover:text-white"
+      )}
+    >
+      <Icon className="h-6 w-6" />
+      {label}
+    </Link>
   );
+
+  return isMobile ? <SheetClose asChild>{linkContent}</SheetClose> : linkContent;
 }
 
 
@@ -51,6 +50,18 @@ function SidebarContent({ onLinkClick, isMobile = false }: { onLinkClick?: () =>
     if (onLinkClick) onLinkClick();
     router.push('/admin/login');
   }
+  
+  const logoutButton = (
+      <Button
+        onClick={handleLogout}
+        variant="ghost"
+        className="flex w-full items-center justify-start gap-3 rounded-lg px-4 py-3 text-lg text-gray-300 hover:bg-white/5 hover:text-white"
+      >
+        <LogOut className="h-6 w-6" />
+        Log Out
+      </Button>
+  );
+
 
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
@@ -66,20 +77,11 @@ function SidebarContent({ onLinkClick, isMobile = false }: { onLinkClick?: () =>
       </div>
       <nav className="flex flex-col gap-2">
         {navItems.map((item) => (
-          <NavLink key={item.href} {...item} pathname={pathname} onClick={onLinkClick} />
+          <NavLink key={item.href} {...item} pathname={pathname} onClick={onLinkClick} isMobile={isMobile} />
         ))}
       </nav>
       <div className="mt-auto">
-        <SheetClose asChild>
-          <Button
-            onClick={handleLogout}
-            variant="ghost"
-            className="flex w-full items-center justify-start gap-3 rounded-lg px-4 py-3 text-lg text-gray-300 hover:bg-white/5 hover:text-white"
-          >
-            <LogOut className="h-6 w-6" />
-            Log Out
-          </Button>
-        </SheetClose>
+        {isMobile ? <SheetClose asChild>{logoutButton}</SheetClose> : logoutButton}
       </div>
     </div>
   );
@@ -91,14 +93,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const pathname = usePathname();
 
-  if (pathname === '/admin/login' || pathname === '/admin/settings') {
+  if (pathname === '/admin/login' || pathname === '/admin/settings' || pathname === '/admin/image-upload') {
     return <>{children}</>;
   }
 
   return (
     <div className="flex min-h-screen bg-muted">
       <div className="hidden md:flex md:w-72">
-        <SidebarContent />
+        <SidebarContent onLinkClick={() => {}} />
       </div>
       <div className="flex flex-1 flex-col">
         <header className="flex h-16 items-center justify-between border-b bg-white px-4 md:justify-end">
