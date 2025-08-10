@@ -64,7 +64,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
                     </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-72 p-0 bg-background">
-                    <NavContent isMobile onLinkClick={(href) => handleLinkClick(href)} isCollapsed={false} toggleCollapse={() => {}}/>
+                    <NavContent isMobile onLinkClick={handleLinkClick} isCollapsed={false} toggleCollapse={() => {}}/>
                 </SheetContent>
             </Sheet>
             <Button variant="ghost" size="sm" onClick={() => {
