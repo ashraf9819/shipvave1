@@ -124,8 +124,10 @@ export default function SignupPage() {
 
     if (referralId) {
         const referringUserIndex = users.findIndex((user: any) => user.referralId === referralId);
-        if (referringUserIndex === -1) {
-            toast({
+        if (referringUserIndex !== -1) {
+            users[referringUserIndex].totalReferrals = (users[referringUserIndex].totalReferrals || 0) + 1;
+        } else {
+             toast({
                 variant: "destructive",
                 title: "Invalid Referral ID",
                 description: "The provided referral ID does not exist.",
@@ -158,7 +160,7 @@ export default function SignupPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
+    <main className="relative flex min-h-screen items-center justify-center p-4">
         <Image
             src={backgroundImage}
             alt="Logistics background with container ship, train, and truck"

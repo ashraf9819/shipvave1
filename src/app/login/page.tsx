@@ -58,7 +58,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
+    <main className="relative flex min-h-screen items-center justify-center p-4">
        <Image
         src={backgroundImage}
         alt="Logistics background with container ship, train, and truck"
