@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 
+const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
+
 interface WalletAddress {
     id: number;
     walletType: string;
@@ -34,6 +36,7 @@ interface UserData {
     monthlyIncome?: string;
     oneYearIncome?: string;
     id?: string;
+    name?: string;
     [key: string]: any;
 }
 
@@ -140,6 +143,16 @@ export default function WithdrawalPage() {
             title: "Withdrawal Request Submitted",
             description: `Successfully requested withdrawal of $${amount}. Your balance has been updated.`,
         });
+
+        // Add to rotating messages
+        const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
+        let messages = storedMessages ? JSON.parse(storedMessages) : [];
+        const newMessage = {
+            id: messages.length > 0 ? Math.max(...messages.map((m: any) => m.id)) + 1 : 1,
+            content: `${userData.name || 'A user'} just requested a withdrawal of $${amount}.`
+        };
+        messages.push(newMessage);
+        localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));
 
         // Reset form fields
         setAmount("");

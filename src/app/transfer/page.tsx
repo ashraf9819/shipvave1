@@ -13,6 +13,8 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowRightLeft, User, Wallet, DollarSign, Rocket } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
+
 interface TransferRequest {
     id: number;
     fromUserId: string;
@@ -26,6 +28,7 @@ interface TransferRequest {
 
 interface UserData {
     id?: string;
+    name?: string;
     monthlyIncome?: string;
     oneYearIncome?: string;
     investWallet?: string;
@@ -45,7 +48,7 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
             const allUsers: UserData[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
             const foundUser = allUsers.find(u => u.id === recipientId);
             if (foundUser) {
-                setRecipientName(foundUser.name);
+                setRecipientName(foundUser.name || "Unknown User");
             } else {
                 setRecipientName("User not found");
             }
@@ -97,6 +100,16 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
             title: "Transfer Successful",
             description: `Successfully transferred $${amount} to ${recipientId}.`,
         });
+
+        // Add to rotating messages
+        const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
+        let messages = storedMessages ? JSON.parse(storedMessages) : [];
+        const newMessage = {
+            id: messages.length > 0 ? Math.max(...messages.map((m: any) => m.id)) + 1 : 1,
+            content: `${currentUser.name || 'A user'} just transferred $${amount} to another user.`
+        };
+        messages.push(newMessage);
+        localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));
 
         // Reset form
         setAmount("");

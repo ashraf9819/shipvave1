@@ -13,6 +13,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useToast } from '@/hooks/use-toast';
 
 const DEPOSIT_SETTINGS_KEY = 'next-trade-deposit-settings';
+const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
+
 
 interface DepositSettings {
     qrCodeUrl: string;
@@ -49,6 +51,7 @@ interface DepositRequest {
 
 interface User {
     id: string;
+    name?: string;
 }
 
 
@@ -151,6 +154,16 @@ export default function PremiumDepositPage() {
             title: "Request Submitted",
             description: "Your premium deposit request has been successfully submitted.",
         });
+
+        // Add to rotating messages
+        const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
+        let messages = storedMessages ? JSON.parse(storedMessages) : [];
+        const newMessage = {
+            id: messages.length > 0 ? Math.max(...messages.map((m: any) => m.id)) + 1 : 1,
+            content: `${currentUser.name || 'A user'} just made a premium deposit of $${usdtAmount}.`
+        };
+        messages.push(newMessage);
+        localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));
         
         // Reset form
         setUsdtAmount('');
