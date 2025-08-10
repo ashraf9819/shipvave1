@@ -1,49 +1,14 @@
 
-
 "use client";
 
-import { Sidebar } from "./sidebar";
+import { Sidebar, NavContent } from "./sidebar";
 import { Button } from "@/components/ui/button";
-import { LogOut, Menu, X, LayoutDashboard, Landmark, CircleDollarSign, ArrowRightLeft, Lock, Wallet, Users, Trophy, Gift, LifeBuoy, Settings } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { AnimatedLogo } from "./animated-logo";
 import { Card } from "./ui/card";
-import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import Link from "next/link";
-import { cn } from "@/lib/utils";
-import { Logo } from "./logo";
-
-
-const navItems = [
-  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { href: "/deposit", icon: Landmark, label: "Deposit" },
-  { href: "/withdrawal", icon: CircleDollarSign, label: "Withdrawal" },
-  { href: "/transfer", icon: ArrowRightLeft, label: "Transfer" },
-  { href: "/premium-deposit", icon: Lock, label: "Premium Deposit" },
-  { href: "/wallet", icon: Wallet, label: "Wallet Address" },
-  { href: "/referrals", icon: Users, label: "My Referrals" },
-  { href: "/rank-reward", icon: Trophy, label: "Rank Reward" },
-  { href: "/gift-crate", icon: Gift, label: "Gift Crate" },
-  { href: "/support", icon: LifeBuoy, label: "Support" },
-  { href: "/profile", icon: Settings, label: "Settings" },
-];
-
-const MobileNavMenu = ({onLinkClick}: {onLinkClick: (href:string) => void}) => (
-    <div className="grid grid-cols-3 gap-4 p-4">
-        {navItems.map((item) => (
-            <DialogClose asChild key={item.href}>
-                 <Link href={item.href} onClick={() => onLinkClick(item.href)}>
-                    <Card className="aspect-square flex flex-col items-center justify-center text-center p-2 hover:bg-primary/10 hover:shadow-lg transition-all">
-                        <item.icon className="h-8 w-8 text-primary mb-2" />
-                        <span className="text-xs font-medium">{item.label}</span>
-                    </Card>
-                </Link>
-            </DialogClose>
-        ))}
-    </div>
-);
-
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
@@ -58,7 +23,6 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
         if (isMaintenanceMode) {
             router.replace('/maintenance');
         } else {
-            // Add a small delay to allow the animation to be seen
             const timer = setTimeout(() => setIsLoading(false), 500);
             return () => clearTimeout(timer);
         }
@@ -72,7 +36,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
         if (pathname !== href) {
             setIsNavigating(true);
         }
-        setIsMobileMenuOpen(false);
+        setIsMobileMenuOpen(false); // Close mobile menu on navigation
     };
 
 
@@ -86,29 +50,22 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-muted/30">
-      <Sidebar />
+      <Sidebar onLinkClick={handleLinkClick} />
        <div className="flex-1 flex flex-col min-w-0">
         <header className="md:hidden flex h-16 items-center justify-between border-b bg-background px-4">
-            <Dialog open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-                <DialogTrigger asChild>
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                <SheetTrigger asChild>
                     <Button variant="ghost" size="icon">
                         <Menu className="h-6 w-6" />
                     </Button>
-                </DialogTrigger>
-                <DialogContent className="h-full w-full max-h-screen max-w-full rounded-none p-0 flex flex-col">
-                    <DialogHeader className="flex flex-row items-center justify-between border-b p-4">
-                        <Logo />
-                        <DialogClose asChild>
-                             <Button variant="ghost" size="icon">
-                                <X className="h-6 w-6" />
-                            </Button>
-                        </DialogClose>
-                    </DialogHeader>
-                    <div className="overflow-y-auto">
-                        <MobileNavMenu onLinkClick={handleLinkClick} />
-                    </div>
-                </DialogContent>
-            </Dialog>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-full max-w-sm p-0 border-none">
+                    <NavContent isMobile={true} onLinkClick={handleLinkClick} />
+                </SheetContent>
+            </Sheet>
+            
+            <h1 className="text-lg font-bold">NexTrade</h1>
+
             <Button variant="ghost" size="icon" onClick={() => router.push('/login')}>
                 <LogOut className="h-5 w-5" />
             </Button>

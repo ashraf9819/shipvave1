@@ -1,15 +1,18 @@
 
-
 "use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, ChevronsRight, Settings, CircleDollarSign, X, ArrowRightLeft, Rocket, Users, LifeBuoy, Trophy, Gift } from "lucide-react";
+import { 
+    LayoutDashboard, Landmark, CircleDollarSign, ArrowRightLeft, 
+    Lock, Wallet, Users, Trophy, Gift, LifeBuoy, Settings, 
+    LogOut, ChevronsLeft, X 
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
-import { Logo } from "./logo";
-import { AnimatedLogo } from "./animated-logo";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { SheetClose } from "./ui/sheet";
 
 const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -25,108 +28,104 @@ const navItems = [
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
 
-const NavLink = ({ item, onClick, isCollapsed }: { item: typeof navItems[0], onClick?: (href: string) => void, isCollapsed?: boolean }) => {
-  const pathname = usePathname();
-  const isActive = pathname === item.href;
-  
-  const handleClick = () => {
-      if (onClick) {
-          onClick(item.href);
-      }
-  };
-
-  const linkContent = (
-    <>
-      <item.icon className="h-5 w-5" />
-      <span className={cn(isCollapsed && "hidden")}>{item.label}</span>
-    </>
-  );
-
-  return (
-    <Link
-      href={item.href}
-      onClick={handleClick}
-      title={isCollapsed ? item.label : undefined}
-      className={cn(
-        "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
-        isActive
-          ? "bg-primary text-primary-foreground font-semibold shadow-md"
-          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-        "text-base",
-        isCollapsed && "justify-center"
-      )}
-    >
-      {linkContent}
-    </Link>
-  );
+interface UserProfile {
+    name?: string;
+    email?: string;
 }
 
-const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
-    <div className={cn("flex items-center gap-2 px-4 h-16 border-b", isCollapsed ? "justify-center" : "justify-start")}>
-        <Logo className={cn("text-primary", isCollapsed && "[&>h1]:hidden")}/>
+const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], isMobile: boolean, onLinkClick: (href: string) => void }) => {
+  const pathname = usePathname();
+  const isActive = pathname === item.href;
+
+  const link = (
+    <Link
+      href={item.href}
+      onClick={() => onLinkClick(item.href)}
+      className={cn(
+        "flex items-center gap-4 rounded-lg px-4 py-3 transition-all text-base",
+        isActive
+          ? "bg-white/20 text-white font-bold"
+          : "text-white/80 hover:bg-white/10 hover:text-white"
+      )}
+    >
+      <item.icon className="h-5 w-5" />
+      <span>{item.label}</span>
+    </Link>
+  );
+
+  return isMobile ? <SheetClose asChild>{link}</SheetClose> : link;
+};
+
+const UserProfileCard = ({ user }: { user: UserProfile }) => (
+    <div className="flex items-center gap-4 p-4">
+        <Avatar className="h-12 w-12 border-2 border-white/50">
+            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
+            <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
+        </Avatar>
+        <div>
+            <p className="font-bold text-white">{user.name || "User"}</p>
+            <p className="text-xs text-white/80">{user.email || "user@example.com"}</p>
+        </div>
     </div>
 );
 
-
-export const NavContent = ({ isCollapsed, toggleCollapse, onLinkClick }: { isCollapsed: boolean; toggleCollapse: () => void; onLinkClick?: (href: string) => void; }) => {
+export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boolean, onLinkClick: (href: string) => void }) => {
   const router = useRouter();
+  const [user, setUser] = useState<UserProfile>({});
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('next-trade-logged-in-user');
+    if (storedUser) {
+        setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
   const handleLogout = () => {
-      if (onLinkClick) {
-          onLinkClick('/login'); // Trigger loading state
-      }
+      onLinkClick('/login');
       localStorage.removeItem('next-trade-logged-in-user');
       router.push('/login');
   }
 
+  const logoutButton = (
+    <button
+        onClick={handleLogout}
+        className="flex w-full items-center gap-4 rounded-lg px-4 py-3 text-base text-white/80 hover:bg-white/10 hover:text-white"
+    >
+        <LogOut className="h-5 w-5" />
+        <span>Log Out</span>
+    </button>
+  );
+
   return (
-    <div className="flex flex-col h-full bg-background">
-      <NavHeader isCollapsed={isCollapsed} />
-      <nav className="flex-grow flex flex-col gap-2 p-4">
-          {navItems.map((item) => <NavLink key={item.href} item={item} isCollapsed={isCollapsed} onClick={onLinkClick} />)}
-      </nav>
-      <div className="mt-auto p-2 border-t">
-          <Button variant="ghost" className="w-full justify-center text-muted-foreground hover:text-foreground mb-2" onClick={toggleCollapse} title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
-              {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
-          </Button>
-        <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && "justify-center")} onClick={handleLogout} title="Log Out">
-            <LogOut className="h-5 w-5" />
-            <span className={cn(isCollapsed && "hidden")}>Log Out</span>
-        </Button>
-      </div>
+    <div className="flex h-full flex-col bg-accent p-4">
+        <header className="flex items-center justify-between pb-4">
+            <h2 className="text-lg font-bold text-white">Menu</h2>
+            {isMobile && (
+                <SheetClose asChild>
+                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/20">
+                        <X className="h-6 w-6" />
+                    </Button>
+                </SheetClose>
+            )}
+        </header>
+
+        <UserProfileCard user={user} />
+      
+        <nav className="flex-grow flex flex-col gap-2 p-2 overflow-y-auto">
+          {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onLinkClick={onLinkClick} />)}
+        </nav>
+
+        <div className="mt-auto pt-2">
+            {isMobile ? <SheetClose asChild>{logoutButton}</SheetClose> : logoutButton}
+        </div>
     </div>
   )
 };
 
-
-export function Sidebar() {
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isNavigating, setIsNavigating] = useState(false);
-  const pathname = usePathname();
-  
-  const toggleCollapse = () => setIsCollapsed(!isCollapsed);
-  
-   useEffect(() => {
-        setIsNavigating(false);
-    }, [pathname]);
-
-  const handleLinkClick = (href: string) => {
-    if (pathname !== href) {
-        setIsNavigating(true);
-    }
-  };
-
-  if(isNavigating) {
-      return (
-          <div className={cn("hidden md:flex md:flex-col border-r transition-all duration-300 ease-in-out items-center justify-center", isCollapsed ? "w-20" : "w-64")}>
-              <AnimatedLogo />
-          </div>
-      )
-  }
-
+export function Sidebar({ onLinkClick }: { onLinkClick: (href: string) => void }) {
   return (
-    <div className={cn("hidden md:flex md:flex-col border-r transition-all duration-300 ease-in-out", isCollapsed ? "w-20" : "w-64")}>
-        <NavContent isCollapsed={isCollapsed} toggleCollapse={toggleCollapse} onLinkClick={handleLinkClick}/>
+    <div className="hidden md:block w-72 border-r">
+        <NavContent onLinkClick={onLinkClick} />
     </div>
   );
 }
