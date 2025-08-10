@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -68,7 +69,7 @@ const NavHeader = ({ isCollapsed }: { isCollapsed: boolean }) => (
 );
 
 
-export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleCollapse }: { isMobile?: boolean, onLinkClick?: (href: string) => void, isCollapsed: boolean, toggleCollapse: () => void }) => {
+export const NavContent = ({ isCollapsed, toggleCollapse, onLinkClick }: { isCollapsed: boolean; toggleCollapse: () => void; onLinkClick?: (href: string) => void; }) => {
   const router = useRouter();
 
   const handleLogout = () => {
@@ -79,36 +80,6 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
       router.push('/login');
   }
 
-  if (isMobile) {
-    return (
-        <div className="flex flex-col h-full">
-            <header className="flex items-center justify-between p-4 border-b">
-                <Logo />
-                 <SheetClose asChild>
-                    <Button variant="ghost" size="icon" className="md:hidden">
-                        <X className="h-6 w-6" />
-                    </Button>
-                </SheetClose>
-            </header>
-            <nav className="flex-grow flex flex-col gap-2 p-4">
-                {navItems.map((item) => (
-                  <SheetClose asChild key={item.href}>
-                    <NavLink item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />
-                  </SheetClose>
-                ))}
-            </nav>
-            <div className="p-4 border-t">
-                 <SheetClose asChild>
-                    <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={handleLogout}>
-                        <LogOut className="h-5 w-5" />
-                        <span>Log Out</span>
-                    </Button>
-                 </SheetClose>
-            </div>
-        </div>
-    )
-  }
-
   return (
     <div className="flex flex-col h-full bg-background">
       <NavHeader isCollapsed={isCollapsed} />
@@ -116,11 +87,9 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
           {navItems.map((item) => <NavLink key={item.href} item={item} isCollapsed={isCollapsed} onClick={onLinkClick} />)}
       </nav>
       <div className="mt-auto p-2 border-t">
-         {!isMobile && (
           <Button variant="ghost" className="w-full justify-center text-muted-foreground hover:text-foreground mb-2" onClick={toggleCollapse} title={isCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
               {isCollapsed ? <ChevronsRight className="h-5 w-5" /> : <ChevronsLeft className="h-5 w-5" />}
           </Button>
-        )}
         <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10", isCollapsed && "justify-center")} onClick={handleLogout} title="Log Out">
             <LogOut className="h-5 w-5" />
             <span className={cn(isCollapsed && "hidden")}>Log Out</span>

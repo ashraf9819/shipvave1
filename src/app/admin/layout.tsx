@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -25,17 +26,19 @@ const navItems = [
 function NavLink({ href, icon: Icon, label, pathname, onClick }: { href: string; icon: React.ElementType; label: string; pathname: string; onClick?: () => void }) {
   const isActive = pathname.startsWith(href);
   return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className={cn(
-        "flex items-center gap-3 rounded-lg px-4 py-3 text-lg transition-all",
-        isActive ? "bg-white/10 text-white" : "text-gray-300 hover:bg-white/5 hover:text-white"
-      )}
-    >
-      <Icon className="h-6 w-6" />
-      {label}
-    </Link>
+    <SheetClose asChild>
+      <Link
+        href={href}
+        onClick={onClick}
+        className={cn(
+          "flex items-center gap-3 rounded-lg px-4 py-3 text-lg transition-all",
+          isActive ? "bg-white/10 text-white" : "text-gray-300 hover:bg-white/5 hover:text-white"
+        )}
+      >
+        <Icon className="h-6 w-6" />
+        {label}
+      </Link>
+    </SheetClose>
   );
 }
 
@@ -43,6 +46,11 @@ function NavLink({ href, icon: Icon, label, pathname, onClick }: { href: string;
 function SidebarContent({ onLinkClick, isMobile = false }: { onLinkClick?: () => void, isMobile?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
+
+  const handleLogout = () => {
+    if (onLinkClick) onLinkClick();
+    router.push('/admin/login');
+  }
 
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
@@ -62,17 +70,16 @@ function SidebarContent({ onLinkClick, isMobile = false }: { onLinkClick?: () =>
         ))}
       </nav>
       <div className="mt-auto">
-        <Button
-          onClick={() => {
-            if (onLinkClick) onLinkClick();
-            router.push('/admin/login');
-          }}
-          variant="ghost"
-          className="flex w-full items-center justify-start gap-3 rounded-lg px-4 py-3 text-lg text-gray-300 hover:bg-white/5 hover:text-white"
-        >
-          <LogOut className="h-6 w-6" />
-          Log Out
-        </Button>
+        <SheetClose asChild>
+          <Button
+            onClick={handleLogout}
+            variant="ghost"
+            className="flex w-full items-center justify-start gap-3 rounded-lg px-4 py-3 text-lg text-gray-300 hover:bg-white/5 hover:text-white"
+          >
+            <LogOut className="h-6 w-6" />
+            Log Out
+          </Button>
+        </SheetClose>
       </div>
     </div>
   );
