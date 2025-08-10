@@ -35,6 +35,31 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
       }
   };
 
+  const linkContent = (
+    <>
+      <item.icon className="h-5 w-5" />
+      <span className={cn(isCollapsed && !isMobile && "hidden")}>{item.label}</span>
+    </>
+  );
+
+  if (isMobile) {
+    return (
+      <SheetClose asChild>
+        <Link
+          href={item.href}
+          onClick={handleClick}
+          className={cn(
+            "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
+            isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted/50",
+            "text-lg"
+          )}
+        >
+          {linkContent}
+        </Link>
+      </SheetClose>
+    );
+  }
+
   return (
     <Link
       href={item.href}
@@ -43,14 +68,13 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
       className={cn(
         "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
         isActive
-          ? (isMobile ? "bg-primary/10 text-primary" : "bg-primary text-primary-foreground font-semibold shadow-md")
-          : (isMobile ? "text-muted-foreground hover:bg-muted/50" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"),
-        isMobile ? "text-lg" : "text-base",
+          ? "bg-primary text-primary-foreground font-semibold shadow-md"
+          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+        "text-base",
         isCollapsed && "justify-center"
       )}
     >
-      <item.icon className="h-5 w-5" />
-      <span className={cn(isCollapsed && !isMobile && "hidden")}>{item.label}</span>
+      {linkContent}
     </Link>
   );
 }
@@ -83,10 +107,12 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
                 {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />)}
             </nav>
             <div className="p-4 border-t">
-                 <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={handleLogout}>
-                    <LogOut className="h-5 w-5" />
-                    <span>Log Out</span>
-                </Button>
+                 <SheetClose asChild>
+                    <Button variant="ghost" className={cn("w-full justify-start gap-3 text-muted-foreground", isMobile && "text-lg")} onClick={handleLogout}>
+                        <LogOut className="h-5 w-5" />
+                        <span>Log Out</span>
+                    </Button>
+                 </SheetClose>
             </div>
         </div>
     )
