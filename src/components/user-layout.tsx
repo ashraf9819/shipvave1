@@ -77,7 +77,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
             </Button>
         </header>
 
-        <main className="flex-grow md:p-8 overflow-y-auto">
+        <main className="flex-grow p-4 md:p-8 overflow-y-auto">
           <div 
             className="fixed top-0 right-0 w-1/2 h-full bg-gradient-to-br from-red-200 via-orange-200 to-yellow-200 opacity-20 blur-3xl -z-10"
             style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 80% 100%)' }}
