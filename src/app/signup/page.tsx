@@ -20,6 +20,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 
 const IMAGE_STORAGE_KEY = 'next-trade-uploaded-images';
 const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png";
+const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 
 
 export default function SignupPage() {
@@ -140,6 +141,17 @@ export default function SignupPage() {
     users.push(newUser);
     
     localStorage.setItem('next-trade-users', JSON.stringify(users));
+
+    // Add a welcome message to the rotating banner
+    const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
+    let messages = storedMessages ? JSON.parse(storedMessages) : [];
+    const newWelcomeMessage = {
+        id: messages.length > 0 ? Math.max(...messages.map((m: any) => m.id)) + 1 : 1,
+        content: `${fullname} has just joined!`
+    };
+    messages.push(newWelcomeMessage);
+    localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));
+
 
     toast({
       title: "Registration Successful",
