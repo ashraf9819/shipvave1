@@ -97,7 +97,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
   );
 
   return (
-    <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
+    <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white animate-background-pan bg-[length:200%_200%]">
         <header className="flex items-center justify-between pb-4">
             <h2 className="text-lg font-bold text-white">Menu</h2>
             {isMobile && (
