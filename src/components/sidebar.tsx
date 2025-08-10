@@ -78,11 +78,6 @@ export const NavContent = ({ isMobile = false, onLinkClick, isCollapsed, toggleC
         <div className="flex flex-col h-full">
             <header className="flex items-center justify-between p-4 border-b">
                 <Logo />
-                 <SheetClose asChild>
-                    <Button variant="ghost" size="icon" className="active:bg-primary/20">
-                        <X className="h-6 w-6" />
-                    </Button>
-                </SheetClose>
             </header>
             <nav className="flex-grow flex flex-col gap-2 p-4">
                 {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onClick={onLinkClick} isCollapsed={isCollapsed} />)}
