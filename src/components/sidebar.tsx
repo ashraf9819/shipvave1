@@ -42,14 +42,14 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
       href={item.href}
       onClick={() => onLinkClick(item.href)}
       className={cn(
-        "flex items-center gap-4 rounded-lg px-4 py-3 transition-all text-base group",
+        "flex flex-col items-center justify-center text-center gap-2 rounded-xl p-4 transition-all duration-300 ease-in-out transform hover:-translate-y-1 hover:shadow-2xl",
         isActive
-          ? "bg-white/20 text-white font-bold shadow-lg"
-          : "text-white/80 hover:bg-white/10 hover:text-white hover:-translate-x-1"
+          ? "bg-white/20 text-white font-bold shadow-lg ring-2 ring-white/50"
+          : "bg-white/10 text-white/90 hover:bg-white/20 hover:text-white"
       )}
     >
-      <item.icon className="h-5 w-5 transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:-rotate-6" />
-      <span>{item.label}</span>
+      <item.icon className="h-7 w-7 transition-transform duration-300 ease-in-out group-hover:scale-110" />
+      <span className="text-xs font-semibold">{item.label}</span>
     </Link>
   );
 
@@ -89,7 +89,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
   const logoutButton = (
     <button
         onClick={handleLogout}
-        className="flex w-full items-center gap-4 rounded-lg px-4 py-3 text-base text-white/80 hover:bg-white/5 hover:text-white"
+        className="flex w-full items-center justify-center gap-4 rounded-lg px-4 py-3 text-base text-white/80 bg-white/10 hover:bg-white/20 hover:text-white"
     >
         <LogOut className="h-5 w-5" />
         <span>Log Out</span>
@@ -99,7 +99,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
   return (
     <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white animate-background-pan bg-[length:200%_200%]">
         <header className="flex items-center justify-between pb-4">
-            <h2 className="text-lg font-bold text-white">Menu</h2>
+             <h2 className="text-lg font-bold text-white">Menu</h2>
             {isMobile && (
                 <SheetClose asChild>
                     <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
@@ -111,7 +111,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
 
         <UserProfileCard user={user} />
       
-        <nav className="flex-grow flex flex-col gap-2 p-2 overflow-y-auto">
+        <nav className="flex-grow grid grid-cols-2 gap-3 p-2 overflow-y-auto">
           {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onLinkClick={onLinkClick} />)}
         </nav>
 
