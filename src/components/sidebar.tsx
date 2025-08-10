@@ -8,7 +8,6 @@ import { LayoutDashboard, Landmark, Wallet, Lock, LogOut, Menu, ChevronsLeft, Ch
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState, useEffect } from "react";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "./ui/sheet";
 import { Logo } from "./logo";
 import { AnimatedLogo } from "./animated-logo";
 
@@ -26,7 +25,7 @@ const navItems = [
   { href: "/profile", icon: Settings, label: "Settings" },
 ];
 
-const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeof navItems[0], isMobile?: boolean, onClick?: (href: string) => void, isCollapsed?: boolean }) => {
+const NavLink = ({ item, onClick, isCollapsed }: { item: typeof navItems[0], onClick?: (href: string) => void, isCollapsed?: boolean }) => {
   const pathname = usePathname();
   const isActive = pathname === item.href;
   
@@ -39,7 +38,7 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
   const linkContent = (
     <>
       <item.icon className="h-5 w-5" />
-      <span className={cn(isCollapsed && !isMobile && "hidden")}>{item.label}</span>
+      <span className={cn(isCollapsed && "hidden")}>{item.label}</span>
     </>
   );
 
@@ -53,7 +52,7 @@ const NavLink = ({ item, isMobile = false, onClick, isCollapsed }: { item: typeo
         isActive
           ? "bg-primary text-primary-foreground font-semibold shadow-md"
           : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-        isMobile ? "text-lg" : "text-base",
+        "text-base",
         isCollapsed && "justify-center"
       )}
     >
