@@ -2,14 +2,14 @@
 
 "use client";
 
-import { Sidebar } from "./sidebar";
+import { Sidebar, NavContent } from "./sidebar";
 import { Button } from "@/components/ui/button";
 import { LogOut, Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { AnimatedLogo } from "./animated-logo";
 import { Card } from "./ui/card";
-import { MobileBottomNav } from "./mobile-bottom-nav";
+import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
@@ -17,6 +17,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const [isLoading, setIsLoading] = useState(true);
     const [isNavigating, setIsNavigating] = useState(false);
+    const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
 
 
     useEffect(() => {
@@ -34,6 +35,13 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
         setIsNavigating(false);
     }, [pathname]);
 
+    const handleLinkClick = (href: string) => {
+        if (pathname !== href) {
+            setIsNavigating(true);
+        }
+        setIsMobileSheetOpen(false);
+    };
+
 
     if (isLoading || isNavigating) {
       return (
@@ -47,7 +55,22 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-muted/30">
       <Sidebar />
        <div className="flex-1 flex flex-col min-w-0">
-        <main className="flex-grow p-4 md:p-6 overflow-y-auto mb-16 md:mb-0">
+        <header className="md:hidden flex h-16 items-center justify-between border-b bg-background px-4">
+           <Sheet open={isMobileSheetOpen} onOpenChange={setIsMobileSheetOpen}>
+                <SheetTrigger asChild>
+                    <Button variant="ghost" size="icon">
+                        <Menu className="h-6 w-6" />
+                    </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-64 p-0">
+                    <NavContent isCollapsed={false} toggleCollapse={() => {}} onLinkClick={handleLinkClick}/>
+                </SheetContent>
+            </Sheet>
+            <Button variant="ghost" size="icon" onClick={() => router.push('/login')}>
+                <LogOut className="h-5 w-5" />
+            </Button>
+        </header>
+        <main className="flex-grow p-4 md:p-6 overflow-y-auto">
           <div 
             className="fixed top-0 right-0 w-1/2 h-full bg-gradient-to-br from-red-200 via-orange-200 to-yellow-200 opacity-20 blur-3xl -z-10"
             style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 80% 100%)' }}
@@ -63,7 +86,6 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
                 <p>Copyright © 2016- 2025 ShipVave Operating Company, LLC. All Rights Reserved. The ShipVave word mark is a registered trademark of ShipVave Operating Company, LLC in the US and other countries. The ShipVave Company International Transport is a registered trademark of , LLC in the US.</p>
             </Card>
         </footer>
-        <MobileBottomNav />
       </div>
     </div>
   );
