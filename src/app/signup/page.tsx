@@ -132,10 +132,6 @@ export default function SignupPage() {
             });
             return;
         }
-        // Increment the referring user's totalReferrals count
-        const referringUser = users[referringUserIndex];
-        referringUser.totalReferrals = (referringUser.totalReferrals || 0) + 1;
-        users[referringUserIndex] = referringUser;
     }
 
     users.push(newUser);
