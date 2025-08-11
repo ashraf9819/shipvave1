@@ -264,7 +264,7 @@ export default function WithdrawalPage() {
                                         </ul>
                                     </div>
                                     
-                                    <div className="flex justify-end">
+                                    <div className="flex justify-center">
                                         <Button type="submit" size="lg">
                                             Submit Withdrawal Request
                                         </Button>
