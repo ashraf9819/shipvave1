@@ -15,7 +15,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const [isLoading, setIsLoading] = useState(true);
     const [isNavigating, setIsNavigating] = useState(false);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isMobileMenuОpen, setIsMobileMenuOpen] = useState(false);
 
 
     useEffect(() => {
@@ -53,7 +53,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
       <Sidebar onLinkClick={handleLinkClick} />
        <div className="flex-1 flex flex-col min-w-0">
         <header className="md:hidden flex h-16 items-center justify-between border-b bg-background px-4">
-            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <Sheet open={isMobileMenuОpen} onOpenChange={setIsMobileMenuOpen}>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon">
                         <Menu className="h-6 w-6" />
@@ -81,7 +81,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
           />
           {children}
         </main>
-         <footer className="p-4 hidden md:block">
+         <footer className="p-4">
             <Card className="bg-gray-900 text-gray-300 p-6 rounded-lg text-xs">
                 <p>Copyright © 2016- 2025 ShipVave Operating Company, LLC. All Rights Reserved. The ShipVave word mark is a registered trademark of ShipVave Operating Company, LLC in the US and other countries. The ShipVave Company International Transport is a registered trademark of , LLC in the US.</p>
             </Card>
