@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { UserLayout } from "@/components/user-layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,36 +12,77 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Trash2, Copy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+const WALLET_ADDRESS_STORAGE_KEY = 'next-trade-wallet-addresses';
+
+interface User {
+    id: string;
+}
+
 interface WalletAddress {
     id: number;
+    userId: string;
     walletType: string;
     address: string;
     createdAt: string;
 }
 
-const initialAddresses: WalletAddress[] = [
-    { id: 1, walletType: 'USDT-BEP20', address: '0x1234...abcd', createdAt: new Date().toLocaleString() },
-];
-
 export default function WalletPage() {
   const { toast } = useToast();
-  const [addresses, setAddresses] = useState(initialAddresses);
+  const [addresses, setAddresses] = useState<WalletAddress[]>([]);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem('next-trade-logged-in-user');
+    if (storedUser) {
+        const user = JSON.parse(storedUser);
+        setCurrentUser(user);
+        
+        const allAddresses: WalletAddress[] = JSON.parse(localStorage.getItem(WALLET_ADDRESS_STORAGE_KEY) || '[]');
+        const userAddresses = allAddresses.filter(addr => addr.userId === user.id);
+        setAddresses(userAddresses);
+    }
+  }, []);
   
   const handleAddAddress = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (!currentUser) {
+        toast({ title: "Error", description: "You must be logged in to add an address.", variant: "destructive" });
+        return;
+    }
+    
     const formData = new FormData(e.currentTarget);
-    const newAddress = {
-      id: addresses.length + 2,
-      walletType: formData.get('walletType') as string,
-      address: formData.get('address') as string,
+    const walletType = formData.get('walletType') as string;
+    const address = formData.get('address') as string;
+
+    if (!walletType || !address) {
+        toast({ title: "Error", description: "Please fill all fields.", variant: "destructive" });
+        return;
+    }
+
+    const allAddresses: WalletAddress[] = JSON.parse(localStorage.getItem(WALLET_ADDRESS_STORAGE_KEY) || '[]');
+
+    const newAddress: WalletAddress = {
+      id: allAddresses.length > 0 ? Math.max(...allAddresses.map(addr => addr.id)) + 1 : 1,
+      userId: currentUser.id,
+      walletType,
+      address,
       createdAt: new Date().toLocaleString(),
     };
-    setAddresses([...addresses, newAddress]);
+    
+    const updatedAddresses = [...allAddresses, newAddress];
+    localStorage.setItem(WALLET_ADDRESS_STORAGE_KEY, JSON.stringify(updatedAddresses));
+    setAddresses(prev => [...prev, newAddress]);
+
     toast({ title: "Success", description: "New wallet address added." });
     e.currentTarget.reset();
   };
 
   const handleDeleteAddress = (id: number) => {
+    const allAddresses: WalletAddress[] = JSON.parse(localStorage.getItem(WALLET_ADDRESS_STORAGE_KEY) || '[]');
+    const updatedAddresses = allAddresses.filter(addr => addr.id !== id);
+    localStorage.setItem(WALLET_ADDRESS_STORAGE_KEY, JSON.stringify(updatedAddresses));
+    
     setAddresses(addresses.filter(addr => addr.id !== id));
     toast({ title: "Success", description: "Wallet address removed.", variant: "destructive" });
   }
