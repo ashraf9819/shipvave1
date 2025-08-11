@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowRightLeft, User, Wallet, DollarSign, Rocket } from "lucide-react";
+import { ArrowRightLeft, User, Wallet, DollarSign, Rocket, Phone, KeyRound } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
@@ -29,6 +29,7 @@ interface TransferRequest {
 interface UserData {
     id?: string;
     name?: string;
+    mobile?: string;
     monthlyIncome?: string;
     oneYearIncome?: string;
     investWallet?: string;
@@ -42,6 +43,10 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
     const [wallet, setWallet] = useState("");
     const [recipientId, setRecipientId] = useState("");
     const [recipientName, setRecipientName] = useState("");
+    const [otp, setOtp] = useState("");
+    const [generatedOtp, setGeneratedOtp] = useState("");
+    const [otpSent, setOtpSent] = useState(false);
+    const [isOtpVerified, setIsOtpVerified] = useState(false);
 
     useEffect(() => {
         if (recipientId && recipientId.length > 3) {
@@ -57,8 +62,41 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
         }
     }, [recipientId]);
 
+    useEffect(() => {
+        if(otp.length === 6 && otp === generatedOtp) {
+            setIsOtpVerified(true);
+            toast({
+                title: "OTP Verified",
+                description: "You can now submit your transfer request."
+            })
+        } else {
+            setIsOtpVerified(false);
+        }
+    }, [otp, generatedOtp, toast]);
+
+    const handleSendOtp = () => {
+        const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        setGeneratedOtp(newOtp);
+        setOtpSent(true);
+        // In a real app, this would be sent via an SMS service.
+        toast({
+            title: "OTP Sent",
+            description: `An OTP has been sent to your number. For demo purposes, your OTP is: ${newOtp}`,
+        });
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (!isOtpVerified) {
+             toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Please verify the OTP before submitting.",
+            });
+            return;
+        }
+
         if (!amount || !wallet || !recipientId || !currentUser?.id) {
             toast({
                 variant: "destructive",
@@ -116,6 +154,10 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
         setWallet("");
         setRecipientId("");
         setRecipientName("");
+        setOtp("");
+        setGeneratedOtp("");
+        setOtpSent(false);
+        setIsOtpVerified(false);
     };
     
     return (
@@ -172,8 +214,38 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                     required
                 />
             </div>
+            <div className="space-y-2">
+                <Label htmlFor="mobile">Mobile Number</Label>
+                <div className="flex gap-2">
+                    <div className="relative flex-grow">
+                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Input id="mobile" value={currentUser?.mobile || ''} disabled className="h-12 rounded-lg pl-12" />
+                    </div>
+                    <Button type="button" onClick={handleSendOtp} disabled={otpSent} className="h-12 rounded-lg">
+                        {otpSent ? "OTP Sent" : "Send OTP"}
+                    </Button>
+                </div>
+            </div>
+
+            {otpSent && (
+            <div className="space-y-2">
+                <Label htmlFor={`otp-${type}`}>Enter OTP</Label>
+                <div className="relative">
+                        <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <Input
+                        id={`otp-${type}`}
+                        type="text"
+                        placeholder="Enter 6-digit OTP"
+                        maxLength={6}
+                        className="h-12 rounded-lg pl-12"
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value)}
+                    />
+                </div>
+            </div>
+            )}
             <div className="flex justify-center">
-                <Button type="submit">
+                <Button type="submit" disabled={!isOtpVerified}>
                     Submit {type} Transfer
                 </Button>
             </div>
