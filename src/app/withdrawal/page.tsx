@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
-import { AlertTriangle, Wallet, Landmark, Calendar, Banknote, Phone, KeyRound } from "lucide-react";
+import { AlertTriangle, Wallet, Landmark, Calendar, Banknote, Mail, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
@@ -39,7 +39,7 @@ interface UserData {
     monthlyRent?: string;
     id?: string;
     name?: string;
-    mobile?: string;
+    email?: string;
     [key: string]: any;
 }
 
@@ -113,10 +113,10 @@ export default function WithdrawalPage() {
         const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
         setGeneratedOtp(newOtp);
         setOtpSent(true);
-        // In a real app, this would be sent via an SMS service.
+        // In a real app, this would be sent via an email service.
         toast({
             title: "OTP Sent",
-            description: `An OTP has been sent to your number. For demo purposes, your OTP is: ${newOtp}`,
+            description: `An OTP has been sent to your email. For demo purposes, your OTP is: ${newOtp}`,
         });
     };
 
@@ -298,11 +298,11 @@ export default function WithdrawalPage() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="mobile">Mobile Number</Label>
+                                        <Label htmlFor="email">Email Address</Label>
                                         <div className="flex gap-2">
                                             <div className="relative flex-grow">
-                                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                                                <Input id="mobile" value={userData.mobile || ''} disabled className="h-12 rounded-full pl-12" />
+                                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                                <Input id="email" value={userData.email || ''} disabled className="h-12 rounded-full pl-12" />
                                             </div>
                                             <Button type="button" onClick={handleSendOtp} disabled={otpSent} className="h-12 rounded-full">
                                                 {otpSent ? "OTP Sent" : "Send OTP"}
