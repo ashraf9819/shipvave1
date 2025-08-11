@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Wallet } from "lucide-react";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 
@@ -35,6 +35,7 @@ interface WithdrawalRequest {
 interface UserData {
     monthlyIncome?: string;
     oneYearIncome?: string;
+    monthlyRent?: string;
     id?: string;
     name?: string;
     [key: string]: any;
@@ -88,6 +89,7 @@ export default function WithdrawalPage() {
         const walletKeyMap: { [key: string]: string } = {
             'Monthly Income': 'monthlyIncome',
             'One Year Income': 'oneYearIncome',
+            'Monthly Rent': 'monthlyRent',
         };
         const walletKey = walletKeyMap[wallet];
         const currentBalanceStr = (userData[walletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';
@@ -186,6 +188,14 @@ export default function WithdrawalPage() {
                                 <p className="text-3xl md:text-4xl font-bold">{userData.oneYearIncome || '$0.00'}</p>
                             </CardContent>
                         </Card>
+                         <Card className="text-center">
+                            <CardHeader>
+                                <CardTitle className="text-xl flex items-center justify-center gap-2"><Wallet className="h-5 w-5"/>Monthly Rent Wallet</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyRent || '$0.00'}</p>
+                            </CardContent>
+                        </Card>
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-lg">Withdrawal Calculator</CardTitle>
@@ -214,11 +224,12 @@ export default function WithdrawalPage() {
                                         <Label htmlFor="wallet">Select Wallet</Label>
                                         <Select onValueChange={setWallet} value={wallet} required>
                                             <SelectTrigger id="wallet" className="h-12 rounded-full">
-                                                <SelectValue placeholder="Monthly Income / one year Income" />
+                                                <SelectValue placeholder="Select a wallet to withdraw from" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="Monthly Income">Monthly Income Wallet ({userData.monthlyIncome || '$0.00'})</SelectItem>
                                                 <SelectItem value="One Year Income">One Year Income Wallet ({userData.oneYearIncome || '$0.00'})</SelectItem>
+                                                <SelectItem value="Monthly Rent">Monthly Rent Wallet ({userData.monthlyRent || '$0.00'})</SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
