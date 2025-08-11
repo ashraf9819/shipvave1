@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
-import { AlertTriangle, Wallet } from "lucide-react";
+import { AlertTriangle, Wallet, Landmark, Calendar, Banknote } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 
@@ -44,6 +45,21 @@ interface UserData {
 const initialAddresses: WalletAddress[] = [
     { id: 1, walletType: 'USDT-BEP20', address: '0x1234...abcd', createdAt: new Date().toLocaleString() },
 ];
+
+const WalletCard = ({ title, value, icon: Icon, className }: { title: string; value: string; icon: React.ElementType, className?: string }) => (
+    <Card className={cn("relative overflow-hidden text-white shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-2xl", className)}>
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500 to-indigo-600 opacity-90"></div>
+        <CardHeader className="relative z-10 flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">{title}</CardTitle>
+            <Icon className="h-5 w-5 text-white/80" />
+        </CardHeader>
+        <CardContent className="relative z-10">
+            <div className="text-4xl font-bold bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
+                {value || '$0.00'}
+            </div>
+        </CardContent>
+    </Card>
+);
 
 
 export default function WithdrawalPage() {
@@ -172,30 +188,9 @@ export default function WithdrawalPage() {
 
                 <div className="grid lg:grid-cols-3 gap-8 items-start">
                     <div className="lg:col-span-1 space-y-8">
-                        <Card className="text-center">
-                            <CardHeader>
-                                <CardTitle className="text-xl">Monthly Income Wallet</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyIncome || '$0.00'}</p>
-                            </CardContent>
-                        </Card>
-                         <Card className="text-center">
-                            <CardHeader>
-                                <CardTitle className="text-xl">ONE YEAR INCOME Wallet</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-3xl md:text-4xl font-bold">{userData.oneYearIncome || '$0.00'}</p>
-                            </CardContent>
-                        </Card>
-                         <Card className="text-center">
-                            <CardHeader>
-                                <CardTitle className="text-xl flex items-center justify-center gap-2"><Wallet className="h-5 w-5"/>Monthly Rent Wallet</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-3xl md:text-4xl font-bold">{userData.monthlyRent || '$0.00'}</p>
-                            </CardContent>
-                        </Card>
+                        <WalletCard title="Monthly Income Wallet" value={userData.monthlyIncome || '$0.00'} icon={Banknote} />
+                        <WalletCard title="One Year Income Wallet" value={userData.oneYearIncome || '$0.00'} icon={Calendar} />
+                        <WalletCard title="Monthly Rent Wallet" value={userData.monthlyRent || '$0.00'} icon={Landmark} />
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-lg">Withdrawal Calculator</CardTitle>
@@ -321,3 +316,5 @@ export default function WithdrawalPage() {
         </UserLayout>
     );
 }
+
+    
