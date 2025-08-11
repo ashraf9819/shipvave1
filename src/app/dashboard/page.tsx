@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { RotatingMessages } from "@/components/rotating-messages";
 import { differenceInDays } from 'date-fns';
+import { AdsBanner } from "@/components/ads-banner";
 
 interface UserData {
     investWallet?: string;
@@ -109,6 +110,8 @@ export default function DashboardPage() {
         </header>
         
         <RotatingMessages />
+        
+        <AdsBanner />
 
         <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
             <CardHeader>
