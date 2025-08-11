@@ -66,6 +66,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             </Avatar>
             <span className="font-semibold text-foreground">user: {user.name}</span>
           </div>
+          <span>User ID: {user.id}</span>
           <span className="break-all">Email address: {user.email}</span>
           <span>mobile number: {user.mobile}</span>
           <div className="flex items-center gap-2">
@@ -260,3 +261,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    
