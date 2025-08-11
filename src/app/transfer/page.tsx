@@ -172,7 +172,7 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                     required
                 />
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-center">
                 <Button type="submit">
                     Submit {type} Transfer
                 </Button>
