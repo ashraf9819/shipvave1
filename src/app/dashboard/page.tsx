@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { RotatingMessages } from "@/components/rotating-messages";
 import { differenceInDays } from 'date-fns';
 import { AdsBanner } from "@/components/ads-banner";
 
@@ -108,8 +107,6 @@ export default function DashboardPage() {
           </h1>
           <p className="text-muted-foreground mt-1">Here's your financial summary for today.</p>
         </header>
-        
-        <RotatingMessages />
         
         <AdsBanner />
 
