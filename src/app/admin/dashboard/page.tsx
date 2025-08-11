@@ -46,7 +46,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
     setLocalUser(prev => ({ ...prev, [name]: value }));
   }
 
-  const handleSaveChanges = (section: 'expense' | 'bonus' | 'referral') => {
+  const handleSaveChanges = (section: 'expense' | 'bonus' | 'referral' | 'gift') => {
     onUpdateUser(localUser);
     toast({ title: "Success", description: `Data for ${user.name} has been updated.` });
   }
@@ -136,6 +136,21 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             </div>
           </div>
 
+          <div className="border-t pt-6">
+            <h3 className="mb-2 text-center text-sm font-semibold uppercase tracking-wider text-muted-foreground">Gift Crate</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 items-end">
+                <div className="space-y-1">
+                  <label className="text-xs text-muted-foreground">Container Wallet</label>
+                  <Input name="containerWallet" value={localUser.containerWallet || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="0C" disabled/>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs text-muted-foreground">Monthly Rent</label>
+                  <Input name="monthlyRent" value={localUser.monthlyRent || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00" />
+                </div>
+                <Button onClick={() => handleSaveChanges('gift')} className="h-12 w-full rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-bold">Add</Button>
+            </div>
+          </div>
+
         </div>
       </CardContent>
     </Card>
@@ -197,7 +212,8 @@ export default function AdminDashboardPage() {
         'investWalletPremium', 
         'oneYearIncome', 
         'bonusSubscription', 
-        'referralEarnings'
+        'referralEarnings',
+        'monthlyRent'
     ];
 
     currencyFields.forEach(field => {
