@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
-import { AlertTriangle, Wallet, Landmark, Calendar, Banknote } from "lucide-react";
+import { AlertTriangle, Wallet, Landmark, Calendar, Banknote, Phone, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
@@ -39,6 +39,7 @@ interface UserData {
     monthlyRent?: string;
     id?: string;
     name?: string;
+    mobile?: string;
     [key: string]: any;
 }
 
@@ -70,6 +71,10 @@ export default function WithdrawalPage() {
     const [savedAddresses, setSavedAddresses] = useState<WalletAddress[]>(initialAddresses);
     const [userData, setUserData] = useState<UserData>({});
     const [withdrawalHistory, setWithdrawalHistory] = useState<WithdrawalRequest[]>([]);
+    const [otp, setOtp] = useState("");
+    const [generatedOtp, setGeneratedOtp] = useState("");
+    const [otpSent, setOtpSent] = useState(false);
+    const [isOtpVerified, setIsOtpVerified] = useState(false);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
@@ -88,11 +93,45 @@ export default function WithdrawalPage() {
             }
         }
     }, []);
+    
+    useEffect(() => {
+        if(otp.length === 6 && otp === generatedOtp) {
+            setIsOtpVerified(true);
+            toast({
+                title: "OTP Verified",
+                description: "You can now submit your withdrawal request."
+            })
+        } else {
+            setIsOtpVerified(false);
+        }
+    }, [otp, generatedOtp, toast]);
+
 
     const receivedAmount = (parseFloat(amount) * 0.98 || 0).toFixed(2); // Assuming 2% fee
 
+    const handleSendOtp = () => {
+        const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        setGeneratedOtp(newOtp);
+        setOtpSent(true);
+        // In a real app, this would be sent via an SMS service.
+        toast({
+            title: "OTP Sent",
+            description: `An OTP has been sent to your number. For demo purposes, your OTP is: ${newOtp}`,
+        });
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (!isOtpVerified) {
+             toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Please verify the OTP before submitting.",
+            });
+            return;
+        }
+
         if (!amount || !walletAddress || !wallet || !userData.id) {
             toast({
                 variant: "destructive",
@@ -176,6 +215,9 @@ export default function WithdrawalPage() {
         setAmount("");
         setWalletAddress("");
         setWallet("");
+        setOtp("");
+        setOtpSent(false);
+        setIsOtpVerified(false);
     };
 
     return (
@@ -255,6 +297,38 @@ export default function WithdrawalPage() {
                                         />
                                     </div>
 
+                                    <div className="space-y-2">
+                                        <Label htmlFor="mobile">Mobile Number</Label>
+                                        <div className="flex gap-2">
+                                            <div className="relative flex-grow">
+                                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                                <Input id="mobile" value={userData.mobile || ''} disabled className="h-12 rounded-full pl-12" />
+                                            </div>
+                                            <Button type="button" onClick={handleSendOtp} disabled={otpSent} className="h-12 rounded-full">
+                                                {otpSent ? "OTP Sent" : "Send OTP"}
+                                            </Button>
+                                        </div>
+                                    </div>
+
+                                    {otpSent && (
+                                    <div className="space-y-2">
+                                        <Label htmlFor="otp">Enter OTP</Label>
+                                        <div className="relative">
+                                             <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                                             <Input
+                                                id="otp"
+                                                type="text"
+                                                placeholder="Enter 6-digit OTP"
+                                                maxLength={6}
+                                                className="h-12 rounded-full pl-12"
+                                                value={otp}
+                                                onChange={(e) => setOtp(e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+                                    )}
+
+
                                     <div className="text-sm space-y-2">
                                         <p className="font-semibold flex items-center gap-2"><AlertTriangle className="h-4 w-4 text-yellow-500" /> Withdrawal Notice:</p>
                                         <ul className="list-disc list-inside space-y-1 text-xs pl-4 text-muted-foreground">
@@ -265,7 +339,7 @@ export default function WithdrawalPage() {
                                     </div>
                                     
                                     <div className="flex justify-center">
-                                        <Button type="submit" size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground">
+                                        <Button type="submit" size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground" disabled={!isOtpVerified}>
                                             Submit Withdrawal Request
                                         </Button>
                                     </div>
