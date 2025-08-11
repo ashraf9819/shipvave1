@@ -172,9 +172,11 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                     required
                 />
             </div>
-            <Button type="submit" className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
-                Submit {type} Transfer
-            </Button>
+            <div className="flex justify-end">
+                <Button type="submit">
+                    Submit {type} Transfer
+                </Button>
+            </div>
         </form>
     )
 }
