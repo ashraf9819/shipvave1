@@ -83,7 +83,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
         </main>
          <footer className="p-4">
             <Card className="bg-gray-900 text-gray-300 p-6 rounded-lg text-xs">
-                <p>Copyright © 2016- 2025 ShipVave Operating Company, LLC. All Rights Reserved. The ShipVave word mark is a registered trademark of ShipVave Operating Company, LLC in the US and other countries. The ShipVave Company International Transport is a registered trademark of , LLC in the US.</p>
+                <p>Copyright © 2022- 2025 ShipVave Operating Company, LLC. All Rights Reserved. The ShipVave word trademark mark is a registered trademark of ShipVave Operating Company, LLC in the US and other countries. The ShipVave Company International Transport is a registered trademark of , LLC in the US.</p>
             </Card>
         </footer>
       </div>
