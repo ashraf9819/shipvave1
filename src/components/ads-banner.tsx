@@ -50,7 +50,7 @@ export function AdsBanner() {
 
         const interval = setInterval(() => {
             setCurrentIndex((prevIndex) => (prevIndex + 1) % messages.length);
-        }, 5000); // Change message every 5 seconds
+        }, 1800000); // Change message every 30 minutes
 
         return () => clearInterval(interval);
     }, [messages]);
