@@ -145,7 +145,7 @@ export default function SignupPage() {
     let messages = storedMessages ? JSON.parse(storedMessages) : [];
     const newWelcomeMessage = {
         id: messages.length > 0 ? Math.max(...messages.map((m: any) => m.id)) + 1 : 1,
-        content: `${fullname} has just join ${newUser.country} Welcome to ${fullname}`
+        content: `${fullname} has just join from ${newUser.country}.`
     };
     messages.push(newWelcomeMessage);
     localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));

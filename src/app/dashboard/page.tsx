@@ -93,7 +93,7 @@ export default function DashboardPage() {
   return (
     <UserLayout>
       <div className="space-y-8">
-        <header>
+        <header className="relative">
           <h1 className="text-3xl font-bold font-headline">
             Welcome back,{' '}
             {isLoading ? (
@@ -106,9 +106,10 @@ export default function DashboardPage() {
             !
           </h1>
           <p className="text-muted-foreground mt-1">Here's your financial summary for today.</p>
+          <div className="absolute top-0 right-0">
+             <AdsBanner />
+          </div>
         </header>
-        
-        <AdsBanner />
 
         <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
             <CardHeader>
