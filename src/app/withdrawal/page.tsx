@@ -47,8 +47,8 @@ const initialAddresses: WalletAddress[] = [
 ];
 
 const WalletCard = ({ title, value, icon: Icon, className }: { title: string; value: string; icon: React.ElementType, className?: string }) => (
-    <Card className={cn("relative overflow-hidden text-white shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-2xl", className)}>
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500 to-indigo-600 opacity-90"></div>
+    <Card className={cn("relative overflow-hidden text-white shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-2xl bg-gradient-to-br from-purple-600 to-indigo-700", className)}>
+        <div className="absolute inset-0 bg-primary/80 opacity-90"></div>
         <CardHeader className="relative z-10 flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{title}</CardTitle>
             <Icon className="h-5 w-5 text-white/80" />
@@ -265,7 +265,7 @@ export default function WithdrawalPage() {
                                     </div>
                                     
                                     <div className="flex justify-center">
-                                        <Button type="submit" size="lg">
+                                        <Button type="submit" size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground">
                                             Submit Withdrawal Request
                                         </Button>
                                     </div>
