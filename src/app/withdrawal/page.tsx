@@ -264,9 +264,11 @@ export default function WithdrawalPage() {
                                         </ul>
                                     </div>
                                     
-                                    <Button type="submit" className="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold text-lg py-6 rounded-full shadow-lg hover:shadow-xl transition-all duration-300">
-                                        Submit Withdrawal Request
-                                    </Button>
+                                    <div className="flex justify-end">
+                                        <Button type="submit" size="lg">
+                                            Submit Withdrawal Request
+                                        </Button>
+                                    </div>
                                 </form>
                             </CardContent>
                         </Card>
