@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { differenceInDays } from 'date-fns';
+import { differenceInDays, addDays } from 'date-fns';
 import { AdsBanner } from "@/components/ads-banner";
 
 interface UserData {
@@ -25,7 +25,7 @@ interface UserData {
     createdAt?: string;
 }
 
-const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName }: { title: string; value: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string }) => (
+const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode }) => (
     <Card className={cn("bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none", className)}>
       <CardContent className="pt-6">
         <div className="flex items-center gap-4">
@@ -34,12 +34,63 @@ const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassNa
             </div>
             <div>
                 <p className="text-sm text-muted-foreground uppercase tracking-wider">{title}</p>
-                {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : <p className={cn("text-2xl font-bold mt-1", valueClassName)}>{value}</p>}
+                {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : (
+                    children || <p className={cn("text-2xl font-bold mt-1", valueClassName)}>{value}</p>
+                )}
             </div>
         </div>
       </CardContent>
     </Card>
 );
+
+const SubscriptionTimer = ({ expiryDate }: { expiryDate: Date }) => {
+    const calculateTimeLeft = () => {
+        const difference = +expiryDate - +new Date();
+        let timeLeft = {
+            days: 0,
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+        };
+
+        if (difference > 0) {
+            timeLeft = {
+                days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+                hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+                minutes: Math.floor((difference / 1000 / 60) % 60),
+                seconds: Math.floor((difference / 1000) % 60),
+            };
+        }
+        return timeLeft;
+    };
+
+    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft());
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setTimeLeft(calculateTimeLeft());
+        }, 1000);
+
+        return () => clearTimeout(timer);
+    });
+
+    const formatTime = (time: number) => time.toString().padStart(2, '0');
+
+    return (
+        <div className="mt-1 font-bold">
+             <div className="grid grid-cols-4 gap-1 text-center">
+                <div className="text-sm">{formatTime(timeLeft.days)}</div>
+                <div className="text-sm">{formatTime(timeLeft.hours)}</div>
+                <div className="text-sm">{formatTime(timeLeft.minutes)}</div>
+                <div className="text-sm">{formatTime(timeLeft.seconds)}</div>
+                <div className="text-xs font-light text-muted-foreground">DAYS</div>
+                <div className="text-xs font-light text-muted-foreground">HRS</div>
+                <div className="text-xs font-light text-muted-foreground">MIN</div>
+                <div className="text-xs font-light text-muted-foreground">SEC</div>
+            </div>
+        </div>
+    );
+};
 
 export default function DashboardPage() {
     const [userData, setUserData] = useState<UserData>({});
@@ -71,23 +122,18 @@ export default function DashboardPage() {
         setIsLoading(false);
     }, []);
 
-    const isSubscriptionActive = () => {
+    const getSubscriptionStatus = () => {
         if (!userData.createdAt) {
-            // If no createdAt date, consider it a legacy account with a standard subscription value.
-            return userData.subscription !== "$0.00";
+            return { isActive: userData.subscription !== "$0.00", isLegacy: true };
         }
-        const accountAgeInDays = differenceInDays(new Date(), new Date(userData.createdAt));
-        return accountAgeInDays <= 90;
+        const registrationDate = new Date(userData.createdAt);
+        const expiryDate = addDays(registrationDate, 90);
+        const isActive = new Date() < expiryDate;
+        
+        return { isActive, expiryDate, isLegacy: false };
     };
-
-    const getSubscriptionValue = () => {
-        if (isSubscriptionActive()) {
-            return "FREE";
-        }
-        return "Ended";
-    };
-
-    const subscriptionValue = getSubscriptionValue();
+    
+    const { isActive: isSubscriptionActive, expiryDate, isLegacy } = getSubscriptionStatus();
 
 
   return (
@@ -108,7 +154,7 @@ export default function DashboardPage() {
                 </h1>
                 <p className="text-muted-foreground mt-1">Here's your financial summary for today.</p>
             </div>
-          <div className="mt-4 md:mt-0 md:absolute md:top-0 md:right-0">
+          <div className="mt-4 md:mt-0">
              <AdsBanner />
           </div>
         </header>
@@ -142,12 +188,22 @@ export default function DashboardPage() {
                     />
                     <StatCard 
                         title="Subscription" 
-                        value={subscriptionValue} 
                         icon={Star} 
                         isLoading={isLoading}
-                        className={subscriptionValue === "FREE" ? "relative overflow-hidden" : ""}
-                        valueClassName={subscriptionValue === "FREE" ? "font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]" : ""}
-                    />
+                        className={isSubscriptionActive ? "relative overflow-hidden" : ""}
+                    >
+                       {!isLoading && (
+                            isSubscriptionActive ? (
+                                isLegacy ? (
+                                    <p className="text-2xl font-bold mt-1 font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">FREE</p>
+                                ) : (
+                                    <SubscriptionTimer expiryDate={expiryDate!} />
+                                )
+                            ) : (
+                                <p className="text-2xl font-bold mt-1">Ended</p>
+                            )
+                        )}
+                    </StatCard>
                 </div>
                 <div className="flex justify-center">
                     <Link href="/deposit">
