@@ -5,12 +5,10 @@ import nodemailer from 'nodemailer';
 export async function POST(req: NextRequest) {
     const { to, subject, body } = await req.json();
 
-    // IMPORTANT: You must replace these with your actual Gmail credentials
-    // It's highly recommended to use environment variables for security.
-    const user = process.env.GMAIL_EMAIL;
+    const user = process.env.GMAIL_EMAIL || 'ashrafkhan9819@gmail.com';
     const pass = process.env.GMAIL_APP_PASSWORD;
 
-    if (!user || !pass) {
+    if (!pass) {
         console.error('Gmail credentials are not set in environment variables.');
         return NextResponse.json({ error: 'Server configuration error: missing email credentials.' }, { status: 500 });
     }

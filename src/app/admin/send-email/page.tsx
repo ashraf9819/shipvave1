@@ -16,9 +16,11 @@ export default function SendEmailPage() {
     const [recipient, setRecipient] = useState('');
     const [subject, setSubject] = useState('');
     const [message, setMessage] = useState('');
+    const [isSending, setIsSending] = useState(false);
 
-    const handleSendEmail = (e: React.FormEvent) => {
+    const handleSendEmail = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsSending(true);
 
         if (!recipient || !subject || !message) {
             toast({
@@ -26,27 +28,49 @@ export default function SendEmailPage() {
                 title: "Error",
                 description: "Please fill out all fields.",
             });
+            setIsSending(false);
             return;
         }
-
-        // In a real application, you would integrate with an email sending service here.
-        // For this demo, we'll just show a success toast.
         
-        console.log({
-            recipient,
-            subject,
-            message,
-        });
+        try {
+            const response = await fetch('/api/send-email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    to: recipient,
+                    subject: subject,
+                    body: message
+                })
+            });
 
-        toast({
-            title: "Email Sent (Simulation)",
-            description: `An email has been sent to ${recipient}.`,
-        });
-
-        // Reset form
-        setRecipient('');
-        setSubject('');
-        setMessage('');
+            if(response.ok) {
+                toast({
+                    title: "Email Sent",
+                    description: `An email has been sent to ${recipient}.`,
+                });
+                // Reset form
+                setRecipient('');
+                setSubject('');
+                setMessage('');
+            } else {
+                const errorData = await response.json();
+                toast({
+                    variant: "destructive",
+                    title: "Failed to Send Email",
+                    description: errorData.error || "An unknown error occurred.",
+                });
+            }
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Failed to Send Email",
+                description: "Could not connect to the email service. Please check your connection and try again.",
+            });
+        } finally {
+            setIsSending(false);
+        }
     };
 
     return (
@@ -75,6 +99,7 @@ export default function SendEmailPage() {
                                     value={recipient}
                                     onChange={(e) => setRecipient(e.target.value)}
                                     required
+                                    disabled={isSending}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -85,6 +110,7 @@ export default function SendEmailPage() {
                                     value={subject}
                                     onChange={(e) => setSubject(e.target.value)}
                                     required
+                                    disabled={isSending}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -96,11 +122,13 @@ export default function SendEmailPage() {
                                     value={message}
                                     onChange={(e) => setMessage(e.target.value)}
                                     required
+                                    disabled={isSending}
                                 />
                             </div>
                             <div className="flex justify-end">
-                                <Button type="submit">
-                                    <Send className="mr-2 h-4 w-4" /> Send Email
+                                <Button type="submit" disabled={isSending}>
+                                    <Send className="mr-2 h-4 w-4" /> 
+                                    {isSending ? 'Sending...' : 'Send Email'}
                                 </Button>
                             </div>
                         </form>

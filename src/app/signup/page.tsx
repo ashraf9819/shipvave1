@@ -30,6 +30,7 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [backgroundImage, setBackgroundImage] = useState(FALLBACK_IMAGE_URL);
   const [contactNumber, setContactNumber] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const storedImages = localStorage.getItem(IMAGE_STORAGE_KEY);
@@ -50,6 +51,7 @@ export default function SignupPage() {
 
   const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsSubmitting(true);
     const form = e.currentTarget;
     const formData = new FormData(form);
     const fullname = formData.get('fullname') as string;
@@ -66,6 +68,7 @@ export default function SignupPage() {
             title: "Invalid Password",
             description: "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.",
         });
+        setIsSubmitting(false);
         return;
     }
 
@@ -75,6 +78,7 @@ export default function SignupPage() {
         title: "Signup Failed",
         description: "Passwords do not match.",
       });
+      setIsSubmitting(false);
       return;
     }
 
@@ -88,6 +92,7 @@ export default function SignupPage() {
             title: "Signup Failed",
             description: "This email address is already in use.",
         });
+        setIsSubmitting(false);
         return;
     }
 
@@ -98,6 +103,7 @@ export default function SignupPage() {
             title: "Signup Failed",
             description: "This contact number is already in use.",
         });
+        setIsSubmitting(false);
         return;
     }
     
@@ -132,6 +138,7 @@ export default function SignupPage() {
                 title: "Invalid Referral ID",
                 description: "The provided referral ID does not exist.",
             });
+            setIsSubmitting(false);
             return;
         }
     }
@@ -140,7 +147,6 @@ export default function SignupPage() {
     
     localStorage.setItem('next-trade-users', JSON.stringify(users));
 
-    // Add a welcome message to the rotating banner
     const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
     let messages = storedMessages ? JSON.parse(storedMessages) : [];
     const newWelcomeMessage = {
@@ -152,6 +158,8 @@ export default function SignupPage() {
 
     // Send welcome email
     try {
+      const emailBody = `Welcome, ${newUser.name}\n\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`;
+      
       const emailResponse = await fetch('/api/send-email', {
         method: 'POST',
         headers: {
@@ -160,7 +168,7 @@ export default function SignupPage() {
         body: JSON.stringify({
           to: newUser.email,
           subject: `Welcome to ShipVave-${newUser.id}`,
-          body: `Welcome, ${newUser.name}\n\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`
+          body: emailBody,
         }),
       });
 
@@ -187,6 +195,8 @@ export default function SignupPage() {
 
     form.reset();
     setContactNumber("");
+    setIsSubmitting(false);
+    router.push('/login');
   };
 
   return (
@@ -212,7 +222,7 @@ export default function SignupPage() {
                 <Label htmlFor="fullname">Full Name</Label>
                 <div className="relative">
                     <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="fullname" name="fullname" placeholder="John Doe" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Input id="fullname" name="fullname" placeholder="John Doe" required disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
                 </div>
               </div>
 
@@ -220,7 +230,7 @@ export default function SignupPage() {
                 <Label htmlFor="country">Country</Label>
                  <div className="relative">
                     <Globe className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
-                    <Select name="country" required onValueChange={handleCountryChange}>
+                    <Select name="country" required onValueChange={handleCountryChange} disabled={isSubmitting}>
                       <SelectTrigger id="country" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400">
                         <SelectValue placeholder="Select your country" />
                       </SelectTrigger>
@@ -245,6 +255,7 @@ export default function SignupPage() {
                         type="tel" 
                         placeholder="Contact number" 
                         required 
+                        disabled={isSubmitting}
                         className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400"
                         value={contactNumber}
                         onChange={(e) => setContactNumber(e.target.value)}
@@ -256,7 +267,7 @@ export default function SignupPage() {
                 <Label htmlFor="email">Email Address</Label>
                  <div className="relative">
                     <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="email" name="email" type="email" placeholder="you@example.com" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
                  </div>
                 <p className="text-xs text-gray-500 px-4">Please enter the correct email address. This cannot be changed later.</p>
               </div>
@@ -283,7 +294,7 @@ export default function SignupPage() {
                 </div>
                  <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Password" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 pr-12 text-white placeholder-gray-400" />
+                    <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Password" disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 pr-12 text-white placeholder-gray-400" />
                     <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-gray-400 hover:text-white" onClick={() => setShowPassword(!showPassword)}>
                       {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </Button>
@@ -294,7 +305,7 @@ export default function SignupPage() {
                 <Label htmlFor="confirm-password">Confirm Password</Label>
                  <div className="relative">
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 pr-12 text-white placeholder-gray-400" />
+                    <Input id="confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" required disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 pr-12 text-white placeholder-gray-400" />
                     <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-gray-400 hover:text-white" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
                       {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </Button>
@@ -305,21 +316,21 @@ export default function SignupPage() {
                 <Label htmlFor="referral">Referral ID (Optional)</Label>
                  <div className="relative">
                     <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="referral" name="referral" placeholder="Enter referral ID" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Input id="referral" name="referral" placeholder="Enter referral ID" disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
                 </div>
               </div>
 
               <Captcha />
 
               <div className="flex items-center space-x-2 px-2">
-                <Checkbox id="terms" required className="border-gray-500 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500" />
+                <Checkbox id="terms" required disabled={isSubmitting} className="border-gray-500 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500" />
                 <Label htmlFor="terms" className="text-sm font-normal text-gray-400">
                   I agree with the website's <Link href="#" className="font-semibold text-white hover:underline">Terms and Conditions</Link>
                 </Label>
               </div>
 
-              <Button type="submit" className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
-                REGISTER NOW
+              <Button type="submit" disabled={isSubmitting} className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
+                {isSubmitting ? "REGISTERING..." : "REGISTER NOW"}
               </Button>
             </form>
           </CardContent>
