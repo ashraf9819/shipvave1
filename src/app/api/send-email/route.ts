@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     });
 
     const mailOptions = {
-        from: `ShipVave <${user}>`,
+        from: `ShipVave . ashrfkhan9819@gmail.com`,
         to: to,
         subject: subject,
         text: body,

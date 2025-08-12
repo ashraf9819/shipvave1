@@ -123,7 +123,7 @@ export default function SignupPage() {
       bonusSubscription: "$0.00",
       referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
       totalReferrals: 0,
-      referralEarnings: "$0",
+      referralEarnings: "$0.00",
       referredBy: referralId || undefined,
       createdAt: new Date().toISOString(),
     };
@@ -158,7 +158,16 @@ export default function SignupPage() {
 
     // Send welcome email
     try {
-      const emailBody = `Welcome, ${newUser.name}\n\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`;
+      const emailBody = `Welcome, ${newUser.name}
+Congratulations on signing up with SHIPVAVE.
+We welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.
+For reference, here's your login information:
+
+Userid: ${newUser.id}
+Profile Password: ${newUser.password}
+
+Thanks,
+ShipVave Team`;
       
       const emailResponse = await fetch('/api/send-email', {
         method: 'POST',
