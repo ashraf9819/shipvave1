@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, Database, Settings, Headset, Wallet as WalletIcon } from "lucide-react";
+import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, Database, Settings, Headset, Wallet as WalletIcon, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { useState } from "react";
@@ -20,6 +20,7 @@ const navItems = [
   { href: "/admin/deposit-qr-code", icon: QrCode, label: "Deposit QR Code" },
   { href: "/admin/user-data", icon: Database, label: "User Data" },
   { href: "/admin/settings", icon: Settings, label: "Site Settings" },
+  { href: "/admin/send-email", icon: Mail, label: "Send Email" },
 ];
 
 function NavLink({ href, icon: Icon, label, pathname, onClick, isMobile }: { href: string; icon: React.ElementType; label: string; pathname: string; onClick?: () => void; isMobile?: boolean }) {
@@ -93,7 +94,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
   const pathname = usePathname();
 
-  if (pathname === '/admin/login' || pathname === '/admin/settings' || pathname === '/admin/image-upload') {
+  if (pathname === '/admin/login' || pathname === '/admin/settings' || pathname === '/admin/image-upload' || pathname === '/admin/send-email') {
     return <>{children}</>;
   }
 
