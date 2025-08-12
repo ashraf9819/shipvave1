@@ -157,7 +157,7 @@ export default function SignupPage() {
         subject: `Welcome to ShipVave-${newUser.id}`,
         message: `Welcome, ${newUser.name}\n\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`
     };
-    console.log("--- SIMULATED EMAIL SENT ---");
+    console.log("--- SIMULATED WELCOME EMAIL ---");
     console.log(emailContent);
 
 
@@ -316,3 +316,5 @@ export default function SignupPage() {
     </main>
   );
 }
+
+    
