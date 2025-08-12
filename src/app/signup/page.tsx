@@ -48,7 +48,7 @@ export default function SignupPage() {
     }
   };
 
-  const handleSignup = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
@@ -150,21 +150,41 @@ export default function SignupPage() {
     messages.push(newWelcomeMessage);
     localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));
 
-    // Simulate sending email
-    const emailContent = {
-        from: "ShipVave <ashrfkhan9819@gmail.com>",
-        to: newUser.email,
-        subject: `Welcome to ShipVave-${newUser.id}`,
-        message: `Welcome, ${newUser.name}\n\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`
-    };
-    console.log("--- SIMULATED WELCOME EMAIL ---");
-    console.log(emailContent);
+    // Send welcome email
+    try {
+      const emailResponse = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          to: newUser.email,
+          subject: `Welcome to ShipVave-${newUser.id}`,
+          body: `Welcome, ${newUser.name}\n\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`
+        }),
+      });
 
+      if (emailResponse.ok) {
+        toast({
+          title: "Registration Successful",
+          description: "A welcome email has been sent.",
+        });
+      } else {
+         const errorData = await emailResponse.json();
+         toast({
+            title: "Registration Successful, but email failed.",
+            description: errorData.error || "Could not send welcome email.",
+            variant: "destructive"
+        });
+      }
+    } catch (error) {
+       toast({
+            title: "Registration Successful, but email failed.",
+            description: "An error occurred while trying to send the welcome email.",
+            variant: "destructive"
+        });
+    }
 
-    toast({
-      title: "Registration Successful",
-      description: "A welcome email has been sent.",
-    });
     form.reset();
     setContactNumber("");
   };
@@ -316,5 +336,3 @@ export default function SignupPage() {
     </main>
   );
 }
-
-    
