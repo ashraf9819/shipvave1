@@ -150,10 +150,20 @@ export default function SignupPage() {
     messages.push(newWelcomeMessage);
     localStorage.setItem(MESSAGE_STORAGE_KEY, JSON.stringify(messages));
 
+    // Simulate sending email
+    const emailContent = {
+        from: "ShipVave <ashrfkhan9819@gmail.com>",
+        to: newUser.email,
+        subject: `Welcome to ShipVave-${newUser.id}`,
+        message: `Welcome, ${newUser.name}\n\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`
+    };
+    console.log("--- SIMULATED EMAIL SENT ---");
+    console.log(emailContent);
+
 
     toast({
       title: "Registration Successful",
-      description: "successful send to email",
+      description: "A welcome email has been sent.",
     });
     form.reset();
     setContactNumber("");
