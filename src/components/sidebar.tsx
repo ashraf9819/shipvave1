@@ -23,7 +23,6 @@ const navItems = [
   { href: "/premium-deposit", icon: Lock, label: "Premium Deposit" },
   { href: "/wallet", icon: Wallet, label: "Wallet Address" },
   { href: "/referrals", icon: Users, label: "My Referrals" },
-  { href: "/rank-reward", icon: Trophy, label: "Rank Reward" },
   { href: "/gift-crate", icon: Gift, label: "Gift Crate" },
   { href: "/support", icon: LifeBuoy, label: "Support" },
   { href: "/profile", icon: Settings, label: "Settings" },
