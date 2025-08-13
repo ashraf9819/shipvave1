@@ -3,6 +3,7 @@
 
 import { cn } from '@/lib/utils';
 import { Ship } from 'lucide-react';
+import { Logo } from './logo';
 
 export function AnimatedLogo() {
   return (
@@ -19,12 +20,7 @@ export function AnimatedLogo() {
           }
         `}
       </style>
-      <div className="flex items-center gap-3">
-        <Ship className="h-12 w-12 text-primary ship-animation" />
-        <h1 className="text-3xl font-bold text-foreground whitespace-nowrap">
-            SHIPVAVE
-        </h1>
-      </div>
+      <Logo className='text-white' />
       <p className="text-muted-foreground animate-pulse">Loading...</p>
     </div>
   );
