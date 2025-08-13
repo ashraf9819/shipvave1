@@ -21,17 +21,6 @@ const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [backgroundImage, setBackgroundImage] = useState(FALLBACK_IMAGE_URL);
-
-  useEffect(() => {
-    const storedImages = localStorage.getItem(IMAGE_STORAGE_KEY);
-    if (storedImages) {
-      const images = JSON.parse(storedImages);
-      if (images.length > 0 && images[0].url) {
-        setBackgroundImage(images[0].url);
-      }
-    }
-  }, []);
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,16 +47,13 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center p-4">
-       <Image
-        src={backgroundImage}
-        alt="Logistics background with container ship, train, and truck"
-        fill
-        className="object-cover -z-20"
-        data-ai-hint="logistics transportation"
-      />
-      <div className="absolute inset-0 bg-black/60 -z-10" />
-      <div className="w-full max-w-sm">
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gray-900 p-4">
+      <div className="absolute inset-0 z-0 opacity-20">
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-lighten filter blur-3xl animate-blob"></div>
+        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-500 rounded-full mix-blend-lighten filter blur-3xl animate-blob animation-delay-2000"></div>
+        <div className="absolute -bottom-40 -left-20 w-80 h-80 bg-pink-500 rounded-full mix-blend-lighten filter blur-3xl animate-blob animation-delay-4000"></div>
+      </div>
+      <div className="w-full max-w-sm z-10">
         <Logo className="justify-center mb-8 text-white" />
         <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700 text-white">
           <CardHeader className="text-center">
