@@ -75,6 +75,7 @@ export default function WithdrawalPage() {
     const [generatedOtp, setGeneratedOtp] = useState("");
     const [otpSent, setOtpSent] = useState(false);
     const [isOtpVerified, setIsOtpVerified] = useState(false);
+    const [isSendingOtp, setIsSendingOtp] = useState(false);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
@@ -109,15 +110,57 @@ export default function WithdrawalPage() {
 
     const receivedAmount = (parseFloat(amount) * 0.98 || 0).toFixed(2); // Assuming 2% fee
 
-    const handleSendOtp = () => {
+    const handleSendOtp = async () => {
+        if (!userData || !userData.email) {
+            toast({ variant: 'destructive', title: 'Error', description: 'User email not found.' });
+            return;
+        }
+
+        setIsSendingOtp(true);
         const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
         setGeneratedOtp(newOtp);
-        setOtpSent(true);
-        // In a real app, this would be sent via an email service.
-        toast({
-            title: "OTP Sent",
-            description: `An OTP has been sent to your email. For demo purposes, your OTP is: ${newOtp}`,
-        });
+
+        const emailBody = `Welcome, ${userData.name || 'User'} (${userData.id})!
+Your One Time Password is ${newOtp}. Please DO NOT share your OTP with anyone to not Loose any of your Fund ever.
+We will never ask you for any of your password.
+
+Thanks,
+ShipVave Team`;
+
+        try {
+            const response = await fetch('/api/send-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    to: userData.email,
+                    subject: 'One Time password - ShipVave',
+                    body: emailBody,
+                }),
+            });
+
+            if (response.ok) {
+                toast({
+                    title: "OTP Sent",
+                    description: `An OTP has been sent to your email.`,
+                });
+                setOtpSent(true);
+            } else {
+                const errorData = await response.json();
+                toast({
+                    variant: "destructive",
+                    title: "Failed to Send OTP",
+                    description: errorData.error || "An unknown error occurred.",
+                });
+            }
+        } catch (error) {
+            toast({
+                variant: "destructive",
+                title: "Failed to Send OTP",
+                description: "Could not connect to the email service.",
+            });
+        } finally {
+            setIsSendingOtp(false);
+        }
     };
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -216,6 +259,7 @@ export default function WithdrawalPage() {
         setWalletAddress("");
         setWallet("");
         setOtp("");
+        setGeneratedOtp("");
         setOtpSent(false);
         setIsOtpVerified(false);
     };
@@ -304,8 +348,8 @@ export default function WithdrawalPage() {
                                                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                                                 <Input id="email" value={userData.email || ''} disabled className="h-12 rounded-full pl-12" />
                                             </div>
-                                            <Button type="button" onClick={handleSendOtp} disabled={otpSent} className="h-12 rounded-full">
-                                                {otpSent ? "OTP Sent" : "Send OTP"}
+                                            <Button type="button" onClick={handleSendOtp} disabled={otpSent || isSendingOtp} className="h-12 rounded-full">
+                                                {isSendingOtp ? "Sending..." : otpSent ? "OTP Sent" : "Send OTP"}
                                             </Button>
                                         </div>
                                     </div>
