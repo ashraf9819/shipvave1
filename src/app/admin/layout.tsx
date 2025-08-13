@@ -1,14 +1,14 @@
 
-
 "use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, Database, Settings, Headset, Wallet as WalletIcon, Mail } from "lucide-react";
+import { LogOut, User, BarChart, X, Menu, Shield, Infinity as InfinityIcon, Landmark, QrCode, Database, Settings, Headset, Wallet as WalletIcon, Mail, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navItems = [
   { href: "/admin/dashboard", icon: BarChart, label: "User Dashboard" },
@@ -21,6 +21,7 @@ const navItems = [
   { href: "/admin/user-data", icon: Database, label: "User Data" },
   { href: "/admin/settings", icon: Settings, label: "Site Settings" },
   { href: "/admin/send-email", icon: Mail, label: "Send Email" },
+  { href: "/admin/profile", icon: UserCircle, label: "Profile" },
 ];
 
 function NavLink({ href, icon: Icon, label, pathname, onClick, isMobile }: { href: string; icon: React.ElementType; label: string; pathname: string; onClick?: () => void; isMobile?: boolean }) {
@@ -91,10 +92,18 @@ function SidebarContent({ onLinkClick, isMobile = false }: { onLinkClick?: () =>
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const router = useRouter();
   const pathname = usePathname();
 
-  if (pathname === '/admin/login' || pathname === '/admin/settings' || pathname === '/admin/image-upload' || pathname === '/admin/send-email') {
+  useEffect(() => {
+    const storedAdmin = localStorage.getItem('next-trade-admin-profile');
+    if (storedAdmin) {
+      setAvatarUrl(JSON.parse(storedAdmin).avatarUrl);
+    }
+  }, [pathname]); // Rerender on path change to update avatar if changed on profile page
+
+  if (pathname === '/admin/login' || pathname === '/admin/settings' || pathname === '/admin/image-upload' || pathname === '/admin/send-email' || pathname === '/admin/profile') {
     return <>{children}</>;
   }
 
@@ -116,6 +125,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </SheetContent>
           </Sheet>
           <div className="flex items-center gap-4">
+             <Link href="/admin/profile">
+                <Avatar className="h-9 w-9 cursor-pointer">
+                    <AvatarImage src={avatarUrl || undefined} alt="Admin" />
+                    <AvatarFallback>A</AvatarFallback>
+                </Avatar>
+             </Link>
              <Button variant="ghost" size="sm" onClick={() => router.push('/admin/login')}>
                 <LogOut className="mr-2 h-4 w-4" />
                 Logout
