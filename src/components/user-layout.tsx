@@ -16,6 +16,7 @@ import { Logo } from "./logo";
 interface UserProfile {
     name?: string;
     email?: string;
+    avatarUrl?: string;
 }
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
@@ -82,7 +83,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
 
             <Link href="/profile">
               <Avatar className="h-9 w-9 cursor-pointer">
-                  <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
+                  <AvatarImage src={user.avatarUrl} alt={user.name} />
                   <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
               </Avatar>
             </Link>

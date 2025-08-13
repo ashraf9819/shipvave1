@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, Copy, Users, Eye } from "lucide-react";
+import { LogOut, Copy, Users, Eye, Upload } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 interface UserProfile {
     name?: string;
@@ -22,11 +23,14 @@ interface UserProfile {
     referralId?: string;
     totalReferrals?: number;
     referralEarnings?: string;
+    avatarUrl?: string;
 }
 
 export default function ProfilePage() {
     const router = useRouter();
+    const { toast } = useToast();
     const [user, setUser] = useState<UserProfile>({});
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
@@ -55,6 +59,42 @@ export default function ProfilePage() {
         }
     }, []);
 
+    const handleAvatarClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const newAvatarUrl = reader.result as string;
+                const updatedUser = { ...user, avatarUrl: newAvatarUrl };
+                
+                // Update state
+                setUser(updatedUser);
+                
+                // Update localStorage for logged-in user
+                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
+                
+                // Update the user in the main users list
+                const allUsers: UserProfile[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+                const userIndex = allUsers.findIndex(u => u.id === user.id);
+                if (userIndex !== -1) {
+                    allUsers[userIndex] = updatedUser;
+                    localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+                }
+
+                toast({
+                    title: "Avatar Updated",
+                    description: "Your profile picture has been changed.",
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+
     return (
         <UserLayout>
             <div className="max-w-4xl mx-auto space-y-8">
@@ -66,10 +106,25 @@ export default function ProfilePage() {
                 <Card className="overflow-hidden">
                     <div className="bg-muted/50 p-6">
                         <div className="flex items-center gap-4">
-                            <Avatar className="h-16 w-16 transition-transform duration-300 ease-in-out hover:scale-110 cursor-pointer">
-                                <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
-                                <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
-                            </Avatar>
+                            <div className="relative group">
+                                <Avatar className="h-20 w-20 transition-transform duration-300 ease-in-out group-hover:scale-110">
+                                    <AvatarImage src={user.avatarUrl} alt={user.name} />
+                                    <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
+                                </Avatar>
+                                <button
+                                    onClick={handleAvatarClick}
+                                    className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                    <Upload className="h-6 w-6 text-white" />
+                                </button>
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    className="hidden"
+                                    accept="image/*"
+                                    onChange={handleFileChange}
+                                />
+                            </div>
                             <div>
                                 <h2 className="text-xl font-semibold">{user.name || "User"}</h2>
                                 <p className="text-sm text-muted-foreground">{user.email || "user@example.com"}</p>

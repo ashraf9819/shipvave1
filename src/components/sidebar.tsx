@@ -31,6 +31,7 @@ const navItems = [
 interface UserProfile {
     name?: string;
     email?: string;
+    avatarUrl?: string;
 }
 
 const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], isMobile: boolean, onLinkClick: (href: string) => void }) => {
@@ -59,7 +60,7 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
 const UserProfileCard = ({ user }: { user: UserProfile }) => (
     <div className="flex items-center gap-4 p-4 border-b border-white/20">
         <Avatar className="h-12 w-12 border-2 border-white/50">
-            <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
+            <AvatarImage src={user.avatarUrl} alt={user.name} />
             <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
         </Avatar>
         <div>
