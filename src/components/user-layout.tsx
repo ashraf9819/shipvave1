@@ -9,6 +9,14 @@ import { useRouter, usePathname } from "next/navigation";
 import { AnimatedLogo } from "./animated-logo";
 import { Card } from "./ui/card";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import Link from "next/link";
+import { Logo } from "./logo";
+
+interface UserProfile {
+    name?: string;
+    email?: string;
+}
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
@@ -16,9 +24,15 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     const [isLoading, setIsLoading] = useState(true);
     const [isNavigating, setIsNavigating] = useState(false);
     const [isMobileMenuОpen, setIsMobileMenuOpen] = useState(false);
+    const [user, setUser] = useState<UserProfile>({});
 
 
     useEffect(() => {
+        const storedUser = localStorage.getItem('next-trade-logged-in-user');
+        if (storedUser) {
+            setUser(JSON.parse(storedUser));
+        }
+        
         const isMaintenanceMode = localStorage.getItem('next-trade-maintenance-mode') === 'true';
         if (isMaintenanceMode) {
             router.replace('/maintenance');
@@ -64,11 +78,14 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
                 </SheetContent>
             </Sheet>
             
-            <h1 className="text-lg font-bold">NexTrade</h1>
+            <Logo className="text-foreground" />
 
-            <Button variant="ghost" size="icon" onClick={() => router.push('/login')}>
-                <LogOut className="h-5 w-5" />
-            </Button>
+            <Link href="/profile">
+              <Avatar className="h-9 w-9 cursor-pointer">
+                  <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
+                  <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
+              </Avatar>
+            </Link>
         </header>
         <main className="flex-grow p-4 md:p-6 overflow-y-auto">
           <div 
