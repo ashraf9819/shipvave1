@@ -104,7 +104,7 @@ export default function AdsBannerPage() {
         localStorage.setItem(BANNER_SETTINGS_KEY, JSON.stringify(settings));
         toast({
             title: 'Settings Saved',
-            description: `Banner will now rotate every ${settings.interval} seconds.`,
+            description: `Financial messages will now rotate every ${settings.interval} seconds.`,
         });
     };
 
@@ -137,7 +137,7 @@ export default function AdsBannerPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Banner Settings</CardTitle>
-                        <CardDescription>Configure the behavior of the ads banner.</CardDescription>
+                        <CardDescription>Configure the behavior of the ads banner. This applies to financial notifications (deposit, withdrawal, transfer).</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="flex items-end gap-4">

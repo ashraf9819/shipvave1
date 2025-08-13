@@ -1,14 +1,15 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { DollarSign, UserPlus, ArrowRightLeft } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 const BANNER_SETTINGS_KEY = 'next-trade-banner-settings';
-const DEFAULT_INTERVAL_MS = 600 * 1000; // 10 minutes
+const DEFAULT_INTERVAL_SECONDS = 600; // 10 minutes
+const JOIN_INTERVAL_SECONDS = 3; // 3 seconds
 
 interface Message {
     id: number;
@@ -36,22 +37,20 @@ const getIconForMessage = (message: string) => {
 export function AdsBanner() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [intervalMs, setIntervalMs] = useState(DEFAULT_INTERVAL_MS);
+    const [defaultInterval, setDefaultInterval] = useState(DEFAULT_INTERVAL_SECONDS);
 
     useEffect(() => {
         try {
             const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
             if (storedMessages) {
                 const parsedMessages = JSON.parse(storedMessages);
-                // Get the last 10 messages to keep it relevant
                 setMessages(parsedMessages.slice(-10));
             }
             
             const storedSettings = localStorage.getItem(BANNER_SETTINGS_KEY);
             if (storedSettings) {
                 const settings: BannerSettings = JSON.parse(storedSettings);
-                // convert seconds to milliseconds, with a minimum of 5 seconds
-                setIntervalMs(Math.max(settings.interval * 1000, 5000));
+                setDefaultInterval(Math.max(settings.interval, 5));
             }
 
         } catch (error) {
@@ -60,15 +59,22 @@ export function AdsBanner() {
         }
     }, []);
 
+    const advanceToNextMessage = useCallback(() => {
+        setCurrentIndex((prevIndex) => (prevIndex + 1) % messages.length);
+    }, [messages.length]);
+
     useEffect(() => {
         if (messages.length === 0) return;
 
-        const interval = setInterval(() => {
-            setCurrentIndex((prevIndex) => (prevIndex + 1) % messages.length);
-        }, intervalMs);
+        const currentMessageContent = messages[currentIndex]?.content || '';
+        const isJoinMessage = currentMessageContent.includes('join');
+        
+        const intervalSeconds = isJoinMessage ? JOIN_INTERVAL_SECONDS : defaultInterval;
+        
+        const timer = setTimeout(advanceToNextMessage, intervalSeconds * 1000);
 
-        return () => clearInterval(interval);
-    }, [messages, intervalMs]);
+        return () => clearTimeout(timer);
+    }, [messages, currentIndex, defaultInterval, advanceToNextMessage]);
 
     if (messages.length === 0) {
         return null;
