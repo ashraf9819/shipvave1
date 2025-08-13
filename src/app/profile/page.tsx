@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, Copy, Users, Eye, Upload } from "lucide-react";
+import { LogOut, Copy, Users, Eye, Upload, Moon, Sun } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from "next-themes";
+import { Switch } from "@/components/ui/switch";
 
 interface UserProfile {
     name?: string;
@@ -31,6 +33,7 @@ export default function ProfilePage() {
     const { toast } = useToast();
     const [user, setUser] = useState<UserProfile>({});
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const { theme, setTheme } = useTheme();
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
@@ -161,6 +164,30 @@ export default function ProfilePage() {
                                     </Button>
                                 </div>
                             </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Appearance</CardTitle>
+                        <CardDescription>Customize the look and feel of the app.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex items-center justify-between rounded-lg border p-4">
+                            <div className="flex items-center gap-4">
+                                <Sun className="h-6 w-6 transition-all scale-100 rotate-0 dark:scale-0 dark:-rotate-90" />
+                                <Moon className="absolute h-6 w-6 transition-all scale-0 rotate-90 dark:scale-100 dark:rotate-0" />
+                                <div>
+                                    <p className="font-medium">Theme</p>
+                                    <p className="text-sm text-muted-foreground">Select a light or dark theme.</p>
+                                </div>
+                            </div>
+                            <Switch
+                                checked={theme === 'dark'}
+                                onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
+                                aria-label="Toggle theme"
+                            />
                         </div>
                     </CardContent>
                 </Card>
