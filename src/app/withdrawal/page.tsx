@@ -37,6 +37,7 @@ interface UserData {
     monthlyIncome?: string;
     oneYearIncome?: string;
     monthlyRent?: string;
+    investWallet?: string;
     id?: string;
     name?: string;
     email?: string;
@@ -188,6 +189,7 @@ ShipVave Team`;
             'Monthly Income': 'monthlyIncome',
             'One Year Income': 'oneYearIncome',
             'Monthly Rent': 'monthlyRent',
+            'Invest Wallet': 'investWallet',
         };
         const walletKey = walletKeyMap[wallet];
         const currentBalanceStr = (userData[walletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';
@@ -274,6 +276,7 @@ ShipVave Team`;
 
                 <div className="grid lg:grid-cols-3 gap-8 items-start">
                     <div className="lg:col-span-1 space-y-8">
+                        <WalletCard title="Invest Wallet" value={userData.investWallet || '$0.00'} icon={Wallet} />
                         <WalletCard title="Monthly Income Wallet" value={userData.monthlyIncome || '$0.00'} icon={Banknote} />
                         <WalletCard title="One Year Income Wallet" value={userData.oneYearIncome || '$0.00'} icon={Calendar} />
                         <WalletCard title="Monthly Rent Wallet" value={userData.monthlyRent || '$0.00'} icon={Landmark} />
@@ -308,6 +311,7 @@ ShipVave Team`;
                                                 <SelectValue placeholder="Select a wallet to withdraw from" />
                                             </SelectTrigger>
                                             <SelectContent>
+                                                <SelectItem value="Invest Wallet">Invest Wallet ({userData.investWallet || '$0.00'})</SelectItem>
                                                 <SelectItem value="Monthly Income">Monthly Income Wallet ({userData.monthlyIncome || '$0.00'})</SelectItem>
                                                 <SelectItem value="One Year Income">One Year Income Wallet ({userData.oneYearIncome || '$0.00'})</SelectItem>
                                                 <SelectItem value="Monthly Rent">Monthly Rent Wallet ({userData.monthlyRent || '$0.00'})</SelectItem>
