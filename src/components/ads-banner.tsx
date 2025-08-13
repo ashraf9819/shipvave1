@@ -7,10 +7,16 @@ import { DollarSign, UserPlus, ArrowRightLeft } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
+const BANNER_SETTINGS_KEY = 'next-trade-banner-settings';
+const DEFAULT_INTERVAL_MS = 600 * 1000; // 10 minutes
 
 interface Message {
     id: number;
     content: string;
+}
+
+interface BannerSettings {
+    interval: number; // in seconds
 }
 
 const getIconForMessage = (message: string) => {
@@ -30,6 +36,7 @@ const getIconForMessage = (message: string) => {
 export function AdsBanner() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [intervalMs, setIntervalMs] = useState(DEFAULT_INTERVAL_MS);
 
     useEffect(() => {
         try {
@@ -39,8 +46,16 @@ export function AdsBanner() {
                 // Get the last 10 messages to keep it relevant
                 setMessages(parsedMessages.slice(-10));
             }
+            
+            const storedSettings = localStorage.getItem(BANNER_SETTINGS_KEY);
+            if (storedSettings) {
+                const settings: BannerSettings = JSON.parse(storedSettings);
+                // convert seconds to milliseconds, with a minimum of 5 seconds
+                setIntervalMs(Math.max(settings.interval * 1000, 5000));
+            }
+
         } catch (error) {
-            console.error("Failed to parse messages from localStorage", error);
+            console.error("Failed to parse from localStorage", error);
             setMessages([]);
         }
     }, []);
@@ -50,10 +65,10 @@ export function AdsBanner() {
 
         const interval = setInterval(() => {
             setCurrentIndex((prevIndex) => (prevIndex + 1) % messages.length);
-        }, 600000); // Change message every 10 minutes
+        }, intervalMs);
 
         return () => clearInterval(interval);
-    }, [messages]);
+    }, [messages, intervalMs]);
 
     if (messages.length === 0) {
         return null;

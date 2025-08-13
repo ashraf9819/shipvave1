@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from '@/hooks/use-toast';
-import { Megaphone, Trash2, PlusCircle } from 'lucide-react';
+import { Megaphone, Trash2, PlusCircle, Timer } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,12 +18,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Label } from '@/components/ui/label';
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
+const BANNER_SETTINGS_KEY = 'next-trade-banner-settings';
 
 interface Message {
     id: number;
     content: string;
+}
+
+interface BannerSettings {
+    interval: number; // in seconds
 }
 
 export default function AdsBannerPage() {
@@ -31,6 +37,7 @@ export default function AdsBannerPage() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [newMessage, setNewMessage] = useState('');
     const [isLoading, setIsLoading] = useState(true);
+    const [settings, setSettings] = useState<BannerSettings>({ interval: 600 }); // Default 10 minutes
 
     useEffect(() => {
         try {
@@ -38,8 +45,12 @@ export default function AdsBannerPage() {
             if (storedMessages) {
                 setMessages(JSON.parse(storedMessages));
             }
+            const storedSettings = localStorage.getItem(BANNER_SETTINGS_KEY);
+            if(storedSettings) {
+                setSettings(JSON.parse(storedSettings));
+            }
         } catch (error) {
-            console.error("Failed to parse messages from localStorage", error);
+            console.error("Failed to parse from localStorage", error);
             setMessages([]);
         } finally {
             setIsLoading(false);
@@ -83,6 +94,19 @@ export default function AdsBannerPage() {
             description: 'The message has been removed from the banner.',
         });
     };
+    
+    const handleSettingsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setSettings({ interval: Number(value) });
+    };
+
+    const handleSaveSettings = () => {
+        localStorage.setItem(BANNER_SETTINGS_KEY, JSON.stringify(settings));
+        toast({
+            title: 'Settings Saved',
+            description: `Banner will now rotate every ${settings.interval} seconds.`,
+        });
+    };
 
     return (
         <div className="space-y-6">
@@ -90,25 +114,50 @@ export default function AdsBannerPage() {
                 <Megaphone /> Ads Banner Management
             </h1>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Add a New Message</CardTitle>
-                    <CardDescription>This message will be added to the rotation on the user dashboard.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <form onSubmit={handleAddMessage} className="flex items-center gap-4">
-                        <Input
-                            placeholder="Enter new message..."
-                            value={newMessage}
-                            onChange={(e) => setNewMessage(e.target.value)}
-                            className="h-12 flex-grow"
-                        />
-                        <Button type="submit" size="lg">
-                            <PlusCircle className="mr-2 h-5 w-5" /> Add
-                        </Button>
-                    </form>
-                </CardContent>
-            </Card>
+            <div className="grid md:grid-cols-2 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Add a New Message</CardTitle>
+                        <CardDescription>This message will be added to the rotation on the user dashboard.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleAddMessage} className="flex items-center gap-4">
+                            <Input
+                                placeholder="Enter new message..."
+                                value={newMessage}
+                                onChange={(e) => setNewMessage(e.target.value)}
+                                className="h-12 flex-grow"
+                            />
+                            <Button type="submit" size="lg">
+                                <PlusCircle className="mr-2 h-5 w-5" /> Add
+                            </Button>
+                        </form>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Banner Settings</CardTitle>
+                        <CardDescription>Configure the behavior of the ads banner.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex items-end gap-4">
+                            <div className="flex-grow space-y-2">
+                                <Label htmlFor="interval" className="flex items-center gap-2"><Timer className="h-4 w-4" /> Rotation Interval (seconds)</Label>
+                                <Input
+                                    id="interval"
+                                    type="number"
+                                    value={settings.interval}
+                                    onChange={handleSettingsChange}
+                                    min="5"
+                                    className="h-12"
+                                />
+                            </div>
+                            <Button onClick={handleSaveSettings} size="lg">Save</Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
 
             <Card>
                 <CardHeader>
