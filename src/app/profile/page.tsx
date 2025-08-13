@@ -66,7 +66,7 @@ export default function ProfilePage() {
                 <Card className="overflow-hidden">
                     <div className="bg-muted/50 p-6">
                         <div className="flex items-center gap-4">
-                            <Avatar className="h-16 w-16">
+                            <Avatar className="h-16 w-16 transition-transform duration-300 ease-in-out hover:scale-110 cursor-pointer">
                                 <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
                                 <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
                             </Avatar>
