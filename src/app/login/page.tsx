@@ -9,10 +9,10 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AnimatedLogo } from "@/components/animated-logo";
-import { Captcha } from "@/components/captcha";
+import { Captcha, CaptchaRef } from "@/components/captcha";
 import { User, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 const IMAGE_STORAGE_KEY = 'next-trade-uploaded-images';
 const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png";
@@ -21,6 +21,7 @@ const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const captchaRef = useRef<CaptchaRef>(null);
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -43,6 +44,7 @@ export default function LoginPage() {
             title: "Login Failed",
             description: "Invalid User ID or password.",
         });
+        captchaRef.current?.generateCaptcha();
     }
   };
 
@@ -80,7 +82,7 @@ export default function LoginPage() {
                     <Input id="password" name="password" type="password" required className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" placeholder="Password"/>
                 </div>
               </div>
-              <Captcha />
+              <Captcha ref={captchaRef} />
               <Button type="submit" className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
                 LOGIN
               </Button>

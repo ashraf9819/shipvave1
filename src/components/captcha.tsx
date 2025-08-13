@@ -2,12 +2,16 @@
 "use client";
 
 import { RefreshCw } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-export function Captcha() {
+export interface CaptchaRef {
+  generateCaptcha: () => void;
+}
+
+export const Captcha = forwardRef<CaptchaRef, {}>((props, ref) => {
   const [captcha, setCaptcha] = useState('');
 
   const generateCaptcha = () => {
@@ -23,6 +27,10 @@ export function Captcha() {
     generateCaptcha();
   }, []);
 
+  useImperativeHandle(ref, () => ({
+    generateCaptcha
+  }));
+
   return (
     <div className="space-y-2">
       <Label htmlFor="captcha-input">Captcha</Label>
@@ -37,4 +45,6 @@ export function Captcha() {
       <Input id="captcha-input" name="captcha" placeholder="Enter captcha" required className="bg-gray-700 border-gray-600 rounded-full h-12 text-white placeholder-gray-400" />
     </div>
   );
-}
+});
+
+Captcha.displayName = "Captcha";
