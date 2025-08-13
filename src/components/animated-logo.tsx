@@ -21,7 +21,6 @@ export function AnimatedLogo() {
         `}
       </style>
       <Logo className='text-white' />
-      <p className="text-muted-foreground animate-pulse">Loading...</p>
     </div>
   );
 }
