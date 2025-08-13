@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Logo } from "@/components/logo";
+import { AnimatedLogo } from "@/components/animated-logo";
 import { Captcha } from "@/components/captcha";
 import { User, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -54,7 +54,9 @@ export default function LoginPage() {
         <div className="absolute -bottom-40 -left-20 w-80 h-80 bg-pink-500 rounded-full mix-blend-lighten filter blur-3xl animate-blob animation-delay-4000"></div>
       </div>
       <div className="w-full max-w-sm z-10">
-        <Logo className="justify-center mb-8 text-white" />
+        <div className="flex justify-center mb-8">
+            <AnimatedLogo />
+        </div>
         <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700 text-white">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline">Welcome Back!</CardTitle>
