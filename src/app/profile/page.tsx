@@ -106,11 +106,13 @@ export default function ProfilePage() {
                 <Card className="overflow-hidden">
                     <div className="bg-muted/50 p-6">
                         <div className="flex items-center gap-4">
-                            <div className="relative group">
-                                <Avatar className="h-20 w-20 transition-transform duration-300 ease-in-out group-hover:scale-110">
-                                    <AvatarImage src={user.avatarUrl} alt={user.name} />
-                                    <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
-                                </Avatar>
+                             <div className="relative group">
+                                <div className="p-1 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-yellow-500 transition-transform duration-300 ease-in-out group-hover:scale-110">
+                                    <Avatar className="h-20 w-20 border-4 border-background">
+                                        <AvatarImage src={user.avatarUrl} alt={user.name} />
+                                        <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
+                                    </Avatar>
+                                </div>
                                 <button
                                     onClick={handleAvatarClick}
                                     className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
