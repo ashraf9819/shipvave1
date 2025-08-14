@@ -76,7 +76,7 @@ export default function GiftCratePage() {
                 <div className="grid gap-4 md:grid-cols-3">
                     <StatCard title="Monthly Rent" value={userData.monthlyRent || "$0.00"} icon={CalendarDays} />
                     <StatCard title="Container Wallet" value={userData.containerWallet || "0C"} icon={Wallet} />
-                    <StatCard title="Container Value" value={`$${containerValue}`} icon={Box} description="($10 = 10C)" />
+                    <StatCard title="Container Value" value={`$${containerValue}`} icon={Box} description="($1 = 1C)" />
                 </div>
 
                 <Card>

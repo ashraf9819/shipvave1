@@ -111,8 +111,10 @@ export default {
           },
         },
         'glow': {
-          '0%, 100%': { 'box-shadow': '0 0 5px rgba(255, 255, 255, 0.3), 0 0 10px rgba(255, 255, 255, 0.2)' },
-          '50%': { 'box-shadow': '0 0 15px rgba(255, 255, 255, 0.5), 0 0 25px rgba(255, 255, 255, 0.4)' },
+          '0%': { boxShadow: '0 0 5px hsl(var(--primary), 0.3), 0 0 10px hsl(var(--primary), 0.2)' },
+          '33%': { boxShadow: '0 0 15px hsl(var(--accent), 0.5), 0 0 25px hsl(var(--accent), 0.4)' },
+          '66%': { boxShadow: '0 0 15px rgba(139, 92, 246, 0.5), 0 0 25px rgba(139, 92, 246, 0.4)' },
+          '100%': { boxShadow: '0 0 5px hsl(var(--primary), 0.3), 0 0 10px hsl(var(--primary), 0.2)' },
         }
       },
       animation: {
