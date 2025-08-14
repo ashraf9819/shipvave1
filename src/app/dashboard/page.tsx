@@ -234,7 +234,7 @@ export default function DashboardPage() {
                       isLoading={isLoading}
                   />
                   <StatCard 
-                      title="Invest Wallet Premium"
+                      title="Premium Invest Wallet"
                       value={userData.investWalletPremium || "$0.00"}
                       icon={Briefcase}
                       isLoading={isLoading}
