@@ -25,13 +25,16 @@ interface UserProfile {
     referralId?: string;
     totalReferrals?: number;
     referralEarnings?: string;
-    avatarUrl?: string;
+    avatarUrl?: string; // This can now be a temporary URL
 }
+
+const getAvatarStorageKey = (userId: string) => `avatar-for-user-${userId}`;
 
 export default function ProfilePage() {
     const router = useRouter();
     const { toast } = useToast();
     const [user, setUser] = useState<UserProfile>({});
+    const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { theme, setTheme } = useTheme();
 
@@ -47,6 +50,14 @@ export default function ProfilePage() {
             latestUserData.totalReferrals = referredUsers.length;
 
             setUser(latestUserData);
+            
+            // Load avatar from its dedicated storage
+            const avatarStorageKey = getAvatarStorageKey(latestUserData.id);
+            const storedAvatar = localStorage.getItem(avatarStorageKey);
+            if (storedAvatar) {
+                setAvatarUrl(storedAvatar);
+            }
+
         } else {
              // Fallback for direct access without being logged in
             const storedUsers = localStorage.getItem('next-trade-users');
@@ -68,30 +79,39 @@ export default function ProfilePage() {
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
+        if (file && user.id) {
             const reader = new FileReader();
             reader.onloadend = () => {
                 const newAvatarUrl = reader.result as string;
-                const updatedUser = { ...user, avatarUrl: newAvatarUrl };
                 
-                // Update state
-                setUser(updatedUser);
-                
-                // Update localStorage for logged-in user
-                localStorage.setItem('next-trade-logged-in-user', JSON.stringify(updatedUser));
-                
-                // Update the user in the main users list
-                const allUsers: UserProfile[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
-                const userIndex = allUsers.findIndex(u => u.id === user.id);
-                if (userIndex !== -1) {
-                    allUsers[userIndex] = updatedUser;
-                    localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
-                }
+                try {
+                    // Save the avatar in its own localStorage item
+                    const avatarStorageKey = getAvatarStorageKey(user.id!);
+                    localStorage.setItem(avatarStorageKey, newAvatarUrl);
+                    
+                    // Update state to show the new avatar immediately
+                    setAvatarUrl(newAvatarUrl);
+                    
+                    toast({
+                        title: "Avatar Updated",
+                        description: "Your profile picture has been changed.",
+                    });
 
-                toast({
-                    title: "Avatar Updated",
-                    description: "Your profile picture has been changed.",
-                });
+                } catch (error) {
+                     if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+                        toast({
+                            variant: "destructive",
+                            title: "Upload Failed",
+                            description: "The selected image is too large. Please choose a smaller file.",
+                        });
+                    } else {
+                        toast({
+                            variant: "destructive",
+                            title: "Upload Failed",
+                            description: "An unexpected error occurred while saving your avatar.",
+                        });
+                    }
+                }
             };
             reader.readAsDataURL(file);
         }
@@ -112,7 +132,7 @@ export default function ProfilePage() {
                              <div className="relative group">
                                 <div className="p-1 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-yellow-500 transition-transform duration-300 ease-in-out group-hover:scale-110">
                                     <Avatar className="h-20 w-20 border-4 border-background">
-                                        <AvatarImage src={user.avatarUrl} alt={user.name} />
+                                        <AvatarImage src={avatarUrl} alt={user.name} />
                                         <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
                                     </Avatar>
                                 </div>

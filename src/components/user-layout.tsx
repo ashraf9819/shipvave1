@@ -14,10 +14,12 @@ import Link from "next/link";
 import { Logo } from "./logo";
 
 interface UserProfile {
+    id?: string;
     name?: string;
     email?: string;
-    avatarUrl?: string;
 }
+
+const getAvatarStorageKey = (userId: string) => `avatar-for-user-${userId}`;
 
 export function UserLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
@@ -26,12 +28,20 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     const [isNavigating, setIsNavigating] = useState(false);
     const [isMobileMenuОpen, setIsMobileMenuOpen] = useState(false);
     const [user, setUser] = useState<UserProfile>({});
+    const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
 
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
-            setUser(JSON.parse(storedUser));
+            const parsedUser = JSON.parse(storedUser);
+            setUser(parsedUser);
+            if (parsedUser.id) {
+                const storedAvatar = localStorage.getItem(getAvatarStorageKey(parsedUser.id));
+                if (storedAvatar) {
+                    setAvatarUrl(storedAvatar);
+                }
+            }
         }
         
         const isMaintenanceMode = localStorage.getItem('next-trade-maintenance-mode') === 'true';
@@ -83,7 +93,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
 
             <Link href="/profile">
               <Avatar className="h-9 w-9 cursor-pointer">
-                  <AvatarImage src={user.avatarUrl} alt={user.name} />
+                  <AvatarImage src={avatarUrl} alt={user.name} />
                   <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
               </Avatar>
             </Link>

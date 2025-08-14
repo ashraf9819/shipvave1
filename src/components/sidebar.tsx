@@ -29,10 +29,12 @@ const navItems = [
 ];
 
 interface UserProfile {
+    id?: string;
     name?: string;
     email?: string;
-    avatarUrl?: string;
 }
+
+const getAvatarStorageKey = (userId: string) => `avatar-for-user-${userId}`;
 
 const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], isMobile: boolean, onLinkClick: (href: string) => void }) => {
   const pathname = usePathname();
@@ -57,10 +59,10 @@ const NavLink = ({ item, isMobile, onLinkClick }: { item: typeof navItems[0], is
   return isMobile ? <SheetClose asChild>{link}</SheetClose> : link;
 };
 
-const UserProfileCard = ({ user }: { user: UserProfile }) => (
+const UserProfileCard = ({ user, avatarUrl }: { user: UserProfile, avatarUrl?: string }) => (
     <div className="flex items-center gap-4 p-4 border-b border-white/20">
         <Avatar className="h-12 w-12 border-2 border-white/50">
-            <AvatarImage src={user.avatarUrl} alt={user.name} />
+            <AvatarImage src={avatarUrl} alt={user.name} />
             <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
         </Avatar>
         <div>
@@ -73,11 +75,19 @@ const UserProfileCard = ({ user }: { user: UserProfile }) => (
 export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boolean, onLinkClick: (href: string) => void }) => {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile>({});
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     const storedUser = localStorage.getItem('next-trade-logged-in-user');
     if (storedUser) {
-        setUser(JSON.parse(storedUser));
+        const parsedUser = JSON.parse(storedUser);
+        setUser(parsedUser);
+        if (parsedUser.id) {
+            const storedAvatar = localStorage.getItem(getAvatarStorageKey(parsedUser.id));
+            if(storedAvatar) {
+                setAvatarUrl(storedAvatar);
+            }
+        }
     }
   }, []);
 
@@ -103,7 +113,7 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
             <AnimatedLogo />
         </header>
 
-        <UserProfileCard user={user} />
+        <UserProfileCard user={user} avatarUrl={avatarUrl} />
       
         <nav className="flex-grow space-y-2 p-4 overflow-y-auto">
           {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={isMobile} onLinkClick={onLinkClick} />)}
