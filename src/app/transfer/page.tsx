@@ -368,7 +368,7 @@ export default function TransferPage() {
                 'Monthly Income': 'monthlyIncome',
                 'One Year Income': 'oneYearIncome',
                 'Invest Wallet': 'investWallet',
-                'Premium Invest Wallet': 'investWalletPremium',
+                'Premium Wallet': 'investWalletPremium',
             };
             const walletKey = walletKeyMap[newRequest.wallet];
             if (walletKey) {
@@ -419,7 +419,7 @@ export default function TransferPage() {
         const transferAmount = parseFloat(newRequest.amount.replace('$', '').replace(/,/g, ''));
         const recipient = allUsers[recipientIndex];
 
-        // Regular transfers go to 'Invest Wallet', Premium to 'Premium Invest Wallet'
+        // Regular transfers go to 'Invest Wallet', Premium to 'Premium Wallet'
         const recipientWalletKey = newRequest.type === 'Premium' ? 'investWalletPremium' : 'investWallet';
 
         const currentRecipientBalanceStr = (recipient[recipientWalletKey] as string | undefined)?.replace('$', '').replace(/,/g, '') || '0';

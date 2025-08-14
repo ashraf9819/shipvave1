@@ -106,7 +106,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
             <h3 className="mb-2 text-center text-sm font-semibold uppercase tracking-wider text-muted-foreground">Bonus Plan</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4 items-end">
               <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Premium Invest Wallet</label>
+                <label className="text-xs text-muted-foreground">Premium Wallet</label>
                 <Input name="investWalletPremium" value={localUser.investWalletPremium || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00"/>
               </div>
               <div className="space-y-1">
@@ -277,5 +277,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    

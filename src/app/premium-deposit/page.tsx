@@ -139,7 +139,7 @@ export default function PremiumDepositPage() {
             userId: currentUser.id,
             usdtAmount: `$${usdtAmount}`,
             amount: `$${calculatedAmount}`,
-            wallet: 'Premium Invest Wallet',
+            wallet: 'Premium Wallet',
             address: txHash,
             status: 'Pending',
             requestDate: paymentDate,
@@ -182,7 +182,7 @@ export default function PremiumDepositPage() {
                  <h1 className="text-2xl md:text-4xl font-bold flex items-center gap-2 text-foreground">
                     <Sparkles className="text-primary" />
                     <span>Premium Deposit /</span>
-                    <span className="text-muted-foreground">Add Fund into Premium Invest Wallet</span>
+                    <span className="text-muted-foreground">Add Fund into Premium Wallet</span>
                 </h1>
             </div>
 

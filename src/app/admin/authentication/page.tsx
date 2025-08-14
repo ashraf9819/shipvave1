@@ -115,7 +115,7 @@ export default function UserAuthenticationPage() {
                                 <TableHead>Email address:</TableHead>
                                 <TableHead>mobile number</TableHead>
                                 <TableHead>Invest wallet amount</TableHead>
-                                <TableHead>Premium Invest Wallet</TableHead>
+                                <TableHead>Premium Wallet</TableHead>
                                 <TableHead className="text-right">Actions</TableHead>
                             </TableRow>
                         </TableHeader>

@@ -95,7 +95,7 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
                                     <SelectItem value="One Year Income">One Year Income ({currentUser?.oneYearIncome || '$0.00'})</SelectItem>
                                 </>
                             ) : (
-                                <SelectItem value="Premium Invest Wallet">Premium Invest Wallet ({currentUser?.investWalletPremium || '$0.00'})</SelectItem>
+                                <SelectItem value="Premium Wallet">Premium Wallet ({currentUser?.investWalletPremium || '$0.00'})</SelectItem>
                             )}
                         </SelectContent>
                     </Select>
@@ -199,7 +199,7 @@ export default function TransferToPremiumPage() {
             const walletKeyMap: { [key: string]: string } = {
                 'Monthly Income': 'monthlyIncome',
                 'One Year Income': 'oneYearIncome',
-                'Premium Invest Wallet': 'investWalletPremium',
+                'Premium Wallet': 'investWalletPremium',
             };
             const walletKey = walletKeyMap[newRequest.wallet];
             if (walletKey) {
