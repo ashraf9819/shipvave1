@@ -84,13 +84,12 @@ export default function GiftCratePage() {
                         <CardTitle>Container</CardTitle>
                     </CardHeader>
                     <CardContent>
-                       <div className="flex flex-col items-center justify-center p-6 bg-muted/50 rounded-lg border-2 border-dashed border-muted-foreground/20">
+                       <div className="relative w-full h-64 md:h-96 bg-muted/50 rounded-lg overflow-hidden border-2 border-dashed border-muted-foreground/20">
                             <Image
                                 src={containerImageUrl}
                                 alt="Container Image"
-                                width={400}
-                                height={400}
-                                className="rounded-lg object-contain"
+                                layout="fill"
+                                className="object-cover"
                                 data-ai-hint="container ship"
                                 priority
                             />
