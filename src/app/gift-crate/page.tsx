@@ -95,7 +95,7 @@ export default function GiftCratePage() {
                             />
                             <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/50 backdrop-blur-sm animate-in slide-in-from-bottom-10 duration-700">
                                 <p className="text-white text-sm md:text-base text-center leading-relaxed">
-                                    The container earns a monthly rent of 6% based on its value. The rent is automatically credited to the Container Wallet each month, providing a steady passive income.
+                                    The container earns a monthly rent of 6% based on its value. The rent is automatically credited to the Container Wallet each month, providing a steady passive income. For example, if the container value is $100, the 6% monthly rent would be $6, credited every month.
                                 </p>
                             </div>
                         </div>
