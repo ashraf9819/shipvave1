@@ -70,13 +70,6 @@ function SidebarContent({ onLinkClick, isMobile = false }: { onLinkClick?: () =>
     <div className="flex h-full flex-col bg-gradient-to-b from-purple-400 to-purple-600 p-4 text-white">
       <div className="flex items-center justify-between p-4 mb-8">
         <InfinityIcon className="h-10 w-10 text-white" />
-        {isMobile && (
-          <SheetClose asChild>
-              <Button variant="ghost" size="icon" className="text-white hover:text-white hover:bg-white/10">
-                <X className="h-6 w-6" />
-              </Button>
-          </SheetClose>
-        )}
       </div>
       <nav className="flex flex-col gap-2">
         {navItems.map((item) => (
