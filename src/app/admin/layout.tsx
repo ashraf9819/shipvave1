@@ -18,7 +18,6 @@ const navItems = [
   { href: "/admin/wallet-address", icon: WalletIcon, label: "User Wallet Address" },
   { href: "/admin/customer-report", icon: Headset, label: "Customer Report" },
   { href: "/admin/deposit-qr-code", icon: QrCode, label: "Deposit QR Code" },
-  { href: "/admin/image-upload", icon: Database, label: "Image Upload" },
   { href: "/admin/ads-banner", icon: Megaphone, label: "Ads Banner" },
   { href: "/admin/user-data", icon: Database, label: "User Data" },
   { href: "/admin/settings", icon: Settings, label: "Site Settings" },
