@@ -3,7 +3,8 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserLayout } from "@/components/user-layout";
-import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Briefcase, Target, Sparkles, HandCoins, ReceiptText, Award, Users, Heart } from "lucide-react";
+import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Briefcase, Target, Sparkles, HandCoins, ReceiptText, Award, Users, Heart, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -25,7 +26,7 @@ interface UserData {
     createdAt?: string;
 }
 
-const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode }) => (
+const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children, tooltip }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode, tooltip?: string }) => (
     <Card className={cn("bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none", className)}>
       <CardContent className="pt-6">
         <div className="flex items-center gap-4">
@@ -33,7 +34,21 @@ const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassNa
                 <Icon className="h-6 w-6 text-primary" />
             </div>
             <div>
-                <p className="text-sm text-muted-foreground uppercase tracking-wider">{title}</p>
+                <div className="flex items-center gap-2">
+                    <p className="text-sm text-muted-foreground uppercase tracking-wider">{title}</p>
+                    {tooltip && (
+                         <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="max-w-xs">{tooltip}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    )}
+                </div>
                 {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : (
                     children || <p className={cn("text-2xl font-bold mt-1", valueClassName)}>{value}</p>
                 )}
@@ -238,6 +253,7 @@ export default function DashboardPage() {
                       value={userData.investWalletPremium || "$0.00"}
                       icon={Briefcase}
                       isLoading={isLoading}
+                      tooltip="💡 Investment Options, Deposit minimum 1k to 10m, 💰100k X 12 Month = 500k"
                   />
                   <StatCard 
                       title="Bonus Subscription"
