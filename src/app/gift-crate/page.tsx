@@ -80,8 +80,8 @@ export default function GiftCratePage() {
                 </div>
 
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Container</CardTitle>
+                    <CardHeader className="text-center">
+                        <CardTitle className="animate-pulse">Container</CardTitle>
                     </CardHeader>
                     <CardContent>
                        <div className="relative w-full h-64 md:h-96 bg-muted/50 rounded-lg overflow-hidden border-2 border-dashed border-muted-foreground/20">
