@@ -110,6 +110,10 @@ export default {
             transform: 'translate(0px, 0px) scale(1)',
           },
         },
+        'glow': {
+          '0%, 100%': { 'box-shadow': '0 0 5px rgba(255, 255, 255, 0.3), 0 0 10px rgba(255, 255, 255, 0.2)' },
+          '50%': { 'box-shadow': '0 0 15px rgba(255, 255, 255, 0.5), 0 0 25px rgba(255, 255, 255, 0.4)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -117,6 +121,7 @@ export default {
         'gradient-shine': 'gradient-shine 3s ease-in-out infinite',
         'background-pan': 'background-pan 10s ease-in-out infinite',
         'blob': 'blob 7s infinite ease-in-out',
+        'glow': 'glow 4s ease-in-out infinite',
       },
     },
   },
