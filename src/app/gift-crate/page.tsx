@@ -93,6 +93,11 @@ export default function GiftCratePage() {
                                 data-ai-hint="container ship"
                                 priority
                             />
+                            <div className="absolute bottom-0 left-0 right-0 p-4 bg-black/50 backdrop-blur-sm animate-in slide-in-from-bottom-10 duration-700">
+                                <p className="text-white text-sm md:text-base text-center leading-relaxed">
+                                    The container earns a monthly rent of 6% based on its value. The rent is automatically credited to the Container Wallet each month, providing a steady passive income.
+                                </p>
+                            </div>
                         </div>
                     </CardContent>
                 </Card>
