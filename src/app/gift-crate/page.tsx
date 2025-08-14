@@ -5,6 +5,11 @@ import { UserLayout } from "@/components/user-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Gift, CalendarDays, Wallet, Box } from "lucide-react";
 import { useEffect, useState } from "react";
+import Image from 'next/image';
+
+const CONTAINER_IMAGE_KEY = 'next-trade-container-image';
+const DEFAULT_CONTAINER_IMAGE = 'https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png';
+
 
 interface UserData {
     monthlyRent?: string;
@@ -26,12 +31,30 @@ const StatCard = ({ title, value, icon: Icon, description }: { title: string; va
 
 export default function GiftCratePage() {
     const [userData, setUserData] = useState<UserData>({});
+    const [containerImageUrl, setContainerImageUrl] = useState(DEFAULT_CONTAINER_IMAGE);
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
             setUserData(JSON.parse(storedUser));
         }
+
+        const storedContainerImage = localStorage.getItem(CONTAINER_IMAGE_KEY);
+        if (storedContainerImage) {
+            setContainerImageUrl(storedContainerImage);
+        }
+
+        const handleStorageChange = (event: StorageEvent) => {
+            if (event.key === CONTAINER_IMAGE_KEY && event.newValue) {
+                setContainerImageUrl(event.newValue);
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+
+        return () => {
+            window.removeEventListener('storage', handleStorageChange);
+        };
     }, []);
 
     const containerValue = (parseFloat(userData.containerWallet?.replace('C', '') || '0') * 1).toFixed(2);
@@ -58,14 +81,19 @@ export default function GiftCratePage() {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="animate-pulse">Container</CardTitle>
+                        <CardTitle>Container</CardTitle>
                     </CardHeader>
                     <CardContent>
-                       <div className="flex flex-col items-center justify-center p-12 bg-muted/50 rounded-lg border-2 border-dashed border-muted-foreground/20">
-                            <Gift className="h-24 w-24 text-primary/30 animate-pulse" />
-                            <p className="text-center text-muted-foreground mt-6 font-medium">
-                                Additional details will be displayed here.
-                            </p>
+                       <div className="flex flex-col items-center justify-center p-6 bg-muted/50 rounded-lg border-2 border-dashed border-muted-foreground/20">
+                            <Image
+                                src={containerImageUrl}
+                                alt="Container Image"
+                                width={400}
+                                height={400}
+                                className="rounded-lg object-contain"
+                                data-ai-hint="container ship"
+                                priority
+                            />
                         </div>
                     </CardContent>
                 </Card>
