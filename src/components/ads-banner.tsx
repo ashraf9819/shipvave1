@@ -38,13 +38,18 @@ export function AdsBanner() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [defaultInterval, setDefaultInterval] = useState(DEFAULT_INTERVAL_SECONDS);
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
 
     useEffect(() => {
         try {
             const storedMessages = localStorage.getItem(MESSAGE_STORAGE_KEY);
             if (storedMessages) {
                 const parsedMessages = JSON.parse(storedMessages);
-                setMessages(parsedMessages.slice(-10));
+                const lastTenMessages = parsedMessages.slice(-10);
+                setMessages(lastTenMessages);
+                if (lastTenMessages.length > 0) {
+                    setCurrentIndex(Math.floor(Math.random() * lastTenMessages.length));
+                }
             }
             
             const storedSettings = localStorage.getItem(BANNER_SETTINGS_KEY);
@@ -66,6 +71,11 @@ export function AdsBanner() {
     useEffect(() => {
         if (messages.length === 0) return;
 
+        if (isInitialLoad) {
+            setIsInitialLoad(false);
+            return; 
+        }
+
         const currentMessageContent = messages[currentIndex]?.content || '';
         const isJoinMessage = currentMessageContent.includes('join');
         
@@ -74,7 +84,7 @@ export function AdsBanner() {
         const timer = setTimeout(advanceToNextMessage, intervalSeconds * 1000);
 
         return () => clearTimeout(timer);
-    }, [messages, currentIndex, defaultInterval, advanceToNextMessage]);
+    }, [messages, currentIndex, defaultInterval, advanceToNextMessage, isInitialLoad]);
 
     if (messages.length === 0) {
         return null;
