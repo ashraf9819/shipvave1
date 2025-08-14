@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Calendar as CalendarIcon, Sparkles, Trash2, Upload, Paperclip, Link as LinkIcon, DollarSign } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 const DEPOSIT_SETTINGS_KEY = 'next-trade-deposit-settings';
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
@@ -313,7 +314,19 @@ export default function PremiumDepositPage() {
                                     </TableCell>
                                     <TableCell>{item.requestDate}</TableCell>
                                     <TableCell>
-                                        {item.slip && <Image src={item.slip} alt="Deposit slip" width={100} height={50} className="rounded-md border" />}
+                                        {item.slip && (
+                                            <Dialog>
+                                                <DialogTrigger asChild>
+                                                    <Image src={item.slip} alt="Deposit slip" width={100} height={50} className="rounded-md border cursor-pointer" />
+                                                </DialogTrigger>
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Premium Deposit Slip</DialogTitle>
+                                                    </DialogHeader>
+                                                    <Image src={item.slip} alt="Deposit slip" width={600} height={800} className="w-full h-auto" />
+                                                </DialogContent>
+                                            </Dialog>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             )) : (

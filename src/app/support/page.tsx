@@ -11,6 +11,7 @@ import { LifeBuoy, Mail, Send, Upload, Paperclip } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 const SUPPORT_TICKETS_KEY = 'next-trade-support-tickets';
 
@@ -150,7 +151,17 @@ export default function SupportPage() {
                                 </div>
                                 {fileDataUrl && (
                                     <div className="mt-4">
-                                        <Image src={fileDataUrl} alt="Screenshot preview" width={150} height={80} className="rounded-lg border object-cover" />
+                                        <Dialog>
+                                            <DialogTrigger asChild>
+                                                <Image src={fileDataUrl} alt="Screenshot preview" width={150} height={80} className="rounded-lg border object-cover cursor-pointer" />
+                                            </DialogTrigger>
+                                            <DialogContent>
+                                                <DialogHeader>
+                                                    <DialogTitle>Screenshot Preview</DialogTitle>
+                                                </DialogHeader>
+                                                 <Image src={fileDataUrl} alt="Screenshot preview" width={600} height={400} className="w-full h-auto rounded-lg" />
+                                            </DialogContent>
+                                        </Dialog>
                                     </div>
                                 )}
                             </div>
