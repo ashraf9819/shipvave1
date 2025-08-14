@@ -73,7 +73,11 @@ export default function SubscriptionTimerPage() {
         localStorage.setItem(USERS_KEY, JSON.stringify(updatedUsers));
 
         // Update selected user's data in the view
-        setSelectedUser(prev => prev ? { ...prev, subscriptionEndDate: newEndDate.toISOString() } : null);
+        const updatedSelectedUser = { ...selectedUser, subscriptionEndDate: newEndDate.toISOString() };
+        setSelectedUser(updatedSelectedUser);
+
+        // Also update the filtered list to reflect the change immediately
+        setFilteredUsers(prevFiltered => prevFiltered.map(u => u.id === selectedUser.id ? updatedSelectedUser : u));
 
         toast({
             title: 'Subscription Updated',
@@ -108,6 +112,7 @@ export default function SubscriptionTimerPage() {
                                <div key={user.id} onClick={() => handleUserSelect(user)} className={cn("p-3 rounded-lg cursor-pointer transition-colors", selectedUser?.id === user.id ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>
                                    <p className="font-semibold">{user.name}</p>
                                    <p className="text-xs">{user.email} ({user.id})</p>
+                                    <p className="text-xs text-muted-foreground">{user.subscriptionEndDate ? `Ends: ${format(new Date(user.subscriptionEndDate), 'PPP')}`: 'No end date'}</p>
                                </div>
                            )) : (
                                <p className="text-muted-foreground text-center p-4">No users found.</p>

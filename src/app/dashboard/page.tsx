@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { differenceInDays, addDays } from 'date-fns';
+import { addDays } from 'date-fns';
 import { AdsBanner } from "@/components/ads-banner";
 
 interface UserData {
@@ -24,6 +24,7 @@ interface UserData {
     bonusSubscription?: string;
     name?: string;
     createdAt?: string;
+    subscriptionEndDate?: string;
 }
 
 const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children, tooltip }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode, tooltip?: string }) => (
@@ -122,8 +123,11 @@ export default function DashboardPage() {
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
-            const parsedUser = JSON.parse(storedUser);
-            setUserData(parsedUser);
+            const loggedInUser = JSON.parse(storedUser);
+            // Fetch the latest user data from the full list to get updates from admin
+            const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+            const latestUserData = allUsers.find((u: any) => u.id === loggedInUser.id) || loggedInUser;
+            setUserData(latestUserData);
         } else {
             // Fallback for when no user is logged in, or direct access
             const storedUsers = localStorage.getItem('next-trade-users');
@@ -138,17 +142,25 @@ export default function DashboardPage() {
     }, []);
 
     const getSubscriptionStatus = () => {
-        if (!userData.createdAt) {
-            return { isActive: userData.subscription !== "$0.00", isLegacy: true };
+        if (userData.subscriptionEndDate) {
+            const expiryDate = new Date(userData.subscriptionEndDate);
+            const isActive = new Date() < expiryDate;
+            return { isActive, expiryDate, isLegacy: false, isCustom: true };
         }
+        
+        if (!userData.createdAt) {
+            const isActive = userData.subscription !== "$0.00" && userData.subscription !== undefined;
+            return { isActive, isLegacy: true, isCustom: false };
+        }
+        
         const registrationDate = new Date(userData.createdAt);
         const expiryDate = addDays(registrationDate, 90);
         const isActive = new Date() < expiryDate;
         
-        return { isActive, expiryDate, isLegacy: false };
+        return { isActive, expiryDate, isLegacy: false, isCustom: false };
     };
     
-    const { isActive: isSubscriptionActive, expiryDate, isLegacy } = getSubscriptionStatus();
+    const { isActive: isSubscriptionActive, expiryDate, isLegacy, isCustom } = getSubscriptionStatus();
 
 
   return (
@@ -209,10 +221,10 @@ export default function DashboardPage() {
                     >
                        {!isLoading && (
                             isSubscriptionActive ? (
-                                isLegacy ? (
-                                    <p className="text-2xl font-bold mt-1 font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">FREE</p>
+                                (isCustom || !isLegacy) && expiryDate ? (
+                                    <SubscriptionTimer expiryDate={expiryDate} />
                                 ) : (
-                                    <SubscriptionTimer expiryDate={expiryDate!} />
+                                    <p className="text-2xl font-bold mt-1 font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">FREE</p>
                                 )
                             ) : (
                                 <p className="text-2xl font-bold mt-1">Ended</p>
