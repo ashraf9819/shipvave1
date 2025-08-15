@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UserLayout } from "@/components/user-layout";
 import { DollarSign, Star, TrendingUp, Landmark, Gem, Rocket, Briefcase, Target, Sparkles, HandCoins, ReceiptText, Award, Users, Heart, Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -38,16 +39,25 @@ const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassNa
                 <div className="flex items-center gap-2">
                     <p className="text-sm text-muted-foreground uppercase tracking-wider">{title}</p>
                     {tooltip && (
-                         <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p className="max-w-xs">{tooltip}</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
+                         <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full hover:bg-primary/10">
+                                    <Info className="h-4 w-4 text-muted-foreground" />
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle className="flex items-center gap-2"><Info className="h-5 w-5 text-primary"/> Premium Wallet Information</DialogTitle>
+                                    <DialogDescription>
+                                        Here are the details about our premium investment plan.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="space-y-2 text-sm">
+                                    <p><strong className="font-semibold text-foreground">💡 Investment Options:</strong> Deposit minimum 1k to 10m.</p>
+                                    <p><strong className="font-semibold text-foreground">💰 Example Return:</strong> A 100k investment for 12 months can yield up to 500k.</p>
+                                </div>
+                            </DialogContent>
+                        </Dialog>
                     )}
                 </div>
                 {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : (
