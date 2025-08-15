@@ -187,7 +187,7 @@ ShipVave Team`;
 
         const walletKeyMap: { [key: string]: string } = {
             'Monthly Income': 'monthlyIncome',
-            'One Year Income': 'oneYearIncome',
+            'Yearly Income': 'oneYearIncome',
             'Monthly Rent': 'monthlyRent',
             'Invest Wallet': 'investWallet',
         };
@@ -278,7 +278,7 @@ ShipVave Team`;
                     <div className="lg:col-span-1 space-y-8">
                         <WalletCard title="Invest Wallet" value={userData.investWallet || '$0.00'} icon={Wallet} />
                         <WalletCard title="Monthly Income Wallet" value={userData.monthlyIncome || '$0.00'} icon={Banknote} />
-                        <WalletCard title="One Year Income Wallet" value={userData.oneYearIncome || '$0.00'} icon={Calendar} />
+                        <WalletCard title="Yearly Income Wallet" value={userData.oneYearIncome || '$0.00'} icon={Calendar} />
                         <WalletCard title="Monthly Rent Wallet" value={userData.monthlyRent || '$0.00'} icon={Landmark} />
                         <Card>
                             <CardHeader>
@@ -313,7 +313,7 @@ ShipVave Team`;
                                             <SelectContent>
                                                 <SelectItem value="Invest Wallet">Invest Wallet ({userData.investWallet || '$0.00'})</SelectItem>
                                                 <SelectItem value="Monthly Income">Monthly Income Wallet ({userData.monthlyIncome || '$0.00'})</SelectItem>
-                                                <SelectItem value="One Year Income">One Year Income Wallet ({userData.oneYearIncome || '$0.00'})</SelectItem>
+                                                <SelectItem value="Yearly Income">Yearly Income Wallet ({userData.oneYearIncome || '$0.00'})</SelectItem>
                                                 <SelectItem value="Monthly Rent">Monthly Rent Wallet ({userData.monthlyRent || '$0.00'})</SelectItem>
                                             </SelectContent>
                                         </Select>

@@ -113,7 +113,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
                 <Input name="investWalletPremium" value={localUser.investWalletPremium || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00"/>
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">ONE YEAR INCOME</label>
+                <label className="text-xs text-muted-foreground">YEARLY INCOME</label>
                 <Input name="oneYearIncome" value={localUser.oneYearIncome || ''} onChange={handleDataChange} className="h-12 rounded-xl" placeholder="$0.00" />
               </div>
               <div className="space-y-1">

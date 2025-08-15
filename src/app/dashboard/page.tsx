@@ -255,7 +255,7 @@ export default function DashboardPage() {
             <CardContent className="space-y-6">
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                   <StatCard 
-                      title="One Year Income"
+                      title="Yearly Income"
                       value={userData.oneYearIncome || "$0.00"}
                       icon={Rocket}
                       isLoading={isLoading}

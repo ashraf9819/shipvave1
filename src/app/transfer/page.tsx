@@ -217,7 +217,7 @@ ShipVave Team`;
                             {type === 'Regular' ? (
                                 <>
                                     <SelectItem value="Monthly Income">Monthly Income ({currentUser?.monthlyIncome || '$0.00'})</SelectItem>
-                                    <SelectItem value="One Year Income">One Year Income ({currentUser?.oneYearIncome || '$0.00'})</SelectItem>
+                                    <SelectItem value="Yearly Income">Yearly Income ({currentUser?.oneYearIncome || '$0.00'})</SelectItem>
                                 </>
                             ) : (
                                 <>
@@ -366,7 +366,7 @@ export default function TransferPage() {
         if (currentUser) {
             const walletKeyMap: { [key: string]: string } = {
                 'Monthly Income': 'monthlyIncome',
-                'One Year Income': 'oneYearIncome',
+                'Yearly Income': 'oneYearIncome',
                 'Invest Wallet': 'investWallet',
                 'Premium Wallet': 'investWalletPremium',
             };

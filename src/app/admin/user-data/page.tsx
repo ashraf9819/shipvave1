@@ -214,7 +214,7 @@ export default function UserDataPage() {
                                         <h3 className="font-semibold">Bonus Plan</h3>
                                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm p-4 border rounded-lg">
                                             <div><span className="font-medium text-muted-foreground">Premium Wallet:</span> {user.investWalletPremium || '$0.00'}</div>
-                                            <div><span className="font-medium text-muted-foreground">One Year Income:</span> {user.oneYearIncome || '$0.00'}</div>
+                                            <div><span className="font-medium text-muted-foreground">Yearly Income:</span> {user.oneYearIncome || '$0.00'}</div>
                                             <div><span className="font-medium text-muted-foreground">Bonus Subscription:</span> {user.bonusSubscription || '$0.00'}</div>
                                         </div>
                                     </div>
