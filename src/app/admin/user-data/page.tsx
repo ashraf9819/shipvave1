@@ -20,6 +20,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 
 interface User {
@@ -56,8 +57,10 @@ interface Transfer {
 interface UserData extends User {
     transfersMade: Transfer[];
     referredUsers: User[];
+    avatarUrl?: string;
 }
 
+const getAvatarStorageKey = (userId: string) => `avatar-for-user-${userId}`;
 
 export default function UserDataPage() {
     const [allUserData, setAllUserData] = useState<UserData[]>([]);
@@ -75,11 +78,13 @@ export default function UserDataPage() {
         const usersWithDetails = allUsers.map(user => {
             const transfersMade = allTransfers.filter(t => t.fromUserId === user.id);
             const referredUsers = allUsers.filter(u => u.referredBy === user.referralId);
+            const avatarUrl = localStorage.getItem(getAvatarStorageKey(user.id));
 
             return {
                 ...user,
                 transfersMade,
-                referredUsers
+                referredUsers,
+                avatarUrl: avatarUrl || undefined
             };
         });
 
@@ -102,8 +107,9 @@ export default function UserDataPage() {
         setAllUserData(updatedUsers);
 
         // We only need the core user properties for the 'next-trade-users' storage
-        const usersToStore = updatedUsers.map(({ transfersMade, referredUsers, ...user }) => user);
+        const usersToStore = updatedUsers.map(({ transfersMade, referredUsers, avatarUrl, ...user }) => user);
         localStorage.setItem('next-trade-users', JSON.stringify(usersToStore));
+        localStorage.removeItem(getAvatarStorageKey(userId));
         
         toast({
             variant: "destructive",
@@ -143,7 +149,13 @@ export default function UserDataPage() {
                     {filteredUserData.map((user) => (
                         <Card key={user.id} className="shadow-md">
                             <CardHeader className="flex flex-row items-start justify-between">
-                                <CardTitle>{user.name}</CardTitle>
+                                <div className="flex items-center gap-4">
+                                    <Avatar className="h-12 w-12">
+                                        <AvatarImage src={user.avatarUrl} alt={user.name} />
+                                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <CardTitle>{user.name}</CardTitle>
+                                </div>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button variant="destructive" size="sm">

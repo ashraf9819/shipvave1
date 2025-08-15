@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Card, CardContent } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface AuthUser {
     id: string;
@@ -37,6 +38,7 @@ interface AuthUser {
     bonusSubscription?: string;
     referralId?: string;
     referralEarnings?: string;
+    avatarUrl?: string;
 }
 
 const initialAuthUsers: AuthUser[] = [
@@ -47,6 +49,8 @@ const initialAuthUsers: AuthUser[] = [
     { id: "SIP58473625", name: "Raj Patel", email: "raj.patel@example.com", mobile: "+919876543210", password: "Passworddef!", investWallet: "$2,100", investWalletPremium: "$0" },
 ];
 
+const getAvatarStorageKey = (userId: string) => `avatar-for-user-${userId}`;
+
 export default function UserAuthenticationPage() {
     const [authUsers, setAuthUsers] = useState<AuthUser[]>([]);
     const [filteredUsers, setFilteredUsers] = useState<AuthUser[]>([]);
@@ -56,12 +60,20 @@ export default function UserAuthenticationPage() {
 
     useEffect(() => {
         const storedUsers = localStorage.getItem('next-trade-users');
+        let usersData: AuthUser[] = [];
         if (storedUsers) {
-            setAuthUsers(JSON.parse(storedUsers));
+            usersData = JSON.parse(storedUsers);
         } else {
-            setAuthUsers(initialAuthUsers);
+            usersData = initialAuthUsers;
             localStorage.setItem('next-trade-users', JSON.stringify(initialAuthUsers));
         }
+        
+        const usersWithAvatars = usersData.map(user => {
+            const avatarUrl = localStorage.getItem(getAvatarStorageKey(user.id));
+            return { ...user, avatarUrl: avatarUrl || undefined };
+        });
+
+        setAuthUsers(usersWithAvatars);
     }, []);
 
     useEffect(() => {
@@ -76,7 +88,8 @@ export default function UserAuthenticationPage() {
     const handleDeleteUser = (userId: string) => {
         const updatedUsers = authUsers.filter(user => user.id !== userId);
         setAuthUsers(updatedUsers);
-        localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
+        localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers.map(({avatarUrl, ...user}) => user))); // Don't save avatarUrl in users list
+        localStorage.removeItem(getAvatarStorageKey(userId));
         toast({
             variant: "destructive",
             title: "User Deleted",
@@ -124,7 +137,15 @@ export default function UserAuthenticationPage() {
                                 <TableRow key={user.id}>
                                     <TableCell>{index + 1}</TableCell>
                                     <TableCell className="font-mono text-xs">{user.id}</TableCell>
-                                    <TableCell className="font-medium">{user.name}</TableCell>
+                                    <TableCell className="font-medium">
+                                        <div className="flex items-center gap-3">
+                                            <Avatar className="h-9 w-9">
+                                                <AvatarImage src={user.avatarUrl} alt={user.name} />
+                                                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            {user.name}
+                                        </div>
+                                    </TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-2">
                                             <span className="min-w-[80px]">

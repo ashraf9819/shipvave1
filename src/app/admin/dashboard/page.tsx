@@ -27,6 +27,7 @@ interface User {
   referralEarnings?: string;
   containerWallet?: string;
   monthlyRent?: string;
+  avatarUrl?: string;
 }
 
 const initialUsers: User[] = [
@@ -34,6 +35,8 @@ const initialUsers: User[] = [
   { id: "SIP83746592", name: "Jane Smith", email: "jane.smith@example.com", country: "Canada", mobile: "+1987654321", password: "Password456!", referralId: "REF-ABC2" },
   { id: "SIP92837465", name: "Sam Wilson", email: "sam.wilson@example.com", country: "UK", mobile: "+44123456789", password: "Password789!", referralId: "REF-ABC3" },
 ];
+
+const getAvatarStorageKey = (userId: string) => `avatar-for-user-${userId}`;
 
 function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUser: User) => void; }) {
   const [localUser, setLocalUser] = useState(user);
@@ -61,7 +64,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground mb-6">
           <div className="flex items-center gap-3">
             <Avatar className="h-12 w-12">
-              <AvatarImage src={`https://placehold.co/100x100.png`} data-ai-hint="person" />
+              <AvatarImage src={user.avatarUrl} alt={user.name} />
               <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
             </Avatar>
             <span className="font-semibold text-foreground">user: {user.name}</span>
@@ -184,13 +187,17 @@ export default function AdminDashboardPage() {
       usersData = initialUsers;
     }
     
-    // Calculate container wallet for all users on load
-    const usersWithContainerWallet = usersData.map(calculateContainerWallet);
+    const usersWithAvatars = usersData.map(user => {
+        const avatarUrl = localStorage.getItem(getAvatarStorageKey(user.id));
+        return { ...user, avatarUrl: avatarUrl || undefined };
+    });
+
+    const usersWithContainerWallet = usersWithAvatars.map(calculateContainerWallet);
     
     setUsers(usersWithContainerWallet);
     setFilteredUsers(usersWithContainerWallet);
     if (!storedUsers) {
-        localStorage.setItem('next-trade-users', JSON.stringify(usersWithContainerWallet));
+        localStorage.setItem('next-trade-users', JSON.stringify(usersWithContainerWallet.map(({avatarUrl, ...user}) => user)));
     }
   }, []);
 
@@ -232,7 +239,7 @@ export default function AdminDashboardPage() {
     
     setUsers(currentUsers => {
         const updatedUsers = currentUsers.map(u => u.id === userWithCalculatedWallet.id ? userWithCalculatedWallet : u);
-        localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers));
+        localStorage.setItem('next-trade-users', JSON.stringify(updatedUsers.map(({avatarUrl, ...user}) => user)));
         
         const loggedInUserStr = localStorage.getItem('next-trade-logged-in-user');
         if (loggedInUserStr) {
