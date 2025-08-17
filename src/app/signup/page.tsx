@@ -209,7 +209,7 @@ ShipVave Team`;
         <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700 text-white">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline">Create Account</CardTitle>
-            <CardDescription className="text-gray-400">Join NexTrade Portal today!</CardDescription>
+            <CardDescription className="text-gray-400">Join ShipVave today!</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSignup} className="space-y-4">
