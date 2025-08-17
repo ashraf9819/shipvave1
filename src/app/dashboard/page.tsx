@@ -237,7 +237,7 @@ export default function DashboardPage() {
                                     <p className="text-2xl font-bold mt-1 font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">FREE</p>
                                 )
                             ) : (
-                                <p className="text-2xl font-bold mt-1">Ended</p>
+                                <p className="text-2xl font-bold mt-1">$99</p>
                             )
                         )}
                     </StatCard>
