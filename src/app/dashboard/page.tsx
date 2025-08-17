@@ -28,7 +28,7 @@ interface UserData {
     subscriptionEndDate?: string;
 }
 
-const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children, tooltip }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode, tooltip?: string }) => (
+const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children, tooltip, subscriptionInfo }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode, tooltip?: string, subscriptionInfo?: boolean }) => (
     <Card className={cn("bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none", className)}>
       <CardContent className="pt-6">
         <div className="flex items-center gap-4">
@@ -55,6 +55,23 @@ const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassNa
                                 <div className="space-y-2 text-sm">
                                     <p><strong className="font-semibold text-foreground">💡 Investment Options:</strong> Deposit minimum 1k to 10m.</p>
                                     <p><strong className="font-semibold text-foreground">💰 Example Return:</strong> A 100k investment for 12 months can yield up to 500k.</p>
+                                </div>
+                            </DialogContent>
+                        </Dialog>
+                    )}
+                    {subscriptionInfo && (
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full hover:bg-primary/10">
+                                    <Info className="h-4 w-4 text-muted-foreground" />
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle className="flex items-center gap-2"><Info className="h-5 w-5 text-primary"/> Subscription Information</DialogTitle>
+                                </DialogHeader>
+                                <div className="text-sm">
+                                    <p>A fee of $99 will be deducted from your invest wallet upon the expiration of the subscription validity period.</p>
                                 </div>
                             </DialogContent>
                         </Dialog>
@@ -228,6 +245,7 @@ export default function DashboardPage() {
                         icon={Star} 
                         isLoading={isLoading}
                         className={isSubscriptionActive ? "relative overflow-hidden" : ""}
+                        subscriptionInfo={true}
                     >
                        {!isLoading && (
                             isSubscriptionActive ? (
