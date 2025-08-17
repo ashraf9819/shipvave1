@@ -24,8 +24,10 @@ interface UserData {
     oneYearIncome?: string;
     bonusSubscription?: string;
     name?: string;
+    id?: string;
     createdAt?: string;
     subscriptionEndDate?: string;
+    subscriptionFeeDeducted?: boolean;
 }
 
 const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children, tooltip, subscriptionInfo }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode, tooltip?: string, subscriptionInfo?: boolean }) => (
@@ -146,14 +148,68 @@ export default function DashboardPage() {
         const rest = name.slice(1);
         return `${firstLetter}${rest}`;
     }
+    
+    const getSubscriptionStatus = (user: UserData) => {
+        if (user.subscriptionEndDate) {
+            const expiryDate = new Date(user.subscriptionEndDate);
+            const isActive = new Date() < expiryDate;
+            return { isActive, expiryDate, isLegacy: false, isCustom: true };
+        }
+        
+        if (!user.createdAt) {
+            const isActive = user.subscription !== "$0.00" && user.subscription !== undefined;
+            return { isActive, isLegacy: true, isCustom: false };
+        }
+        
+        const registrationDate = new Date(user.createdAt);
+        const expiryDate = addDays(registrationDate, 90);
+        const isActive = new Date() < expiryDate;
+        
+        return { isActive, expiryDate, isLegacy: false, isCustom: false };
+    };
 
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
-            const loggedInUser = JSON.parse(storedUser);
+            const loggedInUser: UserData = JSON.parse(storedUser);
             // Fetch the latest user data from the full list to get updates from admin
-            const allUsers = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
-            const latestUserData = allUsers.find((u: any) => u.id === loggedInUser.id) || loggedInUser;
+            const allUsers: UserData[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+            let latestUserData = allUsers.find((u: any) => u.id === loggedInUser.id) || loggedInUser;
+            
+            // --- Subscription Fee Deduction Logic ---
+            const { isActive } = getSubscriptionStatus(latestUserData);
+            if (!isActive && !latestUserData.subscriptionFeeDeducted) {
+                const investWalletStr = latestUserData.investWallet?.replace('$', '') || '0';
+                let investWalletBalance = parseFloat(investWalletStr);
+
+                if (investWalletBalance >= 99) {
+                    investWalletBalance -= 99;
+                    latestUserData.investWallet = `$${investWalletBalance.toFixed(2)}`;
+                    latestUserData.subscriptionFeeDeducted = true; // Mark as deducted
+
+                    // Update localStorage for logged-in user
+                    localStorage.setItem('next-trade-logged-in-user', JSON.stringify(latestUserData));
+
+                    // Update user in the main user list
+                    const userIndex = allUsers.findIndex(u => u.id === latestUserData.id);
+                    if (userIndex !== -1) {
+                        allUsers[userIndex] = latestUserData;
+                        localStorage.setItem('next-trade-users', JSON.stringify(allUsers));
+                    }
+                    
+                    toast({
+                        title: "Subscription Fee Deducted",
+                        description: "$99 has been deducted from your Invest Wallet for your subscription renewal.",
+                    });
+                } else {
+                    toast({
+                        variant: "destructive",
+                        title: "Subscription Fee Due",
+                        description: "Your subscription has expired. Please add funds to your Invest Wallet to renew.",
+                    });
+                }
+            }
+
             setUserData(latestUserData);
         } else {
             // Fallback for when no user is logged in, or direct access
@@ -166,28 +222,9 @@ export default function DashboardPage() {
             }
         }
         setIsLoading(false);
-    }, []);
-
-    const getSubscriptionStatus = () => {
-        if (userData.subscriptionEndDate) {
-            const expiryDate = new Date(userData.subscriptionEndDate);
-            const isActive = new Date() < expiryDate;
-            return { isActive, expiryDate, isLegacy: false, isCustom: true };
-        }
-        
-        if (!userData.createdAt) {
-            const isActive = userData.subscription !== "$0.00" && userData.subscription !== undefined;
-            return { isActive, isLegacy: true, isCustom: false };
-        }
-        
-        const registrationDate = new Date(userData.createdAt);
-        const expiryDate = addDays(registrationDate, 90);
-        const isActive = new Date() < expiryDate;
-        
-        return { isActive, expiryDate, isLegacy: false, isCustom: false };
-    };
+    }, [toast]);
     
-    const { isActive: isSubscriptionActive, expiryDate, isLegacy, isCustom } = getSubscriptionStatus();
+    const { isActive: isSubscriptionActive, expiryDate, isLegacy, isCustom } = getSubscriptionStatus(userData);
 
 
   return (
