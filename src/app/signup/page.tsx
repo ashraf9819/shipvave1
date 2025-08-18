@@ -17,6 +17,7 @@ import React, { useState, useEffect } from "react";
 import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { addDays } from "date-fns";
 
 const IMAGE_STORAGE_KEY = 'next-trade-uploaded-images';
 const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png";
@@ -124,6 +125,7 @@ export default function SignupPage() {
       referralEarnings: "$0.00",
       referredBy: referralIdFromInput || undefined,
       createdAt: new Date().toISOString(),
+      subscriptionEndDate: addDays(new Date(), 25).toISOString(),
     };
 
     if (referralIdFromInput) {
