@@ -12,6 +12,7 @@ const DEFAULT_CONTAINER_IMAGE = 'https://storage.googleapis.com/studioprompt-hos
 
 
 interface UserData {
+    id?: string;
     monthlyRent?: string;
     containerWallet?: string;
 }
@@ -36,13 +37,15 @@ export default function GiftCratePage() {
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
-            setUserData(JSON.parse(storedUser));
+            const loggedInUser: UserData = JSON.parse(storedUser);
+            // Fetch the latest user data from the full list to get updates from admin
+            const allUsers: UserData[] = JSON.parse(localStorage.getItem('next-trade-users') || '[]');
+            const latestUserData = allUsers.find(u => u.id === loggedInUser.id) || loggedInUser;
+            setUserData(latestUserData);
         }
 
         const storedContainerImage = localStorage.getItem(CONTAINER_IMAGE_KEY);
-        if (storedContainerImage) {
-            setContainerImageUrl(storedContainerImage);
-        }
+        setContainerImageUrl(storedContainerImage || DEFAULT_CONTAINER_IMAGE);
 
         const handleStorageChange = (event: StorageEvent) => {
             if (event.key === CONTAINER_IMAGE_KEY && event.newValue) {
