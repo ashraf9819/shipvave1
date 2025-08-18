@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -25,11 +25,20 @@ const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 
 export default function SignupPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [contactNumber, setContactNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [referralId, setReferralId] = useState('');
+
+  useEffect(() => {
+    const refFromUrl = searchParams.get('ref');
+    if (refFromUrl) {
+      setReferralId(refFromUrl);
+    }
+  }, [searchParams]);
 
   const handleCountryChange = (countryValue: string) => {
     const selectedCountry = countries.find(c => c.value === countryValue);
@@ -48,7 +57,7 @@ export default function SignupPage() {
     const countryValue = formData.get('country') as string;
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirm-password') as string;
-    const referralId = formData.get('referral') as string;
+    const referralIdFromInput = formData.get('referral') as string;
 
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
     if (!passwordRegex.test(password)) {
@@ -113,12 +122,12 @@ export default function SignupPage() {
       referralId: `REF-${Math.random().toString(36).substring(2, 11).toUpperCase()}`,
       totalReferrals: 0,
       referralEarnings: "$0.00",
-      referredBy: referralId || undefined,
+      referredBy: referralIdFromInput || undefined,
       createdAt: new Date().toISOString(),
     };
 
-    if (referralId) {
-        const referringUserIndex = users.findIndex((user: any) => user.referralId === referralId);
+    if (referralIdFromInput) {
+        const referringUserIndex = users.findIndex((user: any) => user.referralId === referralIdFromInput);
         if (referringUserIndex !== -1) {
             users[referringUserIndex].totalReferrals = (users[referringUserIndex].totalReferrals || 0) + 1;
         } else {
@@ -311,7 +320,15 @@ ShipVave Team`;
                 <Label htmlFor="referral">Referral ID (Optional)</Label>
                  <div className="relative">
                     <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="referral" name="referral" placeholder="Enter referral ID" disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Input 
+                      id="referral" 
+                      name="referral" 
+                      placeholder="Enter referral ID" 
+                      disabled={isSubmitting || !!searchParams.get('ref')}
+                      value={referralId}
+                      onChange={(e) => setReferralId(e.target.value)}
+                      className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" 
+                    />
                 </div>
               </div>
 
