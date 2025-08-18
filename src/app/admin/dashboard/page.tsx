@@ -161,7 +161,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
 }
 
 const calculateContainerWallet = (user: User): User => {
-    const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.-]+/g,""));
+    const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.]/g,""));
     
     if (investAmount > 0) {
         const containerAmount = Math.floor(investAmount * 0.10);
@@ -225,12 +225,12 @@ export default function AdminDashboardPage() {
 
     currencyFields.forEach(field => {
         const value = updatedUser[field];
-        if (value) {
-            const numericValue = String(value).replace(/[^0-9.]+/g, '');
-            if (numericValue) {
-                (updatedUser as any)[field] = `$${numericValue}`;
+        if (typeof value === 'string' && value) {
+            const numericValue = parseFloat(value.replace(/[^0-9.]/g, ''));
+            if (!isNaN(numericValue)) {
+                (updatedUser as any)[field] = `$${numericValue.toFixed(2)}`;
             } else {
-                (updatedUser as any)[field] = '$0.00';
+                 (updatedUser as any)[field] = '$0.00';
             }
         }
     });
