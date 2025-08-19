@@ -1,0 +1,189 @@
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Ship, Globe, Anchor, Mail, Phone } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+
+const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} className="text-gray-300 hover:text-white transition-colors">
+    {children}
+  </a>
+);
+
+export default function LandingPage() {
+  return (
+    <div className="bg-gray-900 text-white font-body">
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-gray-900/80 backdrop-blur-sm">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex h-20 items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Ship className="h-8 w-8 text-blue-400" />
+              <h1 className="text-2xl font-bold font-headline text-white">
+                Shipvave
+              </h1>
+            </div>
+            <nav className="hidden md:flex items-center gap-8">
+              <NavLink href="#about">About Us</NavLink>
+              <NavLink href="#services">Services</NavLink>
+              <NavLink href="#contact">Contact Us</NavLink>
+            </nav>
+            <Button asChild variant="outline" className="border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white transition-all">
+              <Link href="/login">Login</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="pt-20">
+        {/* Hero Section */}
+        <section className="relative py-24 md:py-32 text-center bg-cover bg-center" style={{backgroundImage: "linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://placehold.co/1920x1080.png')"}} data-ai-hint="shipping container terminal">
+           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+              <h2 className="text-4xl md:text-6xl font-extrabold font-headline leading-tight tracking-tight text-white drop-shadow-lg">
+                Global Logistics, Simplified.
+              </h2>
+              <p className="mt-6 max-w-3xl mx-auto text-lg md:text-xl text-gray-300 drop-shadow-md">
+                Shipvave is your trusted partner in navigating the complexities of international shipping. We deliver efficiency, reliability, and peace of mind.
+              </p>
+              <div className="mt-10">
+                <Button size="lg" className="bg-blue-500 hover:bg-blue-600 text-white font-bold text-lg px-10 py-6 rounded-lg shadow-lg transform hover:scale-105 transition-transform">
+                  Get Started
+                </Button>
+              </div>
+            </div>
+        </section>
+
+        {/* About Us Section */}
+        <section id="about" className="py-20 bg-gray-800">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div>
+                <h3 className="text-3xl font-bold font-headline text-blue-400">About Shipvave</h3>
+                <p className="mt-4 text-gray-300">
+                  Founded on the principle of seamless logistics, Shipvave has grown into a global leader in container shipping and supply chain management. Our mission is to connect the world through innovative and sustainable shipping solutions, ensuring your cargo reaches its destination safely and on time.
+                </p>
+                <p className="mt-4 text-gray-300">
+                  We leverage cutting-edge technology and a worldwide network of experts to provide unparalleled service and transparency. Trust us to be the anchor of your supply chain.
+                </p>
+              </div>
+              <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-2xl">
+                 <Image src="https://placehold.co/600x400.png" alt="Shipvave Team" layout="fill" objectFit="cover" data-ai-hint="logistics team meeting" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Services Section */}
+        <section id="services" className="py-20">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 className="text-3xl font-bold font-headline text-blue-400">Our Services</h3>
+            <p className="mt-4 max-w-2xl mx-auto text-gray-300">
+              We offer a comprehensive suite of services designed to meet all your shipping and logistics needs.
+            </p>
+            <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              <Card className="bg-gray-800/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3 text-white">
+                    <Globe className="h-6 w-6 text-blue-400" />
+                    Global Container Shipping
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-gray-400">
+                  Full-container-load (FCL) and less-than-container-load (LCL) options to any port worldwide.
+                </CardContent>
+              </Card>
+              <Card className="bg-gray-800/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3 text-white">
+                    <Anchor className="h-6 w-6 text-blue-400" />
+                    Supply Chain Management
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-gray-400">
+                  End-to-end solutions, from warehousing and distribution to last-mile delivery.
+                </CardContent>
+              </Card>
+               <Card className="bg-gray-800/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-3 text-white">
+                    <Ship className="h-6 w-6 text-blue-400" />
+                    Customs Brokerage
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="text-gray-400">
+                  Hassle-free customs clearance with our expert brokerage services to ensure compliance.
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+        
+        {/* Contact Us Section */}
+        <section id="contact" className="py-20 bg-gray-800">
+           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+             <div className="max-w-3xl mx-auto text-center">
+                <h3 className="text-3xl font-bold font-headline text-blue-400">Get in Touch</h3>
+                <p className="mt-4 text-gray-300">
+                    Have a question or need a quote? Our team is ready to help you with all your shipping needs.
+                </p>
+            </div>
+             <div className="mt-12 grid md:grid-cols-2 gap-8 items-start">
+                <div className="space-y-6">
+                    <div className="flex items-start gap-4">
+                        <div className="p-3 bg-gray-700/50 rounded-full">
+                            <Mail className="h-6 w-6 text-blue-400"/>
+                        </div>
+                        <div>
+                            <h4 className="text-lg font-semibold text-white">Email Us</h4>
+                            <p className="text-gray-400">Send us an email and we'll get back to you shortly.</p>
+                            <a href="mailto:contact@shipvave.com" className="text-blue-400 hover:underline">contact@shipvave.com</a>
+                        </div>
+                    </div>
+                     <div className="flex items-start gap-4">
+                        <div className="p-3 bg-gray-700/50 rounded-full">
+                            <Phone className="h-6 w-6 text-blue-400"/>
+                        </div>
+                        <div>
+                            <h4 className="text-lg font-semibold text-white">Call Us</h4>
+                            <p className="text-gray-400">Speak with one of our logistics experts directly.</p>
+                            <a href="tel:+1234567890" className="text-blue-400 hover:underline">+1 (234) 567-890</a>
+                        </div>
+                    </div>
+                </div>
+                <form className="space-y-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="name" className="text-gray-400">Name</Label>
+                            <Input id="name" placeholder="Your Name" className="bg-gray-700 border-gray-600 h-12 rounded-lg text-white" />
+                        </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="email" className="text-gray-400">Email</Label>
+                            <Input id="email" type="email" placeholder="your.email@example.com" className="bg-gray-700 border-gray-600 h-12 rounded-lg text-white" />
+                        </div>
+                    </div>
+                     <div className="space-y-2">
+                        <Label htmlFor="message" className="text-gray-400">Message</Label>
+                        <Textarea id="message" placeholder="How can we help you?" className="bg-gray-700 border-gray-600 rounded-lg text-white" rows={5} />
+                    </div>
+                    <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold h-12 rounded-lg">
+                        Send Message
+                    </Button>
+                </form>
+             </div>
+           </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="py-8 bg-gray-900 border-t border-gray-800">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-400">
+          <p>&copy; {new Date().getFullYear()} Shipvave. All Rights Reserved.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
