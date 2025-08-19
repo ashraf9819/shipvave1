@@ -161,7 +161,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
 }
 
 const calculateContainerWallet = (user: User): User => {
-    const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.]/g,""));
+    const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.-]/g,""));
     
     if (investAmount > 0) {
         const containerAmount = Math.floor(investAmount * 0.10);
@@ -284,3 +284,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    
