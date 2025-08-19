@@ -161,7 +161,7 @@ function UserCard({ user, onUpdateUser }: { user: User; onUpdateUser: (updatedUs
 }
 
 const calculateContainerWallet = (user: User): User => {
-    const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.-]/g,""));
+    const investAmount = parseFloat((user.investWallet || '0').replace(/[^0-9.]/g,""));
     
     if (investAmount > 0) {
         const containerAmount = Math.floor(investAmount * 0.10);
@@ -211,6 +211,8 @@ export default function AdminDashboardPage() {
   }, [searchQuery, users]);
 
   const handleUpdateUser = (updatedUser: User) => {
+    const userWithUpdates = { ...updatedUser };
+
     const currencyFields: (keyof User)[] = [
         'investWallet', 
         'monthlyIncome', 
@@ -224,18 +226,18 @@ export default function AdminDashboardPage() {
     ];
 
     currencyFields.forEach(field => {
-        const value = updatedUser[field];
+        const value = userWithUpdates[field];
         if (typeof value === 'string' && value) {
             const numericValue = parseFloat(value.replace(/[^0-9.]/g, ''));
             if (!isNaN(numericValue)) {
-                (updatedUser as any)[field] = `$${numericValue.toFixed(2)}`;
+                (userWithUpdates as any)[field] = `$${numericValue.toFixed(2)}`;
             } else {
-                 (updatedUser as any)[field] = '$0.00';
+                 (userWithUpdates as any)[field] = '$0.00';
             }
         }
     });
 
-    const userWithCalculatedWallet = calculateContainerWallet(updatedUser);
+    const userWithCalculatedWallet = calculateContainerWallet(userWithUpdates);
     
     setUsers(currentUsers => {
         const updatedUsers = currentUsers.map(u => u.id === userWithCalculatedWallet.id ? userWithCalculatedWallet : u);
@@ -284,5 +286,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    
