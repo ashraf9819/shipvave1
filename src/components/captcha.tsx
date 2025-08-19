@@ -35,14 +35,14 @@ export const Captcha = forwardRef<CaptchaRef, {}>((props, ref) => {
     <div className="space-y-2">
       <Label htmlFor="captcha-input">Captcha</Label>
       <div className="flex items-center gap-4">
-        <div className="w-full flex items-center justify-center bg-gray-700 rounded-md h-10 select-none">
-          <span className="text-2xl font-bold tracking-widest font-code text-white italic">{captcha}</span>
+        <div className="w-full flex items-center justify-center bg-muted/50 rounded-md h-10 select-none">
+          <span className="text-2xl font-bold tracking-widest font-code text-foreground italic">{captcha}</span>
         </div>
         <Button variant="ghost" size="icon" onClick={generateCaptcha} type="button" aria-label="Refresh captcha">
-          <RefreshCw className="h-5 w-5 text-gray-400" />
+          <RefreshCw className="h-5 w-5 text-muted-foreground" />
         </Button>
       </div>
-      <Input id="captcha-input" name="captcha" placeholder="Enter captcha" required className="bg-gray-700 border-gray-600 rounded-full h-12 text-white placeholder-gray-400" />
+      <Input id="captcha-input" name="captcha" placeholder="Enter captcha" required className="bg-background rounded-full h-12 placeholder-muted-foreground" />
     </div>
   );
 });

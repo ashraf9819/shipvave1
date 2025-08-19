@@ -23,15 +23,15 @@ interface DepositSettings {
 }
 
 const DepositInfo = ({ network, address, qrCodeUrl }: { network: string; address: string; qrCodeUrl: string; }) => (
-    <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">
+    <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-border">
         <CardContent className="pt-6 flex flex-col items-center gap-4 text-center">
-            <h2 className="font-semibold text-lg flex items-center gap-2">
+            <h2 className="font-semibold text-lg flex items-center gap-2 text-foreground">
                  <div className="w-2 h-4 bg-green-500 rounded-sm" />
                 Scan QR Code({network})
             </h2>
             <Image src={qrCodeUrl} alt={`${network} QR Code`} width={256} height={256} className="rounded-2xl border-2 border-muted" data-ai-hint="qr code" />
             <div className="w-full max-w-sm p-3 rounded-lg bg-muted/50">
-                <p className="font-mono text-sm break-all">{address}</p>
+                <p className="font-mono text-sm break-all text-muted-foreground">{address}</p>
             </div>
         </CardContent>
     </Card>
@@ -180,7 +180,7 @@ export default function DepositPage() {
     <UserLayout>
         <div className="max-w-6xl mx-auto space-y-8">
             <header className="bg-card/80 backdrop-blur-sm shadow-lg rounded-xl p-4">
-                 <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2">
+                 <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2 text-foreground">
                     <div className="w-2 h-4 bg-green-500 rounded-sm" />
                     <span>Deposit / Add Fund into Invest Wallet</span>
                 </h1>
@@ -195,7 +195,7 @@ export default function DepositPage() {
                     />
                 </div>
                 
-                <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-none">
+                <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-border">
                     <CardContent className="pt-6">
                         <form onSubmit={handleSubmit} className="space-y-6">
                             <div className="space-y-2">
@@ -275,14 +275,14 @@ export default function DepositPage() {
                                 <p>Screenshots from BscScan.com and TronScan.org will not be accepted as proof of payment. Kindly upload a screenshot directly from your wallet or exchange showing the transaction details.</p>
                             </div>
 
-                            <Button type="submit" className="w-full bg-gradient-to-r from-red-500 to-orange-500 text-white font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                            <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-6 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
                                 Submit Deposit Request
                             </Button>
                         </form>
                     </CardContent>
                 </Card>
             </div>
-             <Card>
+             <Card className="bg-card/80 backdrop-blur-sm">
                 <CardHeader>
                     <CardTitle>Deposit history</CardTitle>
                 </CardHeader>

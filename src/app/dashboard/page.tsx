@@ -31,7 +31,7 @@ interface UserData {
 }
 
 const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassName, children, tooltip, subscriptionInfo }: { title: string; value?: string; icon: React.ElementType; isLoading?: boolean; className?: string, valueClassName?: string, children?: React.ReactNode, tooltip?: string, subscriptionInfo?: boolean }) => (
-    <Card className={cn("bg-card/60 backdrop-blur-sm shadow-lg rounded-2xl border-none", className)}>
+    <Card className={cn("bg-card/80 backdrop-blur-sm shadow-lg rounded-2xl border-border", className)}>
       <CardContent className="pt-6">
         <div className="flex items-center gap-4">
             <div className="p-3 bg-primary/10 rounded-xl">
@@ -80,7 +80,7 @@ const StatCard = ({ title, value, icon: Icon, isLoading, className, valueClassNa
                     )}
                 </div>
                 {isLoading ? <Skeleton className="h-8 w-24 mt-1" /> : (
-                    children || <p className={cn("text-2xl font-bold mt-1", valueClassName)}>{value}</p>
+                    children || <p className={cn("text-2xl font-bold mt-1 text-foreground", valueClassName)}>{value}</p>
                 )}
             </div>
         </div>
@@ -122,7 +122,7 @@ const SubscriptionTimer = ({ expiryDate }: { expiryDate: Date }) => {
     const formatTime = (time: number) => time.toString().padStart(2, '0');
 
     return (
-        <div className="mt-1 font-bold">
+        <div className="mt-1 font-bold text-foreground">
              <div className="grid grid-cols-4 gap-1 text-center">
                 <div className="text-sm">{formatTime(timeLeft.days)}</div>
                 <div className="text-sm">{formatTime(timeLeft.hours)}</div>
@@ -232,12 +232,12 @@ export default function DashboardPage() {
       <div className="space-y-8">
         <header className="relative md:flex md:justify-between md:items-start">
             <div>
-                <h1 className="text-3xl font-bold font-headline">
+                <h1 className="text-3xl font-bold font-headline text-foreground">
                     Welcome back,{' '}
                     {isLoading ? (
                     <Skeleton className="h-9 w-32 inline-block" />
                     ) : (
-                    <span className="font-headline bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
+                    <span className="font-headline text-primary">
                         {formattedUserName(userData.name || 'User')}
                     </span>
                     )}
@@ -250,9 +250,9 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
+        <Card className="bg-card/80 backdrop-blur-sm shadow-xl rounded-2xl border-border">
             <CardHeader>
-                <CardTitle className="flex items-center gap-3 text-xl font-semibold">
+                <CardTitle className="flex items-center gap-3 text-xl font-semibold text-foreground">
                     <ReceiptText className="h-6 w-6 text-primary" />
                     <span>Expense This Month</span>
                 </CardTitle>
@@ -289,30 +289,28 @@ export default function DashboardPage() {
                                 (isCustom || !isLegacy) && expiryDate ? (
                                     <SubscriptionTimer expiryDate={expiryDate} />
                                 ) : (
-                                    <p className="text-2xl font-bold mt-1 font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">FREE</p>
+                                    <p className="text-2xl font-bold mt-1 text-primary">FREE</p>
                                 )
                             ) : (
-                                <p className="text-2xl font-bold mt-1">$99</p>
+                                <p className="text-2xl font-bold mt-1 text-foreground">$99</p>
                             )
                         )}
                     </StatCard>
                 </div>
                 <div className="flex justify-center">
                     <Link href="/deposit">
-                        <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                        <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
                             <HandCoins className="mr-2" /> 
-                            <span className="bg-gradient-to-r from-primary-foreground to-primary-foreground/60 bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
-                                Deposit Now
-                            </span>
+                            <span>Deposit Now</span>
                         </Button>
                     </Link>
                 </div>
             </CardContent>
         </Card>
 
-        <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
+        <Card className="bg-card/80 backdrop-blur-sm shadow-xl rounded-2xl border-border">
             <CardHeader>
-                <CardTitle className="flex items-center gap-3 text-xl font-semibold">
+                <CardTitle className="flex items-center gap-3 text-xl font-semibold text-foreground">
                   <Award className="h-6 w-6 text-primary" />
                   <span>Bonus Plan Overview</span>
                 </CardTitle>
@@ -341,18 +339,16 @@ export default function DashboardPage() {
               </div>
               <div className="flex justify-center">
                 <Link href="/premium-deposit">
-                  <Button size="lg" className="bg-gradient-to-r from-primary to-accent text-primary-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
+                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground font-bold text-lg py-7 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300">
                       <Sparkles className="mr-2" />
-                      <span className="bg-gradient-to-r from-primary-foreground to-primary-foreground/60 bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">
-                        Activate Premium
-                      </span>
+                      <span>Activate Premium</span>
                   </Button>
                 </Link>
               </div>
             </CardContent>
         </Card>
         
-        <Card className="bg-card/60 backdrop-blur-sm shadow-xl rounded-2xl border-none">
+        <Card className="bg-card/80 backdrop-blur-sm shadow-xl rounded-2xl border-border">
             <CardHeader className="text-center">
                 <CardTitle className="text-lg md:text-xl font-semibold uppercase tracking-wider text-muted-foreground">
                    Trusted Worldwide
@@ -361,17 +357,17 @@ export default function DashboardPage() {
             <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
                 <div className="flex flex-col items-center gap-2">
                     <Users className="h-10 w-10 text-primary/80 mb-2"/>
-                    <p className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">100M+</p>
+                    <p className="text-2xl lg:text-3xl font-bold text-primary">100M+</p>
                     <p className="text-sm font-medium text-muted-foreground">ACTIVE USERS</p>
                 </div>
                 <div className="flex flex-col items-center gap-2">
                     <Briefcase className="h-10 w-10 text-primary/80 mb-2"/>
-                    <p className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">250K+</p>
+                    <p className="text-2xl lg:text-3xl font-bold text-primary">250K+</p>
                     <p className="text-sm font-medium text-muted-foreground">POWERED BUSINESSES</p>
                 </div>
                 <div className="flex flex-col items-center gap-2">
                     <Heart className="h-10 w-10 text-primary/80 mb-2"/>
-                    <p className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-shine bg-[length:200%_auto]">500M+</p>
+                    <p className="text-2xl lg:text-3xl font-bold text-primary">500M+</p>
                     <p className="text-sm font-medium text-muted-foreground">SATISFIED CUSTOMERS</p>
                 </div>
             </CardContent>

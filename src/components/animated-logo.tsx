@@ -20,7 +20,7 @@ export function AnimatedLogo() {
           }
         `}
       </style>
-      <Logo className='text-white' />
+      <Logo className='text-primary-foreground' />
     </div>
   );
 }

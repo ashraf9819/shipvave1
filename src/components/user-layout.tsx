@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import Link from "next/link";
 import { Logo } from "./logo";
+import Image from "next/image";
 
 interface UserProfile {
     id?: string;
@@ -68,16 +69,16 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     if (isLoading || isNavigating) {
       return (
         <div className="flex h-screen items-center justify-center bg-background">
-          <AnimatedLogo />
+          <Logo />
         </div>
       );
     }
 
   return (
-    <div className="flex min-h-screen bg-muted/30">
+    <div className="flex min-h-screen bg-background">
       <Sidebar onLinkClick={handleLinkClick} />
        <div className="flex-1 flex flex-col min-w-0">
-        <header className="md:hidden flex h-16 items-center justify-between border-b bg-background px-4">
+        <header className="md:hidden flex h-16 items-center justify-between border-b bg-card px-4">
             <Sheet open={isMobileMenuОpen} onOpenChange={setIsMobileMenuOpen}>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon">
@@ -98,19 +99,22 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
               </Avatar>
             </Link>
         </header>
-        <main className="flex-grow p-4 md:p-6 overflow-y-auto">
-          <div 
-            className="fixed top-0 right-0 w-1/2 h-full bg-gradient-to-br from-red-200 via-orange-200 to-yellow-200 opacity-20 blur-3xl -z-10"
-            style={{ clipPath: 'polygon(20% 0, 100% 0, 100% 100%, 80% 100%)' }}
-          />
-          <div 
-            className="fixed top-0 left-0 w-1/2 h-full bg-gradient-to-tl from-green-200 via-teal-200 to-blue-200 opacity-20 blur-3xl -z-10" 
-            style={{ clipPath: 'polygon(0 0, 80% 0, 20% 100%, 0% 100%)' }}
-          />
+        <main className="flex-grow p-4 md:p-6 overflow-y-auto relative">
+          <div className="absolute inset-0 -z-10 opacity-50">
+             <Image
+              src="https://placehold.co/1920x1080.png"
+              alt="Shipping background"
+              layout="fill"
+              objectFit="cover"
+              className="filter grayscale"
+              data-ai-hint="shipping containers background"
+            />
+            <div className="absolute inset-0 bg-background/90"></div>
+          </div>
           {children}
         </main>
          <footer className="p-4">
-            <Card className="bg-gray-900 text-gray-300 p-6 rounded-lg text-xs">
+            <Card className="bg-foreground text-background/80 p-4 rounded-lg text-xs text-center">
                 <p>Copyright © 2022- 2025 ShipVave Operating Company, LLC. All Rights Reserved. The ShipVave word trademark mark is a registered trademark of ShipVave Operating Company, LLC in the US and other countries. The ShipVave Company International Transport is a registered trademark of , LLC in the US.</p>
             </Card>
         </footer>

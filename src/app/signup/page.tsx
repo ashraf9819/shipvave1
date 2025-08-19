@@ -19,8 +19,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { addDays } from "date-fns";
 
-const IMAGE_STORAGE_KEY = 'next-trade-uploaded-images';
-const FALLBACK_IMAGE_URL = "https://storage.googleapis.com/studioprompt-hosting-apps-pub/3a6e3427-466d-49f9-813c-59e8f668744d.png";
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 
 
@@ -209,40 +207,46 @@ ShipVave Team`;
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gray-900 p-4">
-      <div className="absolute inset-0 z-0 opacity-20">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-500 rounded-full mix-blend-lighten filter blur-3xl animate-blob"></div>
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-500 rounded-full mix-blend-lighten filter blur-3xl animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-40 -left-20 w-80 h-80 bg-pink-500 rounded-full mix-blend-lighten filter blur-3xl animate-blob animation-delay-4000"></div>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background p-4">
+      <div className="absolute inset-0 z-0 opacity-10">
+        <Image
+          src="https://placehold.co/1920x1080.png"
+          alt="Shipping background"
+          layout="fill"
+          objectFit="cover"
+          className="filter grayscale"
+          data-ai-hint="shipping containers background"
+        />
+        <div className="absolute inset-0 bg-background/80"></div>
       </div>
       <div className="w-full max-w-md py-8 z-10">
-        <Logo className="justify-center mb-8 text-white" />
-        <Card className="rounded-2xl shadow-2xl bg-gray-800/60 backdrop-blur-sm border-gray-700 text-white">
+        <Logo className="justify-center mb-8" />
+        <Card className="rounded-2xl shadow-2xl bg-card/80 backdrop-blur-sm border-border">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-headline">Create Account</CardTitle>
-            <CardDescription className="text-gray-400">Join ShipVave today!</CardDescription>
+            <CardTitle className="text-2xl font-headline text-foreground">Create Account</CardTitle>
+            <CardDescription className="text-muted-foreground">Join ShipVave today!</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSignup} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="fullname">Full Name</Label>
                 <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="fullname" name="fullname" placeholder="John Doe" required disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="fullname" name="fullname" placeholder="John Doe" required disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground" />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="country">Country</Label>
                  <div className="relative">
-                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
+                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground z-10" />
                     <Select name="country" required onValueChange={handleCountryChange} disabled={isSubmitting}>
-                      <SelectTrigger id="country" className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400">
+                      <SelectTrigger id="country" className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground">
                         <SelectValue placeholder="Select your country" />
                       </SelectTrigger>
-                      <SelectContent className="bg-gray-800 text-white border-gray-700">
+                      <SelectContent>
                         {countries.map((country) => (
-                          <SelectItem key={country.value} value={country.value} className="focus:bg-gray-700">
+                          <SelectItem key={country.value} value={country.value}>
                             {country.label}
                           </SelectItem>
                         ))}
@@ -254,7 +258,7 @@ ShipVave Team`;
               <div className="space-y-2">
                 <Label htmlFor="contact">Contact Number</Label>
                  <div className="relative">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
                         id="contact" 
                         name="contact" 
@@ -262,7 +266,7 @@ ShipVave Team`;
                         placeholder="Contact number" 
                         required 
                         disabled={isSubmitting}
-                        className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400"
+                        className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground"
                         value={contactNumber}
                         onChange={(e) => setContactNumber(e.target.value)}
                      />
@@ -272,10 +276,10 @@ ShipVave Team`;
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                  <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground" />
                  </div>
-                <p className="text-xs text-gray-500 px-4">Please enter the correct email address. This cannot be changed later.</p>
+                <p className="text-xs text-muted-foreground/80 px-4">Please enter the correct email address. This cannot be changed later.</p>
               </div>
 
               <div className="space-y-2">
@@ -284,9 +288,9 @@ ShipVave Team`;
                    <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Info className="h-4 w-4 text-gray-400 cursor-pointer" />
+                        <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
                       </TooltipTrigger>
-                      <TooltipContent className="max-w-xs bg-gray-900 text-white border-gray-700">
+                      <TooltipContent className="max-w-xs">
                         <ul className="list-disc list-inside text-xs space-y-1">
                           <li>Minimum 8 characters</li>
                           <li>At least 1 uppercase letter (A-Z)</li>
@@ -299,9 +303,9 @@ ShipVave Team`;
                   </TooltipProvider>
                 </div>
                  <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Password" disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 pr-12 text-white placeholder-gray-400" />
-                    <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-gray-400 hover:text-white" onClick={() => setShowPassword(!showPassword)}>
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Password" disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 pr-12 placeholder-muted-foreground" />
+                    <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
                       {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </Button>
                 </div>
@@ -310,9 +314,9 @@ ShipVave Team`;
               <div className="space-y-2">
                 <Label htmlFor="confirm-password">Confirm Password</Label>
                  <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                    <Input id="confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" required disabled={isSubmitting} className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 pr-12 text-white placeholder-gray-400" />
-                    <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-gray-400 hover:text-white" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input id="confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" required disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 pr-12 placeholder-muted-foreground" />
+                    <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
                       {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </Button>
                 </div>
@@ -321,7 +325,7 @@ ShipVave Team`;
               <div className="space-y-2">
                 <Label htmlFor="referral">Referral ID (Optional)</Label>
                  <div className="relative">
-                    <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
                       id="referral" 
                       name="referral" 
@@ -329,7 +333,7 @@ ShipVave Team`;
                       disabled={isSubmitting || !!searchParams.get('ref')}
                       value={referralId}
                       onChange={(e) => setReferralId(e.target.value)}
-                      className="bg-gray-700 border-gray-600 rounded-full h-12 pl-12 text-white placeholder-gray-400" 
+                      className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground" 
                     />
                 </div>
               </div>
@@ -337,21 +341,21 @@ ShipVave Team`;
               <Captcha />
 
               <div className="flex items-center space-x-2 px-2">
-                <Checkbox id="terms" required disabled={isSubmitting} className="border-gray-500 data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500" />
-                <Label htmlFor="terms" className="text-sm font-normal text-gray-400">
-                  I agree with the website's <Link href="#" className="font-semibold text-white hover:underline">Terms and Conditions</Link>
+                <Checkbox id="terms" required disabled={isSubmitting} />
+                <Label htmlFor="terms" className="text-sm font-normal text-muted-foreground">
+                  I agree with the website's <Link href="#" className="font-semibold text-primary hover:underline">Terms and Conditions</Link>
                 </Label>
               </div>
 
-              <Button type="submit" disabled={isSubmitting} className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
+              <Button type="submit" disabled={isSubmitting} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
                 {isSubmitting ? "REGISTERING..." : "REGISTER NOW"}
               </Button>
             </form>
           </CardContent>
           <div className="p-6 pt-0 flex justify-center">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted-foreground">
               Already a member?{" "}
-              <Link href="/login" className="font-semibold text-white hover:underline">
+              <Link href="/login" className="font-semibold text-primary hover:underline">
                 Sign in
               </Link>
             </p>
