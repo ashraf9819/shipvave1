@@ -41,7 +41,7 @@ export default function LandingPage() {
 
       <main className="pt-20">
         {/* Hero Section */}
-        <section className="relative py-24 md:py-32 text-center bg-cover bg-center" style={{backgroundImage: "linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/Screenshot%202025-08-21%20at%201.04.17%20AM.png')"}} data-ai-hint="shipping container terminal">
+        <section className="relative py-24 md:py-32 text-center bg-cover bg-center" style={{backgroundImage: "linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/Screenshot%202025-8-21%20at%201.04.17%20AM.png')"}} data-ai-hint="shipping container terminal">
            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <h2 className="text-4xl md:text-6xl font-extrabold font-headline leading-tight tracking-tight text-white drop-shadow-lg">
                 Global Logistics, Simplified.
