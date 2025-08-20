@@ -41,7 +41,7 @@ export default function LandingPage() {
 
       <main className="pt-20">
         {/* Hero Section */}
-        <section className="relative py-24 md:py-32 text-center bg-cover bg-center" style={{backgroundImage: "linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://placehold.co/1920x1080.png')"}} data-ai-hint="shipping container terminal">
+        <section className="relative py-24 md:py-32 text-center bg-cover bg-center" style={{backgroundImage: "linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/Screenshot%202025-08-21%20at%201.04.17%20AM.png')"}} data-ai-hint="shipping container terminal">
            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <h2 className="text-4xl md:text-6xl font-extrabold font-headline leading-tight tracking-tight text-white drop-shadow-lg">
                 Global Logistics, Simplified.
@@ -71,7 +71,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-2xl">
-                 <Image src="https://placehold.co/600x400.png" alt="Shipvave Team" layout="fill" objectFit="cover" data-ai-hint="logistics team meeting" />
+                 <Image src="https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/about%20(1).png" alt="Shipvave Team" fill className="object-cover" data-ai-hint="logistics team meeting" />
               </div>
             </div>
           </div>
