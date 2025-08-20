@@ -150,7 +150,7 @@ export default function LandingPage() {
                         <div>
                             <h4 className="text-lg font-semibold text-white">Call Us</h4>
                             <p className="text-gray-400">Speak with one of our logistics experts directly.</p>
-                            <a href="tel:+1234567890" className="text-blue-400 hover:underline">+1 (234) 567-890</a>
+                            <a href="tel:+1234567890" className="text-blue-400 hover:underline">+1 (202) 959-2320</a>
                         </div>
                     </div>
                 </div>

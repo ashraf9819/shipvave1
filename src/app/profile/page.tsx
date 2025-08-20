@@ -255,7 +255,7 @@ export default function ProfilePage() {
                     <CardContent>
                         <Button variant="destructive" className="w-full md:w-auto" onClick={() => {
                             localStorage.removeItem('next-trade-logged-in-user');
-                            router.push('/login');
+                            router.push('/landing');
                         }}>
                             <LogOut className="mr-2 h-4 w-4" /> Log Out
                         </Button>

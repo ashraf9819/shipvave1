@@ -92,9 +92,9 @@ export const NavContent = ({ isMobile = false, onLinkClick }: { isMobile?: boole
   }, []);
 
   const handleLogout = () => {
-      onLinkClick('/login');
+      onLinkClick('/landing');
       localStorage.removeItem('next-trade-logged-in-user');
-      router.push('/login');
+      router.push('/landing');
   }
 
   const logoutButton = (
