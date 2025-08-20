@@ -31,6 +31,7 @@ export default function SignupPage() {
   const [contactNumber, setContactNumber] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [referralId, setReferralId] = useState('');
+  const [selectedCountryCode, setSelectedCountryCode] = useState('');
 
   useEffect(() => {
     const refFromUrl = searchParams.get('ref');
@@ -43,6 +44,7 @@ export default function SignupPage() {
     const selectedCountry = countries.find(c => c.value === countryValue);
     if (selectedCountry) {
         setContactNumber(selectedCountry.code + " ");
+        setSelectedCountryCode(selectedCountry.code);
     }
   };
 
@@ -57,6 +59,30 @@ export default function SignupPage() {
     const password = formData.get('password') as string;
     const confirmPassword = formData.get('confirm-password') as string;
     const referralIdFromInput = formData.get('referral') as string;
+
+    // --- Email Validation ---
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        toast({
+            variant: "destructive",
+            title: "Invalid Email",
+            description: "Please enter a valid email address.",
+        });
+        setIsSubmitting(false);
+        return;
+    }
+
+    // --- Phone Number Validation ---
+    const phoneDigits = contactNumber.replace(selectedCountryCode, '').replace(/\D/g, '');
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+         toast({
+            variant: "destructive",
+            title: "Invalid Contact Number",
+            description: "Please enter a valid contact number with 7 to 15 digits.",
+        });
+        setIsSubmitting(false);
+        return;
+    }
 
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
     if (!passwordRegex.test(password)) {
@@ -212,9 +238,8 @@ ShipVave Team`;
         <Image
           src="https://placehold.co/1920x1080.png"
           alt="Shipping background"
-          layout="fill"
-          objectFit="cover"
-          className="filter grayscale"
+          fill
+          className="object-cover filter grayscale"
           data-ai-hint="shipping containers background"
         />
         <div className="absolute inset-0 bg-background/80"></div>
@@ -365,3 +390,5 @@ ShipVave Team`;
     </main>
   );
 }
+
+    
