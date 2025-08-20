@@ -14,9 +14,11 @@ import { AlertTriangle, Wallet, Landmark, Calendar, Banknote, Mail, KeyRound } f
 import { cn } from "@/lib/utils";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
+const WALLET_ADDRESS_STORAGE_KEY = 'next-trade-wallet-addresses';
 
 interface WalletAddress {
     id: number;
+    userId: string;
     walletType: string;
     address: string;
     createdAt: string;
@@ -44,10 +46,6 @@ interface UserData {
     [key: string]: any;
 }
 
-const initialAddresses: WalletAddress[] = [
-    { id: 1, walletType: 'USDT-BEP20', address: '0x1234...abcd', createdAt: new Date().toLocaleString() },
-];
-
 const WalletCard = ({ title, value, icon: Icon, className }: { title: string; value: string; icon: React.ElementType, className?: string }) => (
     <Card className={cn("relative overflow-hidden text-white shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-2xl bg-gradient-to-br from-purple-600 to-indigo-700", className)}>
         <div className="absolute inset-0 bg-primary/80 opacity-90"></div>
@@ -69,7 +67,7 @@ export default function WithdrawalPage() {
     const [amount, setAmount] = useState("");
     const [wallet, setWallet] = useState("");
     const [walletAddress, setWalletAddress] = useState("");
-    const [savedAddresses, setSavedAddresses] = useState<WalletAddress[]>(initialAddresses);
+    const [savedAddresses, setSavedAddresses] = useState<WalletAddress[]>([]);
     const [userData, setUserData] = useState<UserData>({});
     const [withdrawalHistory, setWithdrawalHistory] = useState<WithdrawalRequest[]>([]);
     const [otp, setOtp] = useState("");
@@ -81,7 +79,12 @@ export default function WithdrawalPage() {
     useEffect(() => {
         const storedUser = localStorage.getItem('next-trade-logged-in-user');
         if (storedUser) {
-            setUserData(JSON.parse(storedUser));
+            const currentUser = JSON.parse(storedUser);
+            setUserData(currentUser);
+            
+            const allAddresses: WalletAddress[] = JSON.parse(localStorage.getItem(WALLET_ADDRESS_STORAGE_KEY) || '[]');
+            const userAddresses = allAddresses.filter(addr => addr.userId === currentUser.id);
+            setSavedAddresses(userAddresses);
         }
         
         const storedWithdrawals = localStorage.getItem('next-trade-withdrawals');
