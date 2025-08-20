@@ -50,8 +50,8 @@ export default function LandingPage() {
                 Shipvave is your trusted partner in navigating the complexities of international shipping. We deliver efficiency, reliability, and peace of mind.
               </p>
               <div className="mt-10">
-                <Button size="lg" className="bg-blue-500 hover:bg-blue-600 text-white font-bold text-lg px-10 py-6 rounded-lg shadow-lg transform hover:scale-105 transition-transform">
-                  Get Started
+                <Button asChild size="lg" className="bg-blue-500 hover:bg-blue-600 text-white font-bold text-lg px-10 py-6 rounded-lg shadow-lg transform hover:scale-105 transition-transform">
+                  <Link href="/login">Get Started</Link>
                 </Button>
               </div>
             </div>
