@@ -27,7 +27,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const [isLoading, setIsLoading] = useState(true);
     const [isNavigating, setIsNavigating] = useState(false);
-    const [isMobileMenuОpen, setIsMobileMenuOpen] = useState(false);
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [user, setUser] = useState<UserProfile>({});
     const [avatarUrl, setAvatarUrl] = useState<string | undefined>(undefined);
 
@@ -79,13 +79,13 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
       <Sidebar onLinkClick={handleLinkClick} />
        <div className="flex-1 flex flex-col min-w-0">
         <header className="md:hidden flex h-16 items-center justify-between border-b bg-card px-4">
-            <Sheet open={isMobileMenuОpen} onOpenChange={setIsMobileMenuOpen}>
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon">
                         <Menu className="h-6 w-6" />
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-full max-w-sm p-0 border-none">
+                <SheetContent side="left" className="w-3/4 max-w-xs p-0 border-none">
                     <NavContent isMobile={true} onLinkClick={handleLinkClick} />
                 </SheetContent>
             </Sheet>
@@ -111,7 +111,9 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
             />
             <div className="absolute inset-0 bg-background/90"></div>
           </div>
-          {children}
+          <Card className="p-4 md:p-6">
+            {children}
+          </Card>
         </main>
          <footer className="p-4">
             <Card className="bg-foreground text-background/80 p-4 rounded-lg text-xs text-center">
