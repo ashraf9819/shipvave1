@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/s
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import ContentProtector from "@/components/content-protector";
 
 const navItems = [
   { href: "/admin/dashboard", icon: BarChart, label: "User Dashboard" },
@@ -99,41 +100,43 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [pathname]); // Rerender on path change to update avatar if changed on profile page
 
   if (pathname === '/admin/login') {
-    return <>{children}</>;
+    return <ContentProtector>{children}</ContentProtector>;
   }
 
   return (
-    <div className="flex min-h-screen bg-muted">
-      <div className="hidden md:flex md:w-72">
-        <SidebarContent onLinkClick={() => {}} />
-      </div>
-      <div className="flex flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b bg-white px-4 md:justify-end">
-          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
-                <Menu className="h-6 w-6" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72 p-0 border-none">
-              <SidebarContent isMobile onLinkClick={() => setSheetOpen(false)} />
-            </SheetContent>
-          </Sheet>
-          <div className="flex items-center gap-4">
-             <Link href="/admin/profile">
-                <Avatar className="h-9 w-9 cursor-pointer">
-                    <AvatarImage src={avatarUrl || undefined} alt="Admin" />
-                    <AvatarFallback>A</AvatarFallback>
-                </Avatar>
-             </Link>
-             <Button variant="ghost" size="sm" onClick={() => router.push('/admin/login')}>
-                <LogOut className="mr-2 h-4 w-4" />
-                Logout
-            </Button>
+    <ContentProtector>
+        <div className="flex min-h-screen bg-muted">
+          <div className="hidden md:flex md:w-72">
+            <SidebarContent onLinkClick={() => {}} />
           </div>
-        </header>
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
-      </div>
-    </div>
+          <div className="flex flex-1 flex-col">
+            <header className="flex h-16 items-center justify-between border-b bg-white px-4 md:justify-end">
+              <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className="md:hidden">
+                    <Menu className="h-6 w-6" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-72 p-0 border-none">
+                  <SidebarContent isMobile onLinkClick={() => setSheetOpen(false)} />
+                </SheetContent>
+              </Sheet>
+              <div className="flex items-center gap-4">
+                 <Link href="/admin/profile">
+                    <Avatar className="h-9 w-9 cursor-pointer">
+                        <AvatarImage src={avatarUrl || undefined} alt="Admin" />
+                        <AvatarFallback>A</AvatarFallback>
+                    </Avatar>
+                 </Link>
+                 <Button variant="ghost" size="sm" onClick={() => router.push('/admin/login')}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                </Button>
+              </div>
+            </header>
+            <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
+          </div>
+        </div>
+    </ContentProtector>
   );
 }
