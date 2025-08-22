@@ -86,7 +86,7 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
                 </div>
                 
                 <div className="flex-1 flex justify-center">
-                    <Logo className="text-foreground" />
+                    <Logo className="text-foreground justify-center" />
                 </div>
 
                 <div className="w-10">
