@@ -72,25 +72,31 @@ export function UserLayout({ children }: { children: React.ReactNode }) {
           <Sidebar onLinkClick={handleLinkClick} />
            <div className="flex-1 flex flex-col min-w-0">
             <header className="md:hidden flex h-16 items-center justify-between border-b bg-card px-4">
-                <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-                    <SheetTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                            <Menu className="h-6 w-6" />
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent side="left" className="w-3/4 max-w-xs p-0 border-none">
-                        <NavContent isMobile={true} onLinkClick={handleLinkClick} />
-                    </SheetContent>
-                </Sheet>
+                <div className="w-10">
+                    <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                        <SheetTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                                <Menu className="h-6 w-6" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="left" className="w-3/4 max-w-xs p-0 border-none">
+                            <NavContent isMobile={true} onLinkClick={handleLinkClick} />
+                        </SheetContent>
+                    </Sheet>
+                </div>
                 
-                <Logo className="text-foreground" />
+                <div className="flex-1 flex justify-center">
+                    <Logo className="text-foreground" />
+                </div>
 
-                <Link href="/profile">
-                  <Avatar className="h-9 w-9 cursor-pointer">
-                      <AvatarImage src={avatarUrl} alt={user.name} />
-                      <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
-                  </Avatar>
-                </Link>
+                <div className="w-10">
+                    <Link href="/profile">
+                      <Avatar className="h-9 w-9 cursor-pointer">
+                          <AvatarImage src={avatarUrl} alt={user.name} />
+                          <AvatarFallback>{user.name ? user.name.charAt(0).toUpperCase() : 'U'}</AvatarFallback>
+                      </Avatar>
+                    </Link>
+                </div>
             </header>
             <main className="flex-grow p-4 md:p-6 overflow-y-auto relative">
               <div className="absolute inset-0 -z-10 opacity-50">
