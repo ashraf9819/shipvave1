@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowRightLeft, User, Wallet, DollarSign, Rocket, Mail, KeyRound } from "lucide-react";
+import { ArrowRightLeft, User, Wallet, DollarSign, Rocket, Mail, KeyRound, ClipboardPaste } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
@@ -75,6 +75,23 @@ const TransferForm = ({ type, currentUser, onTransferSuccess }: { type: 'Regular
             setIsOtpVerified(false);
         }
     }, [otp, generatedOtp, toast]);
+    
+    const handlePaste = async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            setRecipientId(text);
+            toast({
+                title: "Pasted!",
+                description: "Recipient ID pasted from clipboard.",
+            });
+        } catch (err) {
+            toast({
+                variant: "destructive",
+                title: "Failed to paste",
+                description: "Could not read from clipboard. Please check your browser permissions.",
+            });
+        }
+    };
 
     const handleSendOtp = async () => {
         if (!currentUser || !currentUser.email) {
@@ -230,14 +247,19 @@ ShipVave Team`;
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor={`recipientId-${type}`} className="flex items-center gap-2"><User size={16}/>Recipient User ID</Label>
-                    <Input
-                        id={`recipientId-${type}`}
-                        placeholder="Enter recipient's User ID"
-                        className="h-12 rounded-lg"
-                        value={recipientId}
-                        onChange={(e) => setRecipientId(e.target.value)}
-                        required
-                    />
+                    <div className="relative">
+                        <Input
+                            id={`recipientId-${type}`}
+                            placeholder="Enter recipient's User ID"
+                            className="h-12 rounded-lg pr-12"
+                            value={recipientId}
+                            onChange={(e) => setRecipientId(e.target.value)}
+                            required
+                        />
+                        <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground" onClick={handlePaste}>
+                            <ClipboardPaste className="h-5 w-5" />
+                        </Button>
+                    </div>
                     {recipientName && (
                         <p className={`text-sm mt-2 px-2 ${recipientName === 'User not found' ? 'text-destructive' : 'text-muted-foreground'}`}>
                             {recipientName}
