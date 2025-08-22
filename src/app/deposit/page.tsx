@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon, Trash2, Upload, Link as LinkIcon, DollarSign, File, Paperclip } from "lucide-react";
+import { Calendar as CalendarIcon, Trash2, Upload, Link as LinkIcon, DollarSign, File, Paperclip, Copy } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -22,20 +22,35 @@ interface DepositSettings {
     bep20Address: string;
 }
 
-const DepositInfo = ({ network, address, qrCodeUrl }: { network: string; address: string; qrCodeUrl: string; }) => (
-    <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-border">
-        <CardContent className="pt-6 flex flex-col items-center gap-4 text-center">
-            <h2 className="font-semibold text-lg flex items-center gap-2 text-foreground">
-                 <div className="w-2 h-4 bg-green-500 rounded-sm" />
-                Scan QR Code({network})
-            </h2>
-            <Image src={qrCodeUrl} alt={`${network} QR Code`} width={256} height={256} className="rounded-2xl border-2 border-muted" data-ai-hint="qr code" />
-            <div className="w-full max-w-sm p-3 rounded-lg bg-muted/50">
-                <p className="font-mono text-sm break-all text-muted-foreground">{address}</p>
-            </div>
-        </CardContent>
-    </Card>
-);
+const DepositInfo = ({ network, address, qrCodeUrl }: { network: string; address: string; qrCodeUrl: string; }) => {
+    const { toast } = useToast();
+
+    const handleCopy = () => {
+        navigator.clipboard.writeText(address);
+        toast({
+            title: "Copied!",
+            description: "The wallet address has been copied to your clipboard.",
+        });
+    };
+    
+    return (
+        <Card className="w-full bg-card/80 backdrop-blur-sm shadow-xl rounded-3xl border-border">
+            <CardContent className="pt-6 flex flex-col items-center gap-4 text-center">
+                <h2 className="font-semibold text-lg flex items-center gap-2 text-foreground">
+                     <div className="w-2 h-4 bg-green-500 rounded-sm" />
+                    Scan QR Code({network})
+                </h2>
+                <Image src={qrCodeUrl} alt={`${network} QR Code`} width={256} height={256} className="rounded-2xl border-2 border-muted" data-ai-hint="qr code" />
+                <div className="w-full max-w-sm p-3 rounded-lg bg-muted/50 flex items-center gap-2">
+                    <p className="font-mono text-sm break-all text-muted-foreground text-left flex-grow">{address}</p>
+                    <Button variant="ghost" size="icon" onClick={handleCopy} className="shrink-0">
+                        <Copy className="h-4 w-4" />
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+};
 
 interface DepositRequest {
     id: number;
