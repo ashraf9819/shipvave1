@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Calendar as CalendarIcon, Trash2, Upload, Link as LinkIcon, DollarSign, File, Paperclip, Copy } from "lucide-react";
+import { Calendar as CalendarIcon, Trash2, Upload, Link as LinkIcon, DollarSign, File, Paperclip, Copy, ClipboardPaste } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from '@/hooks/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -190,6 +190,22 @@ export default function DepositPage() {
         if (fileInput) fileInput.value = '';
     };
 
+    const handlePaste = async () => {
+        try {
+            const text = await navigator.clipboard.readText();
+            setTxHash(text);
+            toast({
+                title: "Pasted!",
+                description: "Transaction hash pasted from clipboard.",
+            });
+        } catch (err) {
+            toast({
+                variant: "destructive",
+                title: "Failed to paste",
+                description: "Could not read from clipboard. Please check your browser permissions.",
+            });
+        }
+    };
 
   return (
     <UserLayout>
@@ -242,14 +258,19 @@ export default function DepositPage() {
 
                             <div className="space-y-2">
                                 <Label htmlFor="tx-hash" className="flex items-center gap-2 text-muted-foreground"><LinkIcon size={16} /> Transaction Hash</Label>
-                                <Input 
-                                    id="tx-hash" 
-                                    placeholder="Enter transaction hash" 
-                                    className="font-code h-12 rounded-xl" 
-                                    value={txHash}
-                                    onChange={(e) => setTxHash(e.target.value)}
-                                    required
-                                />
+                                <div className="relative">
+                                    <Input 
+                                        id="tx-hash" 
+                                        placeholder="Enter transaction hash" 
+                                        className="font-code h-12 rounded-xl pr-12" 
+                                        value={txHash}
+                                        onChange={(e) => setTxHash(e.target.value)}
+                                        required
+                                    />
+                                    <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground" onClick={handlePaste}>
+                                        <ClipboardPaste className="h-5 w-5" />
+                                    </Button>
+                                </div>
                             </div>
                             
                             <div className="space-y-2">
