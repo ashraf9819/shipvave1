@@ -245,7 +245,9 @@ ShipVave Team`;
         <div className="absolute inset-0 bg-background/80"></div>
       </div>
       <div className="w-full max-w-md py-8 z-10">
-        <Logo className="justify-center mb-8" />
+        <div className="flex justify-center mb-8">
+            <Logo />
+        </div>
         <Card className="rounded-2xl shadow-2xl bg-card/80 backdrop-blur-sm border-border">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline text-foreground">Create Account</CardTitle>
@@ -390,5 +392,3 @@ ShipVave Team`;
     </main>
   );
 }
-
-    
