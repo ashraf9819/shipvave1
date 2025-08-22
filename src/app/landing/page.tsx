@@ -1,21 +1,31 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Ship, Globe, Anchor, Mail, Phone } from "lucide-react";
+import { Sheet, SheetContent, SheetClose, SheetTrigger } from "@/components/ui/sheet";
+import { Ship, Globe, Anchor, Mail, Phone, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { useState } from "react";
 
-const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} className="text-gray-300 hover:text-white transition-colors">
-    {children}
-  </a>
-);
+const NavLink = ({ href, children, isMobile = false }: { href: string; children: React.ReactNode, isMobile?: boolean }) => {
+  const link = (
+    <a href={href} className="text-gray-300 hover:text-white transition-colors text-lg md:text-base">
+      {children}
+    </a>
+  );
+
+  return isMobile ? <SheetClose asChild>{link}</SheetClose> : link;
+};
 
 export default function LandingPage() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
   return (
     <div className="bg-gray-900 text-white font-body">
       {/* Header */}
@@ -30,9 +40,42 @@ export default function LandingPage() {
               <NavLink href="#services">Services</NavLink>
               <NavLink href="#contact">Contact Us</NavLink>
             </nav>
-            <Button asChild variant="outline" className="border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white transition-all">
-              <Link href="/login">Login</Link>
-            </Button>
+            <div className="hidden md:block">
+              <Button asChild variant="outline" className="border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white transition-all">
+                <Link href="/login">Login</Link>
+              </Button>
+            </div>
+            {/* Mobile Menu */}
+            <div className="md:hidden">
+                <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+                    <SheetTrigger asChild>
+                        <Button variant="ghost" size="icon">
+                            <Menu className="h-6 w-6" />
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="left" className="w-3/4 max-w-sm bg-gray-900 border-gray-800 text-white p-0">
+                         <div className="flex h-full flex-col">
+                            <div className="p-4 border-b border-gray-800">
+                                <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
+                                    <Logo className="text-white" />
+                                </Link>
+                            </div>
+                            <nav className="flex flex-col gap-6 p-6">
+                                <NavLink href="#about" isMobile>About Us</NavLink>
+                                <NavLink href="#services" isMobile>Services</NavLink>
+                                <NavLink href="#contact" isMobile>Contact Us</NavLink>
+                            </nav>
+                            <div className="mt-auto p-6">
+                                <SheetClose asChild>
+                                    <Button asChild variant="outline" className="w-full border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white transition-all">
+                                        <Link href="/login">Login</Link>
+                                    </Button>
+                                </SheetClose>
+                            </div>
+                         </div>
+                    </SheetContent>
+                </Sheet>
+            </div>
           </div>
         </div>
       </header>
