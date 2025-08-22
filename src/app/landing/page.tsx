@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Ship, Globe, Anchor, Mail, Phone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 
 const NavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a href={href} className="text-gray-300 hover:text-white transition-colors">
@@ -21,12 +22,9 @@ export default function LandingPage() {
       <header className="fixed top-0 left-0 right-0 z-50 bg-gray-900/80 backdrop-blur-sm">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-20 items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Ship className="h-8 w-8 text-blue-400" />
-              <h1 className="text-2xl font-bold font-headline text-white">
-                Shipvave
-              </h1>
-            </div>
+            <Link href="/">
+              <Logo className="text-white" />
+            </Link>
             <nav className="hidden md:flex items-center gap-8">
               <NavLink href="#about">About Us</NavLink>
               <NavLink href="#services">Services</NavLink>
