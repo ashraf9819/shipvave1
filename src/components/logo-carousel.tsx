@@ -19,6 +19,7 @@ const logos = [
   { name: 'Stack Overflow', src: 'https://raw.githubusercontent.com/ashraf9819/shipvave-assets/main/logos/stack-overflow.svg' },
   { name: 'Kubernetes', src: 'https://raw.githubusercontent.com/ashraf9819/shipvave-assets/main/logos/kubernetes.svg' },
   { name: 'Unilever', src: 'https://raw.githubusercontent.com/ashraf9819/shipvave-assets/main/logos/unilever.svg' },
+  { name: 'Novan', src: 'https://raw.githubusercontent.com/ashraf9819/shipvave-assets/main/logos/novan.svg' },
 ];
 
 
@@ -40,7 +41,7 @@ export function LogoCarousel() {
               alt={logo.name}
               width={100}
               height={40}
-              className="object-contain filter grayscale brightness-200 contrast-100"
+              className="object-contain filter grayscale brightness-0 invert"
             />
           </div>
         ))}
@@ -64,5 +65,3 @@ export function LogoCarousel() {
     </div>
   );
 }
-
-    
