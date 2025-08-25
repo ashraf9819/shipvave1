@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { useState } from "react";
+import { LogoCarousel } from "@/components/logo-carousel";
 
 const NavLink = ({ href, children, isMobile = false }: { href: string; children: React.ReactNode, isMobile?: boolean }) => {
   const link = (
@@ -98,8 +99,20 @@ export default function LandingPage() {
             </div>
         </section>
 
+        {/* Trusted By Section */}
+        <section className="py-12 bg-gray-800">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-400">
+              Trusted by the world's leading companies
+            </h3>
+            <div className="mt-8">
+              <LogoCarousel />
+            </div>
+          </div>
+        </section>
+
         {/* About Us Section */}
-        <section id="about" className="py-20 bg-gray-800">
+        <section id="about" className="py-20 bg-gray-900">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div>
@@ -119,14 +132,14 @@ export default function LandingPage() {
         </section>
 
         {/* Services Section */}
-        <section id="services" className="py-20">
+        <section id="services" className="py-20 bg-gray-800">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h3 className="text-3xl font-bold font-headline text-blue-400">Our Services</h3>
             <p className="mt-4 max-w-2xl mx-auto text-gray-300">
               We offer a comprehensive suite of services designed to meet all your shipping and logistics needs.
             </p>
             <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              <Card className="bg-gray-800/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
+              <Card className="bg-gray-900/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3 text-white">
                     <Globe className="h-6 w-6 text-blue-400" />
@@ -137,7 +150,7 @@ export default function LandingPage() {
                   Full-container-load (FCL) and less-than-container-load (LCL) options to any port worldwide.
                 </CardContent>
               </Card>
-              <Card className="bg-gray-800/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
+              <Card className="bg-gray-900/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3 text-white">
                     <Anchor className="h-6 w-6 text-blue-400" />
@@ -148,7 +161,7 @@ export default function LandingPage() {
                   End-to-end solutions, from warehousing and distribution to last-mile delivery.
                 </CardContent>
               </Card>
-               <Card className="bg-gray-800/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
+               <Card className="bg-gray-900/50 border-gray-700 text-left hover:border-blue-400 transition-all transform hover:-translate-y-2">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-3 text-white">
                     <Ship className="h-6 w-6 text-blue-400" />
@@ -164,7 +177,7 @@ export default function LandingPage() {
         </section>
         
         {/* Contact Us Section */}
-        <section id="contact" className="py-20 bg-gray-800">
+        <section id="contact" className="py-20 bg-gray-900">
            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
              <div className="max-w-3xl mx-auto text-center">
                 <h3 className="text-3xl font-bold font-headline text-blue-400">Get in Touch</h3>
@@ -175,7 +188,7 @@ export default function LandingPage() {
              <div className="mt-12 grid md:grid-cols-2 gap-8 items-start">
                 <div className="space-y-6">
                     <div className="flex items-start gap-4">
-                        <div className="p-3 bg-gray-700/50 rounded-full">
+                        <div className="p-3 bg-gray-800/50 rounded-full">
                             <Mail className="h-6 w-6 text-blue-400"/>
                         </div>
                         <div>
@@ -185,7 +198,7 @@ export default function LandingPage() {
                         </div>
                     </div>
                      <div className="flex items-start gap-4">
-                        <div className="p-3 bg-gray-700/50 rounded-full">
+                        <div className="p-3 bg-gray-800/50 rounded-full">
                             <Phone className="h-6 w-6 text-blue-400"/>
                         </div>
                         <div>
@@ -199,16 +212,16 @@ export default function LandingPage() {
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <Label htmlFor="name" className="text-gray-400">Name</Label>
-                            <Input id="name" placeholder="Your Name" className="bg-gray-700 border-gray-600 h-12 rounded-lg text-white" />
+                            <Input id="name" placeholder="Your Name" className="bg-gray-800 border-gray-600 h-12 rounded-lg text-white" />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="email" className="text-gray-400">Email</Label>
-                            <Input id="email" type="email" placeholder="your.email@example.com" className="bg-gray-700 border-gray-600 h-12 rounded-lg text-white" />
+                            <Input id="email" type="email" placeholder="your.email@example.com" className="bg-gray-800 border-gray-600 h-12 rounded-lg text-white" />
                         </div>
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="message" className="text-gray-400">Message</Label>
-                        <Textarea id="message" placeholder="How can we help you?" className="bg-gray-700 border-gray-600 rounded-lg text-white" rows={5} />
+                        <Textarea id="message" placeholder="How can we help you?" className="bg-gray-800 border-gray-600 rounded-lg text-white" rows={5} />
                     </div>
                     <Button type="submit" className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold h-12 rounded-lg">
                         Send Message
@@ -228,3 +241,5 @@ export default function LandingPage() {
     </div>
   );
 }
+
+    

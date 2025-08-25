@@ -115,7 +115,11 @@ export default {
           '33%': { boxShadow: '0 0 15px hsl(var(--accent), 0.5), 0 0 25px hsl(var(--accent), 0.4)' },
           '66%': { boxShadow: '0 0 15px rgba(139, 92, 246, 0.5), 0 0 25px rgba(139, 92, 246, 0.4)' },
           '100%': { boxShadow: '0 0 5px hsl(var(--primary), 0.3), 0 0 10px hsl(var(--primary), 0.2)' },
-        }
+        },
+        scroll: {
+          from: { transform: 'translateX(0)' },
+          to: { transform: 'translateX(-100%)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -124,8 +128,11 @@ export default {
         'background-pan': 'background-pan 10s ease-in-out infinite',
         'blob': 'blob 7s infinite ease-in-out',
         'glow': 'glow 4s ease-in-out infinite',
+        scroll: 'scroll 40s linear infinite',
       },
     },
   },
   plugins: [require('tailwindcss-animate')],
 } satisfies Config;
+
+    
