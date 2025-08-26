@@ -58,7 +58,7 @@ export function LogoCarousel() {
         .animate-scroll {
           display: flex;
           width: calc(150px * ${logos.length * 2} + 2rem * ${logos.length * 2});
-          animation: scroll 40s linear infinite;
+          animation: scroll 80s linear infinite;
         }
         .hover\\:pause:hover {
           animation-play-state: paused;
