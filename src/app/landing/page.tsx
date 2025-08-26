@@ -83,7 +83,7 @@ export default function LandingPage() {
 
       <main className="pt-20">
         {/* Hero Section */}
-        <section className="relative py-24 md:py-32 text-center bg-cover bg-center" style={{backgroundImage: "linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/shp1%20(1).jpg')"}} data-ai-hint="shipping container terminal">
+        <section className="relative py-25 md:py-40 text-center bg-cover bg-center" style={{backgroundImage: "linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.8)), url('https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/shp1%20(1).jpg')"}} data-ai-hint="shipping container terminal">
            <div className="container mx-auto px-4 sm:px-6 lg:px-8">
               <h2 className="text-4xl md:text-6xl font-extrabold font-headline leading-tight tracking-tight text-white drop-shadow-lg">
                 Global Logistics, Simplified.
@@ -100,11 +100,9 @@ export default function LandingPage() {
         </section>
 
         {/* Trusted By Section */}
-        <section className="py-12 bg-gray-800">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-400">
-              Trusted by the world's leading companies
-            </h3>
+        <section className="py-12 bg-gray-900">
+          <div className="container mx-auto px-5 sm:px-6 lg:px-8 text-center">
+        
             <div className="mt-8">
               <LogoCarousel />
             </div>
