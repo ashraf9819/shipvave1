@@ -1,11 +1,16 @@
 
 "use client";
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 
 const ContentProtector = ({ children }: { children: React.ReactNode }) => {
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleContextMenu = useCallback((e: MouseEvent) => {
     e.preventDefault();
@@ -72,6 +77,8 @@ const ContentProtector = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
+    if (!isClient) return;
+
     document.addEventListener('contextmenu', handleContextMenu);
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('copy', handleCopy);
@@ -86,7 +93,11 @@ const ContentProtector = ({ children }: { children: React.ReactNode }) => {
       window.removeEventListener('focus', handleFocus);
       handleFocus(); // Ensure blur is removed on component unmount
     };
-  }, [handleContextMenu, handleKeyDown, handleCopy, handleBlur, handleFocus]);
+  }, [isClient, handleContextMenu, handleKeyDown, handleCopy, handleBlur, handleFocus]);
+
+  if (!isClient) {
+    return <>{children}</>;
+  }
 
   return (
     <>
