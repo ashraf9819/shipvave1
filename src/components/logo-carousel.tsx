@@ -52,10 +52,12 @@ export function LogoCarousel() {
             transform: translateX(0);
           }
           to {
-            transform: translateX(-50%);
+            transform: translateX(-100%);
           }
         }
         .animate-scroll {
+          display: flex;
+          width: calc(150px * ${logos.length * 2} + 2rem * ${logos.length * 2});
           animation: scroll 20s linear infinite;
         }
         .hover\\:pause:hover {
