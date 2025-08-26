@@ -123,7 +123,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="relative h-80 w-full rounded-lg overflow-hidden shadow-2xl">
-                 <Image src="https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/about%20(1).png" alt="Shipvave Team" fill className="object-cover" data-ai-hint="logistics team meeting" />
+                 <Image src="https://raw.githubusercontent.com/ashraf9819/shipvave-assets/refs/heads/main/Shipvave%20(1).png" alt="Shipvave Team" fill className="object-cover" data-ai-hint="logistics team meeting" />
               </div>
             </div>
           </div>
