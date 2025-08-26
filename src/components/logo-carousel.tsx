@@ -39,8 +39,8 @@ export function LogoCarousel() {
             <Image
               src={logo.src}
               alt={logo.name}
-              width={120}
-              height={50}
+              width={150}
+              height={60}
               className="object-contain filter grayscale brightness-0 invert"
             />
           </div>
@@ -56,7 +56,7 @@ export function LogoCarousel() {
           }
         }
         .animate-scroll {
-          animation: scroll 40s linear infinite;
+          animation: scroll 20s linear infinite;
         }
         .hover\\:pause:hover {
           animation-play-state: paused;
