@@ -17,7 +17,6 @@ import React, { useState, useEffect } from "react";
 import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { addDays } from "date-fns";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 
@@ -130,6 +129,9 @@ export default function SignupPage() {
         return;
     }
     
+    const subscriptionEndDate = new Date();
+    subscriptionEndDate.setDate(subscriptionEndDate.getDate() + 25);
+
     const newUser = {
       id: `SIP${Math.floor(10000000 + Math.random() * 90000000)}`,
       name: fullname,
@@ -149,7 +151,7 @@ export default function SignupPage() {
       referralEarnings: "$0.00",
       referredBy: referralIdFromInput || undefined,
       createdAt: new Date().toISOString(),
-      subscriptionEndDate: addDays(new Date(), 25).toISOString(),
+      subscriptionEndDate: subscriptionEndDate.toISOString(),
     };
 
     if (referralIdFromInput) {

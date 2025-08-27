@@ -12,7 +12,6 @@ import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { addDays } from 'date-fns';
 import { AdsBanner } from "@/components/ads-banner";
 
 interface UserData {
@@ -158,11 +157,11 @@ export default function DashboardPage() {
         
         if (!user.createdAt) {
             const isActive = user.subscription !== "$0.00" && user.subscription !== undefined;
-            return { isActive, isLegacy: true, isCustom: false };
+            return { isActive, expiryDate: undefined, isLegacy: true, isCustom: false };
         }
         
         const registrationDate = new Date(user.createdAt);
-        const expiryDate = addDays(registrationDate, 90);
+        const expiryDate = new Date(registrationDate.setDate(registrationDate.getDate() + 90));
         const isActive = new Date() < expiryDate;
         
         return { isActive, expiryDate, isLegacy: false, isCustom: false };
@@ -376,5 +375,3 @@ export default function DashboardPage() {
     </UserLayout>
   );
 }
-
-    
