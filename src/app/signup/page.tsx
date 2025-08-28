@@ -13,15 +13,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/logo";
 import { Captcha } from "@/components/captcha";
 import { countries } from "@/lib/countries";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 
-
-export default function SignupPage() {
+function SignupForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -184,16 +183,7 @@ export default function SignupPage() {
 
     // Send welcome email
     try {
-      const emailBody = `Welcome, ${newUser.name}
-Congratulations on signing up with SHIPVAVE.
-We welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.
-For reference, here's your login information:
-
-Userid: ${newUser.id}
-Profile Password: ${newUser.password}
-
-Thanks,
-ShipVave Team`;
+      const emailBody = `Welcome, ${newUser.name}\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`;
       
       const emailResponse = await fetch('/api/send-email', {
         method: 'POST',
@@ -335,7 +325,7 @@ ShipVave Team`;
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Password" disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 pr-12 placeholder-muted-foreground" />
                     <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
-                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}\
                     </Button>
                 </div>
               </div>
@@ -346,7 +336,7 @@ ShipVave Team`;
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input id="confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" required disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 pr-12 placeholder-muted-foreground" />
                     <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
-                      {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}\
                     </Button>
                 </div>
               </div>
@@ -372,7 +362,7 @@ ShipVave Team`;
               <div className="flex items-center space-x-2 px-2">
                 <Checkbox id="terms" required disabled={isSubmitting} />
                 <Label htmlFor="terms" className="text-sm font-normal text-muted-foreground">
-                  I agree with the website's <Link href="#" className="font-semibold text-primary hover:underline">Terms and Conditions</Link>
+                  I agree with the website\'s <Link href="#" className="font-semibold text-primary hover:underline">Terms and Conditions</Link>
                 </Label>
               </div>
 
@@ -392,5 +382,14 @@ ShipVave Team`;
         </Card>
       </div>
     </main>
+  );
+}
+
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SignupForm />
+    </Suspense>
   );
 }
