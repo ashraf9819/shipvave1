@@ -11,10 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/logo";
-import { Captcha } from "@/components/captcha";
 import { countries } from "@/lib/countries";
 import React, { useState, useEffect, Suspense } from "react";
-import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff, Info } from "lucide-react";
+import { User, Mail, Lock, Phone, Globe, Gift, Eye, EyeOff, Info, KeyRound } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -31,12 +30,31 @@ function SignupForm() {
   const [referralId, setReferralId] = useState('');
   const [selectedCountryCode, setSelectedCountryCode] = useState('');
 
+  const [otp, setOtp] = useState("");
+  const [generatedOtp, setGeneratedOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [isOtpVerified, setIsOtpVerified] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [email, setEmail] = useState('');
+
   useEffect(() => {
     const refFromUrl = searchParams.get('ref');
     if (refFromUrl) {
       setReferralId(refFromUrl);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+        if(otp.length === 6 && otp === generatedOtp) {
+            setIsOtpVerified(true);
+            toast({
+                title: "OTP Verified",
+                description: "You can now complete your registration."
+            })
+        } else {
+            setIsOtpVerified(false);
+        }
+    }, [otp, generatedOtp, toast]);
 
   const handleCountryChange = (countryValue: string) => {
     const selectedCountry = countries.find(c => c.value === countryValue);
@@ -46,29 +64,73 @@ function SignupForm() {
     }
   };
 
-  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    const fullname = formData.get('fullname') as string;
-    const email = formData.get('email') as string;
-    const countryValue = formData.get('country') as string;
-    const password = formData.get('password') as string;
-    const confirmPassword = formData.get('confirm-password') as string;
-    const referralIdFromInput = formData.get('referral') as string;
-
-    // --- Email Validation ---
+  const handleSendOtp = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
         toast({
             variant: "destructive",
             title: "Invalid Email",
-            description: "Please enter a valid email address.",
+            description: "Please enter a valid email address to receive an OTP.",
         });
-        setIsSubmitting(false);
         return;
     }
+
+    setIsSendingOtp(true);
+    try {
+        const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ to: email, type: 'signup' }),
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            setGeneratedOtp(data.otp);
+            setOtpSent(true);
+            toast({
+                title: "OTP Sent",
+                description: `An OTP has been sent to your email.`,
+            });
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Failed to Send OTP",
+                description: data.error || "An unknown error occurred.",
+            });
+        }
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Failed to Send OTP",
+            description: "Could not connect to the email service.",
+        });
+    } finally {
+        setIsSendingOtp(false);
+    }
+  };
+
+
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    
+    if (!isOtpVerified) {
+        toast({
+            variant: "destructive",
+            title: "Verification Required",
+            description: "Please verify your email with the OTP before registering.",
+        });
+        return;
+    }
+
+    setIsSubmitting(true);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const fullname = formData.get('fullname') as string;
+    const countryValue = formData.get('country') as string;
+    const password = formData.get('password') as string;
+    const confirmPassword = formData.get('confirm-password') as string;
+    const referralIdFromInput = formData.get('referral') as string;
 
     // --- Phone Number Validation ---
     const phoneDigits = contactNumber.replace(selectedCountryCode, '').replace(/\D/g, '');
@@ -183,7 +245,7 @@ function SignupForm() {
 
     // Send welcome email
     try {
-      const emailBody = `Welcome, ${newUser.name}\nCongratulations on signing up with SHIPVAVE.\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\nFor reference, here's your login information:\n\nUserid: ${newUser.id}\nProfile Password: ${newUser.password}\n\nThanks,\nShipVave Team`;
+      const emailBody = `Welcome, ${newUser.name}\\nCongratulations on signing up with SHIPVAVE.\\nWe welcome you to SHIPVAVE where we all are going to work together in Container the complete Eco-system of SHIPVAVE and cashbacks and beautifully designed working incomes.\\nFor reference, here's your login information:\\n\\nUserid: ${newUser.id}\\nProfile Password: ${newUser.password}\\n\\nThanks,\\nShipVave Team`;
       
       const emailResponse = await fetch('/api/send-email', {
         method: 'POST',
@@ -194,6 +256,7 @@ function SignupForm() {
           to: newUser.email,
           subject: `Welcome to ShipVave-${newUser.id}`,
           body: emailBody,
+          type: 'custom'
         }),
       });
 
@@ -294,12 +357,49 @@ function SignupForm() {
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                 <div className="relative">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground" />
+                <div className="flex gap-2">
+                    <div className="relative flex-grow">
+                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input 
+                            id="email" 
+                            name="email" 
+                            type="email" 
+                            placeholder="you@example.com" 
+                            required 
+                            disabled={isSubmitting || otpSent}
+                            className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                        />
+                    </div>
+                    <Button type="button" onClick={handleSendOtp} disabled={otpSent || isSendingOtp} className="h-12 rounded-full">
+                        {isSendingOtp ? "Sending..." : otpSent ? "OTP Sent" : "Send OTP"}
+                    </Button>
                  </div>
                 <p className="text-xs text-muted-foreground/80 px-4">Please enter the correct email address. This cannot be changed later.</p>
               </div>
+              
+              {otpSent && (
+                <div className="space-y-2">
+                  <Label htmlFor="otp">Enter OTP</Label>
+                  <div className="relative">
+                    <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                      id="otp"
+                      name="otp"
+                      type="text"
+                      placeholder="Enter 6-digit OTP"
+                      maxLength={6}
+                      required
+                      disabled={isSubmitting || isOtpVerified}
+                      className="bg-background rounded-full h-12 pl-12 placeholder-muted-foreground"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -325,7 +425,7 @@ function SignupForm() {
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Password" disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 pr-12 placeholder-muted-foreground" />
                     <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
-                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}\
+                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </Button>
                 </div>
               </div>
@@ -336,7 +436,7 @@ function SignupForm() {
                     <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input id="confirm-password" name="confirm-password" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" required disabled={isSubmitting} className="bg-background rounded-full h-12 pl-12 pr-12 placeholder-muted-foreground" />
                     <Button type="button" variant="ghost" size="icon" className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground hover:text-foreground" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
-                      {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}\
+                      {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </Button>
                 </div>
               </div>
@@ -357,8 +457,6 @@ function SignupForm() {
                 </div>
               </div>
 
-              <Captcha />
-
               <div className="flex items-center space-x-2 px-2">
                 <Checkbox id="terms" required disabled={isSubmitting} />
                 <Label htmlFor="terms" className="text-sm font-normal text-muted-foreground">
@@ -366,7 +464,7 @@ function SignupForm() {
                 </Label>
               </div>
 
-              <Button type="submit" disabled={isSubmitting} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
+              <Button type="submit" disabled={isSubmitting || !isOtpVerified} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full h-12 text-lg transition-all duration-300 transform hover:scale-105">
                 {isSubmitting ? "REGISTERING..." : "REGISTER NOW"}
               </Button>
             </form>

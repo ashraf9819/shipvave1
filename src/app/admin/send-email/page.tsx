@@ -41,7 +41,8 @@ export default function SendEmailPage() {
                 body: JSON.stringify({
                     to: recipient,
                     subject: subject,
-                    body: message
+                    body: message,
+                    type: 'custom'
                 })
             });
 
@@ -139,4 +140,3 @@ export default function SendEmailPage() {
     );
 }
 
-    
