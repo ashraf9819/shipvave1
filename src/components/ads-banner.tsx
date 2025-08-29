@@ -4,7 +4,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { DollarSign, UserPlus, ArrowRightLeft } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
 
 const MESSAGE_STORAGE_KEY = 'next-trade-rotating-messages';
 const BANNER_SETTINGS_KEY = 'next-trade-banner-settings';
@@ -95,21 +94,12 @@ export function AdsBanner() {
     return (
         <Card className="w-64 bg-slate-900/80 backdrop-blur-sm border-slate-700 shadow-lg rounded-xl text-white overflow-hidden">
             <CardContent className="p-3">
-                 <AnimatePresence mode="wait">
-                    <motion.div
-                        key={currentMessage.id}
-                        initial={{ opacity: 0, y: -20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 20 }}
-                        transition={{ duration: 0.5 }}
-                        className="flex items-center gap-3"
-                    >
-                        {getIconForMessage(currentMessage.content)}
-                        <p className="text-xs font-medium leading-tight">
-                            {currentMessage.content}
-                        </p>
-                    </motion.div>
-                </AnimatePresence>
+                <div className="flex items-center gap-3">
+                    {getIconForMessage(currentMessage.content)}
+                    <p className="text-xs font-medium leading-tight">
+                        {currentMessage.content}
+                    </p>
+                </div>
             </CardContent>
         </Card>
     );
